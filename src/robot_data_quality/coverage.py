@@ -28,6 +28,7 @@ class DemoIndex:
         self.std = np.where(std > 0, std, 1.0)  # a constant dimension adds no distance
         self.z = self.standardise(states)
         self.tree = cKDTree(self.z)
+        self._demo_trees = None  # one KD-tree per demo, see _nearest_per_demo
 
         # Position of each demo frame within its episode, 0 (start) to 1 (last frame).
         _, inverse = np.unique(self.episode_ids, return_inverse=True)
@@ -63,7 +64,33 @@ class DemoIndex:
         neighbours = self.tree.query_ball_point(self.standardise(states), r=radius, workers=-1)
         return np.array([len(np.unique(self.episode_ids[idx])) for idx in neighbours])
 
-    def task_progress(self, states) -> np.ndarray:
-        """0 to 1: relative position in its episode of the nearest demo frame."""
-        _, index = self.nearest(states)
-        return self.progress[index]
+    def task_progress(self, states, n_demos: int = 1) -> np.ndarray:
+        """0 to 1: how far through the task this state looks.
+
+        With n_demos=1, the relative position in its episode of the nearest
+        demo frame. With n_demos > 1, the median of that position over the
+        nearest frame of each of the n_demos closest DIFFERENT demonstrations.
+        """
+        if n_demos == 1:
+            _, index = self.nearest(states)
+            return self.progress[index]
+
+        distance, index = self._nearest_per_demo(states)
+        if n_demos > distance.shape[1]:
+            raise ValueError(f"n_demos={n_demos} but only {distance.shape[1]} demonstrations")
+        closest = np.argpartition(distance, n_demos - 1, axis=1)[:, :n_demos]
+        rows = np.take_along_axis(index, closest, axis=1)
+        return np.median(self.progress[rows], axis=1)
+
+    def _nearest_per_demo(self, states) -> tuple[np.ndarray, np.ndarray]:
+        """(n_states, n_demos) distances to, and row indices of, the nearest frame in each demo."""
+        if self._demo_trees is None:  # built on first use, then reused
+            groups = [np.flatnonzero(self.episode_ids == ep) for ep in np.unique(self.episode_ids)]
+            self._demo_trees = [(rows, cKDTree(self.z[rows])) for rows in groups]
+        z = self.standardise(states)
+        distance = np.empty((len(z), len(self._demo_trees)))
+        index = np.empty((len(z), len(self._demo_trees)), dtype=int)
+        for j, (rows, tree) in enumerate(self._demo_trees):
+            distance[:, j], local = tree.query(z, k=1, workers=-1)
+            index[:, j] = rows[local]
+        return distance, index
