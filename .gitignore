@@ -1,0 +1,16 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+*.egg-info/
+
+# Data: never commit downloaded datasets or caches
+data/
+*.parquet
+*.mp4
+.cache/
