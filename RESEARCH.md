@@ -57,7 +57,26 @@ Only the tabular part is read, never the videos.
   are weak evidence. No robust sign that pre-takeover states are less
   covered than ordinary driving at the same stage.
 
-**5. Speed before takeovers** (`analysis/07_hesitation.py`, `results/hesitation.csv`)
+**5. Handover** (`analysis/06_handover.py`, `results/handover.csv`)
+- Gripper state: 0 = open; holding level in the demos 0.896 (left) and
+  0.824 (right). Closed = above half of it (0.448 left, 0.412 right).
+- Demos: handover (right closes while left closed, then left opens) found in
+  198 of 198. Right closes at 0.458 of the task (10-90%: 0.415-0.514), left
+  opens at 0.521 (0.480-0.580); gap 1.06 s (0.86-1.33 s).
+- Rollouts: the handover gap is the same, 1.10 s for policy handovers (237
+  rollouts; 10-90%: 1.02-1.20 s). One second before a takeover, the left
+  gripper is already open (median state 0.002) and the right is holding
+  (0.866), as in matched ordinary moments (0.002 and 0.865).
+- Stage-matched, both grippers holding (mid-handover): 1.1% of frames in the
+  last second before a takeover vs 6.2% of ordinary frames (difference
+  -5.1%, 95% CI -7.5% to -3.2%). Early left release command: 0.2% vs 0.1%.
+  Takeovers come after the handover, not during it.
+- Right holding level in the rollouts: 0.868 under policy and 0.869 under
+  human control, vs 0.824 in the demos: a calibration difference between
+  the datasets, not a different grip. In the 2 s before onset: 0.8687 vs
+  0.8682 in matched ordinary moments (difference 95% CI -0.0001 to +0.0012).
+
+**6. Speed before takeovers** (`analysis/07_hesitation.py`, `results/hesitation.csv`)
 - Right-arm speed in the 2 s before a takeover, stage-matched percentile among
   ordinary driving: mean 0.557 [0.538, 0.576], median 0.570, 212 rollouts;
   Wilcoxon p = 1.2e-08 (Bonferroni level 0.05/9 = 0.0056). The arm moves

@@ -96,6 +96,9 @@ Both datasets are loaded by exact Hub commit
   the policy is about to fail, so a takeover is a judgement, not an observed failure.
 - The bootstrap intervals resample rollouts only; they do not include the
   variation of the ordinary reference frames.
+- The rollouts' right gripper holds at about 0.87 and the demos' at about
+  0.82, a calibration difference between the datasets. Gripper thresholds
+  are set at half the demo level to stay clear of it.
 
 ## Acknowledgement and license
 
