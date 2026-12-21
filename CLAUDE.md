@@ -15,7 +15,9 @@ the real-robot success of a policy trained on it?
 - Python 3.12, uv for everything (`uv add`, `uv run`). Tests with pytest.
 - Read only the tabular part of LeRobot datasets, never the videos.
 - Never commit data or caches. results/ holds only small CSVs and figures.
-- Every number in README or RESEARCH.md must come from a script in analysis/.
+- Our numbers in README or RESEARCH.md come from a script in analysis/.
+  Numbers quoted from a source (e.g. the Dream Machines blog) are marked
+  with that source.
 - Dream Machines wording: "Idea suggested by Dream Machines (Zurich); built
   independently on their public dataset and robot URDF." Never "collaboration".
 - No phone numbers or private details in any file.
