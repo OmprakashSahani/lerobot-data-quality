@@ -1,0 +1,72 @@
+section,metric,group,value,ci_low,ci_high,n,note
+demos,holding_level,left,0.895744,,,,
+demos,closed_threshold,left,0.447872,,,,
+demos,holding_level,right,0.824277,,,,
+demos,closed_threshold,right,0.412139,,,,
+demos,handover_found,demos,198,,,198,
+demos,right_close,median,0.458193,0.414693,0.514092,198,ci = 10th-90th pct
+demos,left_open,median,0.521055,0.479676,0.579819,198,ci = 10th-90th pct
+demos,gap_s,median,1.06,0.86,1.326,198,ci = 10th-90th pct
+rollouts,holding_level_policy_frames,left,0.890288,,,,
+rollouts,closed_empty_share_policy_frames,left,0,,,,
+rollouts,holding_level_policy_frames,right,0.868424,,,,
+rollouts,closed_empty_share_policy_frames,right,0,,,,
+rollouts,holding_level_human_frames,left,0.891322,,,,
+rollouts,closed_empty_share_human_frames,left,0,,,,
+rollouts,holding_level_human_frames,right,0.868727,,,,
+rollouts,closed_empty_share_human_frames,right,0.00386344,,,,
+rollouts,mid_handover,pre_takeover,0.0112281,,,,
+rollouts,mid_handover,ordinary_stage_matched,0.0618585,,,,
+rollouts,mid_handover,difference,-0.0506304,-0.0754944,-0.0324057,,bootstrap over rollouts
+rollouts,neither_closed,pre_takeover,0.17614,,,,
+rollouts,neither_closed,ordinary_stage_matched,0.164629,,,,
+rollouts,neither_closed,difference,0.0115114,-0.00191621,0.0244108,,bootstrap over rollouts
+rollouts,early_left_release,pre_takeover,0.00210526,,,,
+rollouts,early_left_release,ordinary_stage_matched,0.0006142,,,,
+rollouts,early_left_release,difference,0.00149106,-4.91067e-05,0.00328704,,bootstrap over rollouts
+rollouts,closed_empty,pre_takeover,0,,,,
+rollouts,closed_empty,ordinary_stage_matched,0,,,,
+rollouts,closed_empty,difference,0,0,0,,bootstrap over rollouts
+examples,takeover_onset_s,episode 3,15.3,,,,
+examples,takeover_onset_s,episode 8,18.78,,,,
+examples,takeover_onset_s,episode 18,11.64,,,,
+examples,takeover_onset_s,episode 45,3.58,,,,
+examples,takeover_onset_s,episode 67,3.22,,,,
+examples,takeover_onset_s,episode 74,14.84,,,,
+examples,takeover_onset_s,episode 110,13.08,,,,
+examples,takeover_onset_s,episode 137,12.26,,,,
+examples,takeover_onset_s,episode 179,10.98,,,,
+examples,takeover_onset_s,episode 182,11.68,,,,
+right_holding_before_onset,median_level,takeover,0.868689,,,202,
+right_holding_before_onset,median_level,matched_ordinary,0.868156,,,998,
+right_holding_before_onset,median_level,difference,0.000533253,-5.35771e-05,0.00118384,,bootstrap over rollouts
+event_locked,takeovers_used,takeover,285,,,285,
+event_locked,left_state_at_-1.0s,takeover,0.00236557,0.000734223,0.0654263,285,"median, ci = 25-75%"
+event_locked,left_state_at_-1.0s,matched_ordinary,0.00244773,0.000652665,0.259194,1421,"median, ci = 25-75%"
+event_locked,left_state_at_-0.5s,takeover,0.00122397,0.000571247,0.0668131,285,"median, ci = 25-75%"
+event_locked,left_state_at_-0.5s,matched_ordinary,0.0015498,0.000571294,0.281949,1425,"median, ci = 25-75%"
+event_locked,left_state_at_-0.1s,takeover,0.000897411,0.00048967,0.027807,285,"median, ci = 25-75%"
+event_locked,left_state_at_-0.1s,matched_ordinary,0.001468,0.00048955,0.322971,1425,"median, ci = 25-75%"
+event_locked,right_state_at_-1.0s,takeover,0.865791,0.000816176,0.870223,285,"median, ci = 25-75%"
+event_locked,right_state_at_-1.0s,matched_ordinary,0.864813,0.000733983,0.868808,1421,"median, ci = 25-75%"
+event_locked,right_state_at_-0.5s,takeover,0.866096,0.000734282,0.870223,285,"median, ci = 25-75%"
+event_locked,right_state_at_-0.5s,matched_ordinary,0.864813,0.000739143,0.868808,1425,"median, ci = 25-75%"
+event_locked,right_state_at_-0.1s,takeover,0.866096,0.000734558,0.87022,285,"median, ci = 25-75%"
+event_locked,right_state_at_-0.1s,matched_ordinary,0.864813,0.000815647,0.868808,1425,"median, ci = 25-75%"
+event_locked,left_action_at_-1.0s,takeover,0.000642985,-0.000715911,0.00716347,285,"median, ci = 25-75%"
+event_locked,left_action_at_-1.0s,matched_ordinary,0.000854492,-0.000738084,0.256777,1421,"median, ci = 25-75%"
+event_locked,left_action_at_-0.5s,takeover,0.000781059,-0.000430167,0.00595716,285,"median, ci = 25-75%"
+event_locked,left_action_at_-0.5s,matched_ordinary,0.000962824,-0.000473738,0.262107,1425,"median, ci = 25-75%"
+event_locked,left_action_at_-0.1s,takeover,0.00110903,-0.000425816,0.0165308,285,"median, ci = 25-75%"
+event_locked,left_action_at_-0.1s,matched_ordinary,0.000994712,-0.000178635,0.372728,1425,"median, ci = 25-75%"
+event_locked,right_action_at_-1.0s,takeover,1.00019,0.0012503,1.00164,285,"median, ci = 25-75%"
+event_locked,right_action_at_-1.0s,matched_ordinary,0.999016,0.00119334,1.00145,1421,"median, ci = 25-75%"
+event_locked,right_action_at_-0.5s,takeover,1.00061,0.000685185,1.0017,285,"median, ci = 25-75%"
+event_locked,right_action_at_-0.5s,matched_ordinary,0.999848,0.00113237,1.00174,1425,"median, ci = 25-75%"
+event_locked,right_action_at_-0.1s,takeover,1.00059,0.00108814,1.0016,285,"median, ci = 25-75%"
+event_locked,right_action_at_-0.1s,matched_ordinary,0.999848,0.000943244,1.00165,1425,"median, ci = 25-75%"
+event_locked,early_left_release_last_frame,takeover,0.00701754,,,,
+event_locked,early_left_release_last_frame,matched_ordinary,0,,,,
+handover_gap,gap_s,all_rollouts_policy_handovers,1.1,1.02,1.2,237,ci = 10th-90th pct
+handover_gap,gap_s,takeover_windows,1.1,1.02,1.2,185,ci = 10th-90th pct
+handover_gap,gap_s,matched_ordinary_windows,1.08,1,1.12,829,ci = 10th-90th pct
