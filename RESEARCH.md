@@ -154,6 +154,11 @@ Only the tabular part is read, never the videos.
   evaluations of a policy trained without the pretrained pi0.5 weights
   (PaliGemma backbone only), 7 failed to grasp the actuator and 29 of the
   remaining 33 failed during the handover (the blog's numbers, not ours).
+  The blog also says that policy's "handover mode resembles the one of
+  operator 2" (the blog's claim). In our measures, 10h Gello (operator 2)
+  has the slowest handover of the main-collection subsets (1.07 s vs
+  0.49-0.70 s, `results/datasets.csv`). Does slower, operator-2-style
+  handover data make the handover harder for a policy to learn?
   Our takeovers come after the handover: at 1 s before onset the median
   takeover already has the left gripper open (state 0.002) and the right
   gripper holding the part (0.866) (`results/handover.csv`), with the part
