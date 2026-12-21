@@ -15,6 +15,9 @@ real-robot success of a policy trained on it?
 | DreamMachines/actuator_unboxing_1h_HQ | `967bba776124026c065a5128bf97a903392db5f0` | 198 demonstrations, 174,308 frames, 50 fps |
 | DreamMachines/actuator_unboxing_1h_HQ_dagger_rollouts | `68172207da79991f37bc6dbab11becd9442304bc` | 240 HG-DAgger rollouts, 256,537 frames, 50 fps, plus `intervention` and `control_phase` |
 
+The eight training sets behind the blog's success rates are pinned in
+`src/robot_data_quality/datasets.py` (sizes: `analysis/09_datasets.py`).
+
 State and action: 14 joint positions (6 joints and a gripper per arm).
 Only the tabular part is read, never the videos.
 
@@ -96,10 +99,37 @@ Only the tabular part is read, never the videos.
 - Duration-based hover (longest stretch below the demo median speed) failed
   its episode 8 check (1.0 s, pass at 1.5 s), so it was not compared.
 
+**8. Datasets against the blog's success rates** (`analysis/09_datasets.py`,
+`analysis/10_dataset_measures.py`, `results/datasets.csv`, `results/datasets.png`)
+- Descriptive only, no tests: eight datasets, partly nested, confounded by
+  hours, device (= operator), scene, training recipe and evaluation size.
+- Hours do not order success: 1h HQ + interventions (1.69 h) 87.5%, 21h
+  (21.02 h) 75.8%, 10h Gello (9.53 h) 30.0%, 1h HQ (0.97 h) 27.5%.
+- Coverage of the 1h HQ policy's states (size-matched to 0.97 h, radius
+  0.431 over the 12 arm joints): the six non-circular datasets cover 2.7%
+  (10h Gello) to 17.4% (10h VR); 4h lightbox covers 17.2% with 32.5%
+  success, so coverage does not order them either. 1h HQ (84.5%) and
+  1h HQ + interventions (86.6%) are circular: the rollouts come from the
+  policy trained on 1h HQ.
+- Handover gap (right closes -> left opens, median [10-90%]): 0.49-0.70 s
+  in the subsets of the main collection, 1.07 s [0.43, 1.97] in 10h Gello,
+  1.06 s [0.86, 1.33] in 1h HQ (as in result 5) and 1.08 s in 1h HQ +
+  interventions (found in 44.2% of its episodes, many of which are
+  intervention segments). The two slowest-handover datasets without
+  interventions have the lowest success, but so does 4h lightbox, which has
+  the fastest median gap (0.49 s).
+- 10h Gello has both the lowest coverage (2.7%) and a slower handover
+  (1.07 s) than the main-collection subsets (0.49-0.70 s), so the
+  operator-2 / Gello data is distinguishable from joint data alone. This
+  does not explain its success rate: 4h lightbox also scores low (32.5%)
+  with the fastest handover (0.49 s).
+- Gripper holding levels differ between datasets (right 0.738 in 4h
+  lightbox to 0.868 in 10h VR), so each dataset uses its own thresholds.
+- Conclusion: none of hours, coverage or handover timing orders the eight
+  success rates. With 8 confounded points this is descriptive only.
+
 ## Next steps
 
-- Dataset-level comparison: relate properties of each training set to
-  Dream Machines' published success rates for policies trained on it.
 - Handover consistency: in this task the left arm hands the actuator to the
   right arm, and Dream Machines report that most policy failures happen
   there (often the left gripper releasing before the right has closed).
@@ -119,6 +149,23 @@ Only the tabular part is read, never the videos.
   neither gripper closed, although after the handover the right gripper
   should be holding the part. Either the nearest-demo stage lookup misplaces
   these frames, or the part is sometimes not held. Not yet investigated.
+- The blog locates most failures at the handover. In its own figures
+  (section 2.11, https://dream-machines.eu/blog/pi05-fine-tuning), of 40
+  evaluations of a policy trained without the pretrained pi0.5 weights
+  (PaliGemma backbone only), 7 failed to grasp the actuator and 29 of the
+  remaining 33 failed during the handover (the blog's numbers, not ours).
+  The blog also says that policy's "handover mode resembles the one of
+  operator 2" (the blog's claim). In our measures, 10h Gello (operator 2)
+  has the slowest handover of the main-collection subsets (1.07 s vs
+  0.49-0.70 s, `results/datasets.csv`). Does slower, operator-2-style
+  handover data make the handover harder for a policy to learn?
+  Our takeovers come after the handover: at 1 s before onset the median
+  takeover already has the left gripper open (state 0.002) and the right
+  gripper holding the part (0.866) (`results/handover.csv`), with the part
+  above the slot. Why the
+  difference? Possible reasons: a different policy, evaluation failures vs
+  predicted failures (HG-DAgger takeovers), or how "handover failure" is
+  defined.
 
 ## Related work
 

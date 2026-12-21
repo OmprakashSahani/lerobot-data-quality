@@ -83,3 +83,15 @@ def stage_matched_shares(
         p, o = shares(w.astype(float))
         diffs.append(p - o)
     return pre_share, ord_share, np.array(diffs)
+
+
+def wilson_interval(successes: int, trials: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson score interval for a success rate (successes out of trials).
+
+    Unlike p +- z*sqrt(p(1-p)/n) it stays inside 0-1 and behaves well for small n.
+    """
+    p = successes / trials
+    denom = 1 + z**2 / trials
+    centre = (p + z**2 / (2 * trials)) / denom
+    half = z * np.sqrt(p * (1 - p) / trials + z**2 / (4 * trials**2)) / denom
+    return max(0.0, centre - half), min(1.0, centre + half)  # clip float rounding at k = 0 or n

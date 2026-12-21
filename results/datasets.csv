@@ -1,0 +1,66 @@
+section,metric,group,value,ci_low,ci_high,n,note
+success,success_rate,21h,0.758333,0.674497,0.826143,120,blog; ci = 95% Wilson
+size,hours,21h,21.0151,,,7271,n = episodes; commit 965a2ffdb6e64a779eb9b2016b4eed846286f279
+size,sample_episodes,21h,337.2,329,346,,"size-matched, min-max over seeds"
+coverage,share_rollout_frames_within_radius,21h,0.136096,0.118342,0.151049,35558,min-max over seeds
+handover,holding_level,21h | left,0.854644,,,,
+handover,holding_level,21h | right,0.854784,,,,
+handover,found_share,21h,0.999702,0.997024,1,,min-max over seeds
+handover,gap_s,21h,0.684,0.3876,1.6034,,median; ci = 10th-90th pct; mean over seeds
+success,success_rate,10h mixed,0.6375,0.528106,0.734294,80,blog; ci = 95% Wilson
+size,hours,10h mixed,9.64654,,,3368,n = episodes; commit 38ebfd73e164ee84bd6398a05e2f11219c6bed12
+size,sample_episodes,10h mixed,337.4,331,342,,"size-matched, min-max over seeds"
+coverage,share_rollout_frames_within_radius,10h mixed,0.139189,0.118482,0.158783,35558,min-max over seeds
+handover,holding_level,10h mixed | left,0.844493,,,,
+handover,holding_level,10h mixed | right,0.854068,,,,
+handover,found_share,10h mixed,0.998218,0.996979,1,,min-max over seeds
+handover,gap_s,10h mixed,0.696,0.382,1.6514,,median; ci = 10th-90th pct; mean over seeds
+success,success_rate,10h VR,0.6125,0.502935,0.711756,80,blog; ci = 95% Wilson
+size,hours,10h VR,9.78907,,,3460,n = episodes; commit b2ca8e3dfe53ad8a9ac51a43f07a88791f3104b9
+size,sample_episodes,10h VR,344.8,336,351,,"size-matched, min-max over seeds"
+coverage,share_rollout_frames_within_radius,10h VR,0.173944,0.153243,0.191096,35558,min-max over seeds
+handover,holding_level,10h VR | left,0.89477,,,,
+handover,holding_level,10h VR | right,0.867716,,,,
+handover,found_share,10h VR,1,1,1,,min-max over seeds
+handover,gap_s,10h VR,0.53,0.3656,0.9816,,median; ci = 10th-90th pct; mean over seeds
+success,success_rate,10h Gello,0.3,0.180747,0.454303,40,blog; ci = 95% Wilson
+size,hours,10h Gello,9.52716,,,3253,n = episodes; commit fc74b339e7ebc6062393b33adbe1d1263c391fc5
+size,sample_episodes,10h Gello,330.7,323,338,,"size-matched, min-max over seeds"
+coverage,share_rollout_frames_within_radius,10h Gello,0.0274256,0.0239609,0.0295573,35558,min-max over seeds
+handover,holding_level,10h Gello | left,0.785337,,,,
+handover,holding_level,10h Gello | right,0.833654,,,,
+handover,found_share,10h Gello,0.999696,0.99696,1,,min-max over seeds
+handover,gap_s,10h Gello,1.071,0.426,1.9658,,median; ci = 10th-90th pct; mean over seeds
+success,success_rate,4h five scenes,0.625,0.515485,0.72306,80,blog; ci = 95% Wilson
+size,hours,4h five scenes,3.86493,,,1344,n = episodes; commit 1bb32669dac556b3aa5597b18dcf4edc37eef1d0
+size,sample_episodes,4h five scenes,337.7,333,346,,"size-matched, min-max over seeds"
+coverage,share_rollout_frames_within_radius,4h five scenes,0.152556,0.133163,0.170201,35558,min-max over seeds
+handover,holding_level,4h five scenes | left,0.845516,,,,
+handover,holding_level,4h five scenes | right,0.855063,,,,
+handover,found_share,4h five scenes,1,1,1,,min-max over seeds
+handover,gap_s,4h five scenes,0.686,0.382,1.623,,median; ci = 10th-90th pct; mean over seeds
+success,success_rate,4h lightbox,0.325,0.200843,0.479825,40,blog; ci = 95% Wilson
+size,hours,4h lightbox,3.96148,,,1569,n = episodes; commit 52a3377392edb5b8d210bd1e539e29e82f232c7a
+size,sample_episodes,4h lightbox,382.1,379,387,,"size-matched, min-max over seeds"
+coverage,share_rollout_frames_within_radius,4h lightbox,0.171925,0.135384,0.203133,35558,min-max over seeds
+handover,holding_level,4h lightbox | left,0.85907,,,,
+handover,holding_level,4h lightbox | right,0.73803,,,,
+handover,found_share,4h lightbox,1,1,1,,min-max over seeds
+handover,gap_s,4h lightbox,0.49,0.354,1.1256,,median; ci = 10th-90th pct; mean over seeds
+success,success_rate,1h HQ,0.275,0.161079,0.428353,40,blog; ci = 95% Wilson
+size,hours,1h HQ,0.968378,,,198,n = episodes; commit 967bba776124026c065a5128bf97a903392db5f0
+size,sample_episodes,1h HQ,198,198,198,,"size-matched, min-max over seeds"
+coverage,share_rollout_frames_within_radius,1h HQ,0.845211,0.845211,0.845211,35558,min-max over seeds; circular: rollouts come from the policy trained on 1h HQ
+handover,holding_level,1h HQ | left,0.895744,,,,
+handover,holding_level,1h HQ | right,0.824277,,,,
+handover,found_share,1h HQ,1,1,1,,min-max over seeds
+handover,gap_s,1h HQ,1.06,0.86,1.326,,median; ci = 10th-90th pct; mean over seeds
+success,success_rate,1h HQ + interventions,0.875,0.738876,0.945406,40,blog; ci = 95% Wilson
+size,hours,1h HQ + interventions,1.6889,,,512,n = episodes; commit dd5e2f7aa60e3df8a5449ccf4bb60298e2216ae8
+size,sample_episodes,1h HQ + interventions,294,285,300,,"size-matched, min-max over seeds"
+coverage,share_rollout_frames_within_radius,1h HQ + interventions,0.866103,0.856319,0.875527,35558,min-max over seeds; circular: rollouts come from the policy trained on 1h HQ
+handover,holding_level,1h HQ + interventions | left,0.895169,,,,
+handover,holding_level,1h HQ + interventions | right,0.83379,,,,
+handover,found_share,1h HQ + interventions,0.44232,0.423333,0.466667,,min-max over seeds
+handover,gap_s,1h HQ + interventions,1.078,0.8668,1.3126,,median; ci = 10th-90th pct; mean over seeds
+setup,coverage_radius,"1h HQ, 12 arm joints",0.430858,,,,
