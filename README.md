@@ -71,12 +71,14 @@ steps 8 and 9 declared theirs (0.05/9 and 0.05/10) before running.
 - Release: 2.5% of 285 takeovers follow a right-gripper release in the 2 s before, against 2.6% expected at the same stage in ordinary driving (difference -0.2%, 95% CI -1.2% to +0.8%; Wilcoxon p = 0.43, declared main test) (`analysis/08_release.py`, `results/release.csv`).
 - Exploratory pattern, not a tested claim: the right arm moves faster than ordinary driving at the same stage from 2 s to 0.5 s before a takeover (speed percentile 0.589) and slower in the last 0.5 s (0.460) (`analysis/07_hesitation.py`, `analysis/08_release.py`, `results/release.csv`).
 - Across the eight training sets behind the blog's success rates (descriptive, no test): none of hours, coverage of the policy's states or handover timing orders the eight success rates; e.g. 1h HQ + interventions (1.69 h) reaches 87.5% and 10h Gello (9.53 h) 30.0%. With 8 confounded points this is descriptive only (`analysis/10_dataset_measures.py`, `results/datasets.csv`).
-- Next: the joint data has not explained the takeovers, so the next step is the camera images. Open questions are in [RESEARCH.md](RESEARCH.md).
+- Tray fill (step 11, declared main test): the number of parts already in the destination tray, counted on the first top-camera frame, does not predict a placing-stage takeover (AUC 0.550 [0.462, 0.636], Mann-Whitney p = 0.32, level 0.0045; only 40 rollouts without one, so power is low). Exploratory, seen after the fact: the placing-stage takeover share ranges from 65.0% to 97.5% between the six tray rounds (`analysis/13_tray_takeovers.py`, `results/tray_takeovers.csv`).
+- Open questions are in [RESEARCH.md](RESEARCH.md).
 
 ## Reproduce
 
-Requires [uv](https://docs.astral.sh/uv/). Only `meta/info.json` and the
-parquet tables are downloaded (to the Hugging Face cache), never the videos.
+Requires [uv](https://docs.astral.sh/uv/). `meta/info.json`, the parquet
+tables and, for step 11, the rollouts' top-camera videos are
+downloaded to the Hugging Face cache; nothing from the videos is committed.
 
 ```bash
 uv sync
@@ -91,6 +93,9 @@ uv run python analysis/07_hesitation.py         # writes results/hesitation.csv
 uv run python analysis/08_release.py            # writes results/release.csv
 uv run python analysis/09_datasets.py           # sizes of the eight blog training sets
 uv run python analysis/10_dataset_measures.py   # writes results/datasets.csv, results/datasets.png
+uv run python analysis/11_rollout_sessions.py   # recording sessions of the rollouts (metadata)
+uv run python analysis/12_tray_fill.py          # writes results/tray_counts.csv, results/tray_fill.csv
+uv run python analysis/13_tray_takeovers.py     # writes results/tray_takeovers.csv
 uv run pytest
 ```
 
@@ -116,9 +121,13 @@ sizes: `analysis/09_datasets.py`).
 ## Limits
 
 - One task, one policy: the result may not carry over to other tasks or policies.
-- Joint states only: coverage is measured on the 14 standardised joint
-  positions, which weights every joint equally; no images and no
-  gripper-position (URDF) view yet.
+- Joint states for coverage: coverage is measured on the 14 standardised
+  joint positions, which weights every joint equally; no gripper-position
+  (URDF) view yet. Images are used only to count parts in the tray.
+- Takeover rates vary strongly between tray rounds, which follow the
+  recording sessions (placing-stage takeover share 65.0% to 97.5%,
+  `results/tray_takeovers.csv`), so takeovers are a noisy measure of policy
+  quality.
 - Takeovers mark predicted failures: in HG-DAgger a person intervenes when
   the policy is about to fail, so a takeover is a judgement, not an observed failure.
 - The bootstrap intervals resample rollouts only; they do not include the

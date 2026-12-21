@@ -19,7 +19,9 @@ The eight training sets behind the blog's success rates are pinned in
 `src/robot_data_quality/datasets.py` (sizes: `analysis/09_datasets.py`).
 
 State and action: 14 joint positions (6 joints and a gripper per arm).
-Only the tabular part is read, never the videos.
+All analyses read the tables; step 11 also reads the first top-camera
+frame of each rollout (videos stay in the Hugging Face cache and are
+never committed).
 
 ## Done
 
@@ -128,6 +130,26 @@ Only the tabular part is read, never the videos.
 - Conclusion: none of hours, coverage or handover timing orders the eight
   success rates. With 8 confounded points this is descriptive only.
 
+**9. Tray fill and placing-stage takeovers** (`analysis/12_tray_fill.py`,
+`analysis/13_tray_takeovers.py`, `results/tray_fill.csv`, `results/tray_takeovers.csv`)
+- Fill level = parts in the destination tray on the first top-camera frame
+  of each rollout, counted by thresholding and peak finding (no model).
+  Validation: the 11 hand counts are within 2 (within 1 for 90.9%, never
+  too many); 82.4% of consecutive pairs within a session differ by exactly
+  +1; the misses are parts at the right image edge.
+- Main test (declared, Bonferroni level 0.05/11 = 0.0045): tray fill does
+  not predict placing-stage takeovers (onset stage >= 0.5). Median 18 vs 16
+  parts, AUC 0.550 [0.462, 0.636], Mann-Whitney p = 0.32, 200 vs 40
+  rollouts. Low power: only 40 rollouts have no placing-stage takeover.
+  Position in the 40-episode tray round gives AUC 0.561 [0.475, 0.645],
+  position in the session 0.495 [0.405, 0.593].
+- Exploratory, seen after the fact across 6 groups: placing-stage takeover
+  share by tray row 81.1% (row 1), 78.9% (row 2), 93.3% (row 3); by tray
+  round from 65.0% (round 5) to 97.5% (rounds 2 and 4). Possible reasons for
+  the round differences, none chosen: box placement, session or day, and
+  the operator's threshold for stepping in, since a takeover is a human
+  judgement.
+
 ## Next steps
 
 - Handover consistency: in this task the left arm hands the actuator to the
@@ -166,6 +188,9 @@ Only the tabular part is read, never the videos.
   difference? Possible reasons: a different policy, evaluation failures vs
   predicted failures (HG-DAgger takeovers), or how "handover failure" is
   defined.
+- What differed between the six tray rounds of the rollouts? The
+  placing-stage takeover share ranges from 65.0% to 97.5% between rounds
+  (`results/tray_takeovers.csv`). A question for Dream Machines.
 
 ## Related work
 
