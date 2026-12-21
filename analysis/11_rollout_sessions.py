@@ -13,29 +13,12 @@ Assumes exported episode i is the i-th entry of the episode list; segments
 rise within each session in that order, which is consistent with it.
 """
 
-import json
-from pathlib import Path
-
-import pandas as pd
-from huggingface_hub import snapshot_download
-
+from robot_data_quality.data import rollout_sessions
 from robot_data_quality.datasets import ROLLOUTS
 
 
-def sessions() -> pd.DataFrame:
-    """One row per exported rollout episode: session, segment."""
-    root = Path(snapshot_download(ROLLOUTS.repo_id, repo_type="dataset", revision=ROLLOUTS.revision,
-                                  allow_patterns=["meta/info.json"]))
-    selection = json.loads((root / "meta" / "info.json").read_text())["dm_export_selection"]
-    df = pd.DataFrame(selection["episodes"])
-    df["session"] = df["dataset"].str.extract(r"(\d{8}_\d{6})$")[0]
-    df["segment"] = df["segment"].str.removeprefix("episode-").astype(int)
-    df.index.name = "episode_index"
-    return df[["session", "segment"]], selection["options"]
-
-
 def main() -> None:
-    df, options = sessions()
+    df, options = rollout_sessions(ROLLOUTS.repo_id, ROLLOUTS.revision)
     print(f"export kept qualities {options['include_qualities']}, unrated included: "
           f"{options['include_unrated']}")
     print(f"{'session':16s} {'kept':>4s} {'segments':>9s} {'missing':>7s}")

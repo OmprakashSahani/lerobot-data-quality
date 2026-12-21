@@ -1,0 +1,18 @@
+section,metric,group,value,ci_low,ci_high,n,note
+hand_count,parts,episode 5,5,5,,,"value = algorithm, ci_low = hand count"
+hand_count,parts,episode 14,13,14,,,"value = algorithm, ci_low = hand count"
+hand_count,parts,episode 27,25,26,,,"value = algorithm, ci_low = hand count"
+hand_count,parts,episode 47,7,7,,,"value = algorithm, ci_low = hand count"
+hand_count,parts,episode 70,28,28,,,"value = algorithm, ci_low = hand count"
+hand_count,parts,episode 95,12,12,,,"value = algorithm, ci_low = hand count"
+hand_count,parts,episode 110,23,23,,,"value = algorithm, ci_low = hand count"
+hand_count,parts,episode 139,17,18,,,"value = algorithm, ci_low = hand count"
+hand_count,parts,episode 175,13,14,,,"value = algorithm, ci_low = hand count"
+hand_count,parts,episode 199,33,35,,,"value = algorithm, ci_low = hand count"
+hand_count,parts,episode 231,25,26,,,"value = algorithm, ci_low = hand count"
+hand_count,share_exact,11 episodes,0.454545,,,,
+hand_count,share_within_1,11 episodes,0.909091,,,,
+hand_count,mean_difference,11 episodes,-0.636364,,,,
+consistency,share_plus_one,all pairs,0.824034,,,233,
+consistency,share_plus_one,excluding resets,0.827586,,,232,
+consistency,resets,all pairs,1,,,,
