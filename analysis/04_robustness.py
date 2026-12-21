@@ -17,7 +17,10 @@ and may hold the easier moments of those stages.
      possible bias toward easier moments.
 Each variation changes one thing relative to the baseline (= analysis/03).
 The 95% CI of the mean percentile is a bootstrap over rollouts, not frames.
+Writes results/robustness.csv (one row per variation and measure).
 """
+
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -37,6 +40,7 @@ SEED = 0
 N_DEMOS_A = 10
 FAR_PERCENTILE_B = 90
 KEEP = ["pre_takeover", "ordinary"]
+RESULTS = Path(__file__).resolve().parents[1] / "results"
 
 
 def stage_bin(progress: np.ndarray) -> np.ndarray:
@@ -55,7 +59,7 @@ def bootstrap_ci(per_rollout: np.ndarray) -> tuple[float, float]:
     return low, high
 
 
-def variation_rows(name: str, df: pd.DataFrame, stage_column: str) -> list[dict]:
+def variation_rows(variant: str, name: str, df: pd.DataFrame, stage_column: str) -> list[dict]:
     """Stage-matched test for distance and support on one variation's frames."""
     is_pre = df["label"] == "pre_takeover"
     ordinary_per_bin = df.loc[df["label"] == "ordinary", stage_column].value_counts()
@@ -65,15 +69,19 @@ def variation_rows(name: str, df: pd.DataFrame, stage_column: str) -> list[dict]
         pct = stage_matched_percentile(
             df[measure], df[stage_column], df["label"], df["episode_index"], MIN_ORDINARY
         )
+        ci_low, ci_high = bootstrap_ci(pct.to_numpy())
         rows.append({
+            "variant": variant,
             "variation": name,
             "measure": measure,
             "rollouts": len(pct),
-            "mean pct": round(pct.mean(), 3),
-            "95% CI (mean)": "[{:.3f}, {:.3f}]".format(*bootstrap_ci(pct.to_numpy())),
-            "median pct": round(pct.median(), 3),
-            "Wilcoxon p": f"{wilcoxon(pct - 0.5).pvalue:.2g}",
-            "pre frames ranked": f"{ranked.sum()}/{is_pre.sum()}",
+            "mean_pct": pct.mean(),
+            "ci_low": ci_low,
+            "ci_high": ci_high,
+            "median_pct": pct.median(),
+            "wilcoxon_p": wilcoxon(pct - 0.5).pvalue,
+            "pre_frames_ranked": int(ranked.sum()),
+            "pre_frames": int(is_pre.sum()),
         })
     return rows
 
@@ -128,13 +136,28 @@ def main() -> None:
           f"-> {(pooled['label'] == 'ordinary').sum()})")
 
     rows = (
-        variation_rows("baseline (= 03)", base, "stage")
-        + variation_rows(f"A. stage from {N_DEMOS_A} demos", base, "stage_A")
-        + variation_rows(f"B. distance < {far_cut:.3f}", near, "stage")
-        + variation_rows("C. + clean rollouts", pooled, "stage")
+        variation_rows("baseline", "baseline (= 03)", base, "stage")
+        + variation_rows("A", f"A. stage from {N_DEMOS_A} demos", base, "stage_A")
+        + variation_rows("B", f"B. distance < {far_cut:.3f}", near, "stage")
+        + variation_rows("C", "C. + clean rollouts", pooled, "stage")
     )
+    table = pd.DataFrame(rows)
+    shown = pd.DataFrame({
+        "variation": table["variation"],
+        "measure": table["measure"],
+        "rollouts": table["rollouts"],
+        "mean pct": table["mean_pct"].map("{:.3f}".format),
+        "95% CI (mean)": [f"[{lo:.3f}, {hi:.3f}]" for lo, hi in zip(table["ci_low"], table["ci_high"])],
+        "median pct": table["median_pct"].map("{:.3f}".format),
+        "Wilcoxon p": table["wilcoxon_p"].map("{:.2g}".format),
+        "pre frames ranked": [f"{r}/{n}" for r, n in zip(table["pre_frames_ranked"], table["pre_frames"])],
+    })
     print("\nStage-matched percentile of pre_takeover frames (0.5 = like ordinary driving):")
-    print(pd.DataFrame(rows).to_string(index=False))
+    print(shown.to_string(index=False))
+
+    RESULTS.mkdir(exist_ok=True)
+    table.to_csv(RESULTS / "robustness.csv", index=False, float_format="%.6g")
+    print(f"\nwrote {RESULTS / 'robustness.csv'}")
 
 
 if __name__ == "__main__":
