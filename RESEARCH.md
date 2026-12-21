@@ -118,13 +118,18 @@ Only the tabular part is read, never the videos.
   intervention segments). The two slowest-handover datasets without
   interventions have the lowest success, but so does 4h lightbox, which has
   the fastest median gap (0.49 s).
+- 10h Gello has both the lowest coverage (2.7%) and a slower handover
+  (1.07 s) than the main-collection subsets (0.49-0.70 s), so the
+  operator-2 / Gello data is distinguishable from joint data alone. This
+  does not explain its success rate: 4h lightbox also scores low (32.5%)
+  with the fastest handover (0.49 s).
 - Gripper holding levels differ between datasets (right 0.738 in 4h
   lightbox to 0.868 in 10h VR), so each dataset uses its own thresholds.
+- Conclusion: none of hours, coverage or handover timing orders the eight
+  success rates. With 8 confounded points this is descriptive only.
 
 ## Next steps
 
-- Dataset-level comparison: relate properties of each training set to
-  Dream Machines' published success rates for policies trained on it.
 - Handover consistency: in this task the left arm hands the actuator to the
   right arm, and Dream Machines report that most policy failures happen
   there (often the left gripper releasing before the right has closed).
@@ -144,10 +149,15 @@ Only the tabular part is read, never the videos.
   neither gripper closed, although after the handover the right gripper
   should be holding the part. Either the nearest-demo stage lookup misplaces
   these frames, or the part is sometimes not held. Not yet investigated.
-- The blog locates most failures at the handover, while our takeovers
-  come after it: at 1 s before onset the median takeover already has the
-  left gripper open (state 0.002) and the right gripper holding the part
-  (0.866) (`results/handover.csv`), with the part above the slot. Why the
+- The blog locates most failures at the handover. In its own figures
+  (section 2.11, https://dream-machines.eu/blog/pi05-fine-tuning), of 40
+  evaluations of a policy trained without the pretrained pi0.5 weights
+  (PaliGemma backbone only), 7 failed to grasp the actuator and 29 of the
+  remaining 33 failed during the handover (the blog's numbers, not ours).
+  Our takeovers come after the handover: at 1 s before onset the median
+  takeover already has the left gripper open (state 0.002) and the right
+  gripper holding the part (0.866) (`results/handover.csv`), with the part
+  above the slot. Why the
   difference? Possible reasons: a different policy, evaluation failures vs
   predicted failures (HG-DAgger takeovers), or how "handover failure" is
   defined.
