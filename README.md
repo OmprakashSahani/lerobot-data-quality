@@ -1,3 +1,108 @@
 # lerobot-data-quality
 
-Which measurable properties of a robot demonstration dataset predict the real-robot success of a policy trained on it? (Work in progress.)
+**Question:** which measurable properties of a robot demonstration dataset
+predict the real-robot success of a policy trained on it?
+
+This first study asks a narrower version: in human-gated DAgger rollouts of a
+bimanual unboxing task, are the moments just before a human takes over the
+moments the demonstrations cover poorly?
+
+## Claim
+
+Human takeovers concentrate at one stage of the task: 64.4% of the frames
+in the last second before a takeover fall 50-75% of the way through the
+task, against 6.6% of ordinary policy driving. Within a stage, how well
+the demonstrations cover the robot's arm state makes little difference:
+across four analysis variants, every 95% bootstrap interval for the
+mean stage-matched percentile lies between 0.42 and 0.58, around the
+neutral 0.5, with no consistent direction.
+
+Data: 198 demonstrations; 240 policy rollouts, 212 of them with at least one
+human takeover (285 takeovers in total).
+
+![Takeovers vs coverage](results/takeovers_vs_coverage.png)
+
+Left: share of frames per 5% task-stage bin (`analysis/03_takeovers_vs_coverage.py`).
+Right: for each frame in the last second before a takeover, its percentile
+among ordinary frames at the same task stage, averaged per rollout; dots are
+means over rollouts, bars 95% bootstrap intervals over rollouts
+(`analysis/04_robustness.py`). Distance = distance to the nearest
+demonstration state; support = number of distinct demonstrations within a
+radius.
+
+Reading the right panel: for distance, below 0.5 means pre-takeover states
+are closer to the demonstrations than ordinary driving at the same stage;
+for support, below 0.5 means fewer demonstrations nearby. Within each
+variant the two measures agree (A: slightly better covered; C: slightly
+worse); across variants the direction flips. B removes only 0.1% of frames,
+so it matches the baseline.
+
+## Robustness
+
+From `results/robustness.csv`, written by `analysis/04_robustness.py`
+(table printed by `analysis/05_figure.py`). Baseline: stage from the single
+nearest demo frame. A: stage from the 10 closest different demos. B: only
+frames nearer to the demos than the demos' own 90th-percentile
+leave-one-out distance. C: clean-rollout frames added to the ordinary
+reference pool.
+
+| Variant | Measure | Rollouts | Mean percentile | 95% CI | Median | Wilcoxon p |
+|---|---|---:|---:|---|---:|---:|
+| baseline (= 03) | distance | 212 | 0.481 | [0.450, 0.512] | 0.468 | 0.23 |
+| baseline (= 03) | support | 212 | 0.503 | [0.473, 0.532] | 0.483 | 0.97 |
+| A. stage from 10 demos | distance | 212 | 0.455 | [0.424, 0.486] | 0.445 | 0.0061 |
+| A. stage from 10 demos | support | 212 | 0.545 | [0.514, 0.574] | 0.514 | 0.01 |
+| B. distance < 0.649 | distance | 212 | 0.481 | [0.450, 0.512] | 0.468 | 0.24 |
+| B. distance < 0.649 | support | 212 | 0.503 | [0.473, 0.532] | 0.483 | 0.97 |
+| C. + clean rollouts | distance | 212 | 0.519 | [0.489, 0.549] | 0.510 | 0.22 |
+| C. + clean rollouts | support | 212 | 0.460 | [0.431, 0.487] | 0.432 | 0.0047 |
+
+Eight tests were run; with a Bonferroni correction the threshold is
+0.05/8 = 0.006. Read the intervals, not individual p-values.
+
+## Reproduce
+
+Requires [uv](https://docs.astral.sh/uv/). Only `meta/info.json` and the
+parquet tables are downloaded (to the Hugging Face cache), never the videos.
+
+```bash
+uv sync
+uv run python analysis/00_check_data.py         # dataset sanity check
+uv run python analysis/01_explore_takeovers.py  # takeover counts and durations
+uv run python analysis/02_check_coverage.py     # demo coverage scale
+uv run python analysis/03_takeovers_vs_coverage.py  # writes results/stage_shares.csv
+uv run python analysis/04_robustness.py         # writes results/robustness.csv
+uv run python analysis/05_figure.py             # writes the figure, prints the table
+uv run pytest
+```
+
+## Data (pinned revisions)
+
+Both datasets are loaded by exact Hub commit
+(`src/robot_data_quality/datasets.py`):
+
+| Dataset | Commit |
+|---|---|
+| [DreamMachines/actuator_unboxing_1h_HQ](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ) (demonstrations) | `967bba776124026c065a5128bf97a903392db5f0` |
+| [DreamMachines/actuator_unboxing_1h_HQ_dagger_rollouts](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ_dagger_rollouts) (HG-DAgger rollouts) | `68172207da79991f37bc6dbab11becd9442304bc` |
+
+## Limits
+
+- One task, one policy: the result may not carry over to other tasks or policies.
+- Joint states only: coverage is measured on the 14 standardised joint
+  positions, which weights every joint equally; no images and no
+  gripper-position (URDF) view yet.
+- Takeovers mark predicted failures: in HG-DAgger a person intervenes when
+  the policy is about to fail, so a takeover is a judgement, not an observed failure.
+- The bootstrap intervals resample rollouts only; they do not include the
+  variation of the ordinary reference frames.
+
+## Acknowledgement and license
+
+Idea suggested by Dream Machines (Zurich); built independently on their
+public dataset and robot URDF.
+
+The data belongs to Dream Machines; this repository contains only code,
+derived numbers and one figure.
+
+Code licensed under Apache-2.0 (see [LICENSE](LICENSE)).

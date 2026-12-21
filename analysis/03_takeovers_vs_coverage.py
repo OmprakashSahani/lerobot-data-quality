@@ -2,7 +2,10 @@
 
 Compares pre_takeover frames (<= 1 s before a takeover) with ordinary policy
 frames, first naively, then matched by task stage, with one value per rollout.
+Writes results/stage_shares.csv (share of frames per 5% task-stage bin).
 """
+
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -17,6 +20,7 @@ STEP = 5  # 50 Hz -> 10 Hz
 RADIUS = 0.45  # demos' median leave-one-episode-out distance (analysis/02_check_coverage.py)
 N_BINS = 20
 KEEP = ["pre_takeover", "ordinary"]
+RESULTS = Path(__file__).resolve().parents[1] / "results"
 
 
 def main() -> None:
@@ -88,6 +92,14 @@ def main() -> None:
     print("\n   share of frames per stage bin:")
     table = pd.crosstab(kept["stage_bin"], kept["label"], normalize="columns")[KEEP]
     print((table * 100).round(1).to_string())
+
+    table = table.reindex(range(N_BINS), fill_value=0.0)
+    table.index.name = "stage_bin"
+    table.insert(0, "stage_start_pct", table.index * 100 // N_BINS)
+    table.insert(1, "stage_end_pct", (table.index + 1) * 100 // N_BINS)
+    RESULTS.mkdir(exist_ok=True)
+    table.to_csv(RESULTS / "stage_shares.csv", float_format="%.6f")
+    print(f"\n   wrote {RESULTS / 'stage_shares.csv'}")
 
 
 if __name__ == "__main__":
