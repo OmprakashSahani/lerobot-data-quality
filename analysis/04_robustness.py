@@ -25,10 +25,9 @@ from scipy.stats import wilcoxon
 
 from robot_data_quality.coverage import DemoIndex
 from robot_data_quality.data import load
+from robot_data_quality.datasets import DEMOS, ROLLOUTS
 from robot_data_quality.takeovers import label_frames, stage_matched_percentile
 
-DEMOS = "DreamMachines/actuator_unboxing_1h_HQ"
-ROLLOUTS = "DreamMachines/actuator_unboxing_1h_HQ_dagger_rollouts"
 STEP = 5  # 50 Hz -> 10 Hz
 RADIUS = 0.45  # as in analysis/03
 N_BINS = 20
@@ -80,14 +79,18 @@ def variation_rows(name: str, df: pd.DataFrame, stage_column: str) -> list[dict]
 
 
 def main() -> None:
-    info_r, rollouts, commit_r = load(ROLLOUTS, extra_columns=("intervention", "control_phase"))
+    info_r, rollouts, commit_r = load(
+        ROLLOUTS.repo_id,
+        extra_columns=("intervention", "control_phase"),
+        revision=ROLLOUTS.revision,
+    )
     rollouts["label"] = label_frames(rollouts, info_r["fps"])
     frames = rollouts[
         (rollouts["frame_index"] % STEP == 0)
         & rollouts["label"].isin(KEEP + ["clean_rollout"])
     ].reset_index(drop=True)
 
-    _, demos, commit_d = load(DEMOS)
+    _, demos, commit_d = load(DEMOS.repo_id, revision=DEMOS.revision)
     demos = demos[demos["frame_index"] % STEP == 0]
     index = DemoIndex(
         np.stack(demos["observation.state"].to_numpy()),
@@ -102,8 +105,8 @@ def main() -> None:
     frames["stage"] = stage_bin(index.task_progress(states))
     frames["stage_A"] = stage_bin(index.task_progress(states, n_demos=N_DEMOS_A))
 
-    print(f"demos    {DEMOS} @ {commit_d}")
-    print(f"rollouts {ROLLOUTS} @ {commit_r}")
+    print(f"demos    {DEMOS.repo_id} @ {commit_d}")
+    print(f"rollouts {ROLLOUTS.repo_id} @ {commit_r}")
 
     base = frames[frames["label"].isin(KEEP)]
     near = base[base["distance"] < far_cut]

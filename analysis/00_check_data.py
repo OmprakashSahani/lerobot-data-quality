@@ -1,16 +1,18 @@
 """Sanity check: load both Dream Machines datasets and print their basic shape."""
 
 from robot_data_quality.data import load
+from robot_data_quality.datasets import DEMOS, ROLLOUTS
 
-DATASETS = {
-    "DreamMachines/actuator_unboxing_1h_HQ": (),
-    "DreamMachines/actuator_unboxing_1h_HQ_dagger_rollouts": ("intervention", "control_phase"),
-}
+DATASETS = [
+    (DEMOS, ()),
+    (ROLLOUTS, ("intervention", "control_phase")),
+]
 
 
 def main() -> None:
-    for repo_id, extra in DATASETS.items():
-        info, df, commit = load(repo_id, extra_columns=extra)
+    for dataset, extra in DATASETS:
+        repo_id = dataset.repo_id
+        info, df, commit = load(repo_id, extra_columns=extra, revision=dataset.revision)
         n_episodes = df["episode_index"].nunique()
         n_frames = len(df)
         state_names = info["features"]["observation.state"]["names"]

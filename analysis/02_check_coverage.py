@@ -6,13 +6,14 @@ import numpy as np
 
 from robot_data_quality.coverage import DemoIndex
 from robot_data_quality.data import load
+from robot_data_quality.datasets import DEMOS
 
-REPO_ID = "DreamMachines/actuator_unboxing_1h_HQ"
+REPO_ID = DEMOS.repo_id
 STEP = 5  # 50 Hz -> 10 Hz
 
 
 def main() -> None:
-    info, df, commit = load(REPO_ID)
+    info, df, commit = load(REPO_ID, revision=DEMOS.revision)
     demos = df[df["frame_index"] % STEP == 0]
     states = np.stack(demos["observation.state"].to_numpy())
 
