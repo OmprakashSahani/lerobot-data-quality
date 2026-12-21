@@ -57,8 +57,10 @@ reference pool.
 | C. + clean rollouts | distance | 212 | 0.519 | [0.489, 0.549] | 0.510 | 0.22 |
 | C. + clean rollouts | support | 212 | 0.460 | [0.431, 0.487] | 0.432 | 0.0047 |
 
-Eight tests were run; with a Bonferroni correction the threshold is
-0.05/8 = 0.006. Read the intervals, not individual p-values.
+The 0.05/8 = 0.006 Bonferroni level applies to the 8 tests in this table.
+Read the intervals, not individual p-values.
+The project has run 10 declared tests in total so far (steps 5-9), each
+reported against its own Bonferroni level at the time.
 
 ## What else we checked
 
@@ -79,6 +81,9 @@ uv run python analysis/02_check_coverage.py     # demo coverage scale
 uv run python analysis/03_takeovers_vs_coverage.py  # writes results/stage_shares.csv
 uv run python analysis/04_robustness.py         # writes results/robustness.csv
 uv run python analysis/05_figure.py             # writes the figure, prints the table
+uv run python analysis/06_handover.py           # writes results/handover.csv, results/handover.png
+uv run python analysis/07_hesitation.py         # writes results/hesitation.csv
+uv run python analysis/08_release.py            # writes results/release.csv
 uv run pytest
 ```
 
