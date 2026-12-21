@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from robot_data_quality.stats import bootstrap_ci, stage_matched_shares
+from robot_data_quality.stats import bootstrap_ci, stage_matched_shares, wilson_interval
 
 
 def test_bootstrap_ci_brackets_the_mean_and_is_reproducible():
@@ -38,3 +38,10 @@ def test_stage_matched_shares_drops_thin_bins():
     pre, ordinary, _ = stage_matched_shares(flags, bins, labels, rollouts, n_bins=2, n_boot=10)
     assert pre == 0.0
     assert ordinary == 0.0
+
+
+def test_wilson_interval():
+    low, high = wilson_interval(5, 10)
+    assert np.isclose(low, 0.2366, atol=1e-4) and np.isclose(high, 0.7634, atol=1e-4)
+    assert wilson_interval(0, 40)[0] == 0.0
+    assert np.isclose(wilson_interval(40, 40)[1], 1.0)

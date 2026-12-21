@@ -69,6 +69,7 @@ steps 8 and 9 declared theirs (0.05/9 and 0.05/10) before running.
 - Handover: in the rollouts the right-close to left-open gap is 1.10 s (median, 237 rollouts), matching the demos' 1.06 s (198 demos); takeovers come after the handover, not during it (`analysis/06_handover.py`, `results/handover.csv`).
 - Release: 2.5% of 285 takeovers follow a right-gripper release in the 2 s before, against 2.6% expected at the same stage in ordinary driving (difference -0.2%, 95% CI -1.2% to +0.8%; Wilcoxon p = 0.43, declared main test) (`analysis/08_release.py`, `results/release.csv`).
 - Exploratory pattern, not a tested claim: the right arm moves faster than ordinary driving at the same stage from 2 s to 0.5 s before a takeover (speed percentile 0.589) and slower in the last 0.5 s (0.460) (`analysis/07_hesitation.py`, `analysis/08_release.py`, `results/release.csv`).
+- Across the eight training sets behind the blog's success rates (descriptive, no test): neither hours, coverage of the policy's states, nor handover timing orders the success rates; e.g. 1h HQ + interventions (1.69 h) reaches 87.5% and 10h Gello (9.53 h) 30.0% (`analysis/10_dataset_measures.py`, `results/datasets.csv`).
 
 ## Reproduce
 
@@ -86,6 +87,8 @@ uv run python analysis/05_figure.py             # writes the figure, prints the 
 uv run python analysis/06_handover.py           # writes results/handover.csv, results/handover.png
 uv run python analysis/07_hesitation.py         # writes results/hesitation.csv
 uv run python analysis/08_release.py            # writes results/release.csv
+uv run python analysis/09_datasets.py           # sizes of the eight blog training sets
+uv run python analysis/10_dataset_measures.py   # writes results/datasets.csv, results/datasets.png
 uv run pytest
 ```
 
