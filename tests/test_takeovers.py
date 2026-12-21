@@ -2,7 +2,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from robot_data_quality.takeovers import label_frames, stage_matched_percentile, takeover_onsets
+from robot_data_quality.takeovers import (
+    label_frames,
+    stage_matched_percentile,
+    takeover_onsets,
+    time_to_onset,
+)
 
 
 def _table(episodes: dict[int, list[int]]) -> pd.DataFrame:
@@ -122,3 +127,9 @@ def test_label_frames_rejects_overlapping_window():
     frames = _table({0: [0, 0, 1]})
     with pytest.raises(ValueError):
         label_frames(frames, 10, pre_takeover_s=3.5)
+
+
+def test_time_to_onset():
+    frames = _table({0: [0, 0, 1, 1, 0, 0, 1], 1: [0, 0]})
+    expected = [0.2, 0.1, 0.0, 0.3, 0.2, 0.1, 0.0, np.inf, np.inf]
+    np.testing.assert_allclose(time_to_onset(frames, fps=10), expected)

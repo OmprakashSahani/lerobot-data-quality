@@ -57,8 +57,18 @@ reference pool.
 | C. + clean rollouts | distance | 212 | 0.519 | [0.489, 0.549] | 0.510 | 0.22 |
 | C. + clean rollouts | support | 212 | 0.460 | [0.431, 0.487] | 0.432 | 0.0047 |
 
-Eight tests were run; with a Bonferroni correction the threshold is
-0.05/8 = 0.006. Read the intervals, not individual p-values.
+The 0.05/8 = 0.006 Bonferroni level applies to the 8 tests in this table.
+Read the intervals, not individual p-values.
+The project has run 10 declared tests in total so far (steps 5-9), each
+reported against a Bonferroni level for the tests run up to that point.
+The level for the 8 robustness tests was applied after they were run;
+steps 8 and 9 declared theirs (0.05/9 and 0.05/10) before running.
+
+## What else we checked
+
+- Handover: in the rollouts the right-close to left-open gap is 1.10 s (median, 237 rollouts), matching the demos' 1.06 s (198 demos); takeovers come after the handover, not during it (`analysis/06_handover.py`, `results/handover.csv`).
+- Release: 2.5% of 285 takeovers follow a right-gripper release in the 2 s before, against 2.6% expected at the same stage in ordinary driving (difference -0.2%, 95% CI -1.2% to +0.8%; Wilcoxon p = 0.43, declared main test) (`analysis/08_release.py`, `results/release.csv`).
+- Exploratory pattern, not a tested claim: the right arm moves faster than ordinary driving at the same stage from 2 s to 0.5 s before a takeover (speed percentile 0.589) and slower in the last 0.5 s (0.460) (`analysis/07_hesitation.py`, `analysis/08_release.py`, `results/release.csv`).
 
 ## Reproduce
 
@@ -73,6 +83,9 @@ uv run python analysis/02_check_coverage.py     # demo coverage scale
 uv run python analysis/03_takeovers_vs_coverage.py  # writes results/stage_shares.csv
 uv run python analysis/04_robustness.py         # writes results/robustness.csv
 uv run python analysis/05_figure.py             # writes the figure, prints the table
+uv run python analysis/06_handover.py           # writes results/handover.csv, results/handover.png
+uv run python analysis/07_hesitation.py         # writes results/hesitation.csv
+uv run python analysis/08_release.py            # writes results/release.csv
 uv run pytest
 ```
 
