@@ -1,0 +1,31 @@
+section,metric,group,value,ci_low,ci_high,n,note
+demo_hover_threshold,p10_speed,bin 0 (0-5%),0.717766,,,1633,
+demo_hover_threshold,p10_speed,bin 1 (5-10%),2.64195,,,1730,
+demo_hover_threshold,p10_speed,bin 2 (10-15%),0.750692,,,1751,
+demo_hover_threshold,p10_speed,bin 3 (15-20%),0.0914646,,,1714,
+demo_hover_threshold,p10_speed,bin 4 (20-25%),0.0425245,,,1730,
+demo_hover_threshold,p10_speed,bin 5 (25-30%),0.0637626,,,1758,
+demo_hover_threshold,p10_speed,bin 6 (30-35%),0.276903,,,1738,
+demo_hover_threshold,p10_speed,bin 7 (35-40%),0.429276,,,1727,
+demo_hover_threshold,p10_speed,bin 8 (40-45%),0.101869,,,1757,
+demo_hover_threshold,p10_speed,bin 9 (45-50%),0.042425,,,1684,
+demo_hover_threshold,p10_speed,bin 10 (50-55%),0.0656387,,,1777,
+demo_hover_threshold,p10_speed,bin 11 (55-60%),0.387568,,,1725,
+demo_hover_threshold,p10_speed,bin 12 (60-65%),0.519159,,,1759,
+demo_hover_threshold,p10_speed,bin 13 (65-70%),0.259152,,,1725,
+demo_hover_threshold,p10_speed,bin 14 (70-75%),0.115933,,,1730,
+demo_hover_threshold,p10_speed,bin 15 (75-80%),0.0760587,,,1739,
+demo_hover_threshold,p10_speed,bin 16 (80-85%),0.215108,,,1746,
+demo_hover_threshold,p10_speed,bin 17 (85-90%),0.515622,,,1738,
+demo_hover_threshold,p10_speed,bin 18 (90-95%),1.38051,,,1743,
+demo_hover_threshold,p10_speed,bin 19 (95-100%),1.97249,,,1842,
+main,speed_stage_matched_percentile,mean,0.556737,0.538054,0.576306,212,ci = bootstrap over rollouts
+main,speed_stage_matched_percentile,median,0.569907,,,212,
+main,speed_wilcoxon_p,vs 0.5,1.16001e-08,,,,Bonferroni alpha = 0.05/9 = 0.0056
+supporting,hover_share,pre_takeover,0.0891753,,,,
+supporting,hover_share,ordinary_stage_matched,0.123238,,,,
+supporting,hover_share,difference,-0.0340624,-0.0714306,0.00059077,,bootstrap over rollouts
+supporting,longest_hover_s_in_5s,takeover,0.3,,,285,median
+supporting,longest_hover_s_in_5s,matched_ordinary,0.3,,,1425,median
+supporting,longest_hover_s_in_5s,difference,0,0,0,,bootstrap over rollouts
+example,longest_hover_s_in_5s,episode 8 onset 18.78 s,0,,,,

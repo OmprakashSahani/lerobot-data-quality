@@ -8,7 +8,7 @@ failure, not the failure itself.
 import numpy as np
 import pandas as pd
 
-PRE_TAKEOVER_S = 1.0  # pre_takeover: at most this long before an onset
+PRE_TAKEOVER_S = 1.0  # pre_takeover: at most this long before an onset (default)
 ORDINARY_GAP_S = 3.0  # ordinary: more than this long before the next onset
 ORDINARY_SETTLE_S = 2.0  # ordinary: at least this long after control returned
 
@@ -41,10 +41,13 @@ def takeover_onsets(frames: pd.DataFrame) -> np.ndarray:
     return np.flatnonzero((active & ~previous).to_numpy())
 
 
-def label_frames(frames: pd.DataFrame, fps: float) -> pd.Series:
+def label_frames(
+    frames: pd.DataFrame, fps: float, pre_takeover_s: float = PRE_TAKEOVER_S
+) -> pd.Series:
     """Label each frame pre_takeover, ordinary, clean_rollout or other.
 
-    pre_takeover:  policy in control, at most 1 s before a takeover onset.
+    pre_takeover:  policy in control, at most `pre_takeover_s` (default 1 s)
+                   before a takeover onset.
     ordinary:      policy in control, in a rollout with a takeover, more than
                    3 s before the next onset (or none follows) and at least
                    2 s after control last returned to the policy (or never left).
@@ -52,6 +55,8 @@ def label_frames(frames: pd.DataFrame, fps: float) -> pd.Series:
     other:         everything else, including all human-controlled frames.
     Time is measured with frame_index / fps. Same input rules as takeover_onsets.
     """
+    if not 0 < pre_takeover_s <= ORDINARY_GAP_S:
+        raise ValueError(f"pre_takeover_s must be in (0, {ORDINARY_GAP_S}] so it cannot overlap ordinary")
     _check_sorted(frames)
     active, previous = _previous_active(frames)
     active, previous = active.to_numpy(), previous.to_numpy()
@@ -72,7 +77,7 @@ def label_frames(frames: pd.DataFrame, fps: float) -> pd.Series:
 
     labels = np.full(len(frames), "other", dtype=object)
     labels[~has_takeover] = "clean_rollout"
-    labels[has_takeover & policy & (to_onset <= PRE_TAKEOVER_S * fps)] = "pre_takeover"
+    labels[has_takeover & policy & (to_onset <= pre_takeover_s * fps)] = "pre_takeover"
     ordinary = (
         has_takeover
         & policy

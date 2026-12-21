@@ -96,3 +96,29 @@ def test_stage_matched_percentile():
     assert sorted(result.index) == ["A", "B"]
     assert result["A"] == pytest.approx((0.5 + 0.995) / 2)
     assert result["B"] == pytest.approx((0.105 + 0.5) / 2)
+
+
+def test_label_frames_longer_pre_takeover_window():
+    fps = 10
+    ep0 = np.zeros(100, dtype=int)
+    ep0[60:70] = 1  # onset at 60
+    frames = _table({0: list(ep0)})
+
+    labels = label_frames(frames, fps, pre_takeover_s=2.0)
+
+    expected = _expected([
+        (0, 30, "ordinary"),      # > 3 s before onset
+        (30, 40, "other"),        # 2-3 s before onset
+        (40, 60, "pre_takeover"), # <= 2 s before onset
+        (60, 90, "other"),        # human, then < 2 s after return at 70
+        (90, 100, "ordinary"),    # >= 2 s after return, no onset follows
+    ])
+    assert labels.tolist() == expected
+    # The default is unchanged: 1 s.
+    assert (label_frames(frames, fps) == "pre_takeover").sum() == 10
+
+
+def test_label_frames_rejects_overlapping_window():
+    frames = _table({0: [0, 0, 1]})
+    with pytest.raises(ValueError):
+        label_frames(frames, 10, pre_takeover_s=3.5)

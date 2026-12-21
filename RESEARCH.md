@@ -57,6 +57,12 @@ Only the tabular part is read, never the videos.
   are weak evidence. No robust sign that pre-takeover states are less
   covered than ordinary driving at the same stage.
 
+**5. Speed before takeovers** (`analysis/07_hesitation.py`, `results/hesitation.csv`)
+- Right-arm speed in the 2 s before a takeover, stage-matched percentile among
+  ordinary driving: mean 0.557 [0.538, 0.576], median 0.570, 212 rollouts;
+  Wilcoxon p = 1.2e-08 (Bonferroni level 0.05/9 = 0.0056). The arm moves
+  slightly faster, not slower, before takeovers.
+
 ## Next steps
 
 - Dataset-level comparison: relate properties of each training set to
