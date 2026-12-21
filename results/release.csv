@@ -1,0 +1,38 @@
+section,metric,group,value,ci_low,ci_high,n,note
+setup,release_threshold,right,0.412139,,,,
+sanity,release_counted,episode 8,1,,,,onset 18.78 s
+ordinary_release_rate,share_with_release,bin 0 (0-5%),0,,,1521,
+ordinary_release_rate,share_with_release,bin 1 (5-10%),0,,,1297,
+ordinary_release_rate,share_with_release,bin 2 (10-15%),0,,,1321,
+ordinary_release_rate,share_with_release,bin 3 (15-20%),0,,,1171,
+ordinary_release_rate,share_with_release,bin 4 (20-25%),0,,,1345,
+ordinary_release_rate,share_with_release,bin 5 (25-30%),0,,,1704,
+ordinary_release_rate,share_with_release,bin 6 (30-35%),0,,,1326,
+ordinary_release_rate,share_with_release,bin 7 (35-40%),0,,,1154,
+ordinary_release_rate,share_with_release,bin 8 (40-45%),0,,,1450,
+ordinary_release_rate,share_with_release,bin 9 (45-50%),0,,,980,
+ordinary_release_rate,share_with_release,bin 10 (50-55%),0,,,504,
+ordinary_release_rate,share_with_release,bin 11 (55-60%),0,,,227,
+ordinary_release_rate,share_with_release,bin 12 (60-65%),0,,,162,
+ordinary_release_rate,share_with_release,bin 13 (65-70%),0,,,135,
+ordinary_release_rate,share_with_release,bin 14 (70-75%),0,,,77,
+ordinary_release_rate,share_with_release,bin 15 (75-80%),0.0194175,,,103,
+ordinary_release_rate,share_with_release,bin 16 (80-85%),0.702703,,,111,
+ordinary_release_rate,share_with_release,bin 17 (85-90%),0.745614,,,114,
+ordinary_release_rate,share_with_release,bin 18 (90-95%),0.0539419,,,482,
+ordinary_release_rate,share_with_release,bin 19 (95-100%),0.008519,,,1526,
+main,release_share,takeovers,0.0245614,,,285,
+main,release_share,expected_same_stage,0.0260711,,,16710,all ordinary 10 Hz moments in the same stage bin
+main,release_share,difference,-0.00150965,-0.0123482,0.0080905,212,bootstrap over rollouts
+main,wilcoxon_p,per-rollout difference vs 0,0.425236,,,212,Bonferroni alpha = 0.05/10 = 0.0050
+speed_by_time_to_onset,stage_matched_percentile,0.00-0.50 s,0.459839,0.432662,0.485733,212,"mean over rollouts, ci = bootstrap over rollouts"
+speed_by_time_to_onset,stage_matched_percentile,0.50-2.00 s,0.589403,0.569574,0.610653,212,"mean over rollouts, ci = bootstrap over rollouts"
+speed_by_time_to_onset,stage_matched_percentile,0.00-0.25 s,0.421045,0.391294,0.448834,212,"mean over rollouts, ci = bootstrap over rollouts"
+speed_by_time_to_onset,stage_matched_percentile,0.25-0.50 s,0.492215,0.461724,0.522059,212,"mean over rollouts, ci = bootstrap over rollouts"
+speed_by_time_to_onset,stage_matched_percentile,0.50-0.75 s,0.55132,0.519737,0.581924,212,"mean over rollouts, ci = bootstrap over rollouts"
+speed_by_time_to_onset,stage_matched_percentile,0.75-1.00 s,0.566378,0.53714,0.596999,212,"mean over rollouts, ci = bootstrap over rollouts"
+speed_by_time_to_onset,stage_matched_percentile,1.00-1.25 s,0.60052,0.569378,0.633834,212,"mean over rollouts, ci = bootstrap over rollouts"
+speed_by_time_to_onset,stage_matched_percentile,1.25-1.50 s,0.605691,0.5716,0.639743,212,"mean over rollouts, ci = bootstrap over rollouts"
+speed_by_time_to_onset,stage_matched_percentile,1.50-1.75 s,0.616406,0.583742,0.649761,211,"mean over rollouts, ci = bootstrap over rollouts"
+speed_by_time_to_onset,stage_matched_percentile,1.75-2.00 s,0.594952,0.56031,0.627908,210,"mean over rollouts, ci = bootstrap over rollouts"
+sanity,longest_hover_below_demo_median_s,episode 8,1,,,,pass if >= 1.5 s: False

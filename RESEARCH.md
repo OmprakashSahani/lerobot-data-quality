@@ -82,6 +82,20 @@ Only the tabular part is read, never the videos.
   Wilcoxon p = 1.2e-08 (Bonferroni level 0.05/9 = 0.0056). The arm moves
   slightly faster, not slower, before takeovers.
 
+**7. Right-gripper release before takeovers** (`analysis/08_release.py`, `results/release.csv`)
+- Release = right gripper closed for 0.2 s, then below 0.412 for 0.2 s, all
+  within the 2 s before the moment. Episode 8 (onset 18.78 s) counts.
+- 2.5% of 285 takeovers have a release, against 2.6% expected from ordinary
+  moments at the same stage (difference -0.2%, 95% CI -1.2% to +0.8%);
+  Wilcoxon over 212 rollouts p = 0.43 (Bonferroni level 0.05/10 = 0.005).
+  Releasing the part is not what precedes takeovers; episode 8 is rare.
+- Where the extra speed of result 6 sits: stage-matched speed percentile
+  0.589 [0.570, 0.611] at 0.5-2 s before onset, but 0.460 [0.433, 0.486] in
+  the last 0.5 s (0.421 [0.391, 0.449] in the last 0.25 s). The arm is faster
+  until about 0.5 s before onset, then slower than ordinary driving.
+- Duration-based hover (longest stretch below the demo median speed) failed
+  its episode 8 check (1.0 s, pass at 1.5 s), so it was not compared.
+
 ## Next steps
 
 - Dataset-level comparison: relate properties of each training set to

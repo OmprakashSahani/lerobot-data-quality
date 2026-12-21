@@ -47,3 +47,23 @@ def handover_events(
     if len(left_falls) == 0:
         return None
     return right_close, int(left_falls[0])
+
+
+def gripper_releases(signal, threshold: float, min_frames: int) -> np.ndarray:
+    """Positions c where a gripper releases: closed for the `min_frames` frames
+    before c (signal > threshold) and open from c for `min_frames` frames
+    (signal <= threshold).
+
+    Unlike debounce(), this uses no frames after c + min_frames - 1, so a
+    release counted before a takeover is confirmed by pre-onset frames only
+    as long as c + min_frames <= onset.
+    """
+    closed = np.asarray(signal, dtype=float) > threshold
+    n = len(closed)
+    if n < 2 * min_frames:
+        return np.array([], dtype=int)
+    windows = np.lib.stride_tricks.sliding_window_view(closed, min_frames)
+    all_closed = windows.all(axis=1)  # all_closed[i]: frames i .. i+min-1 closed
+    all_open = (~windows).all(axis=1)
+    c = np.arange(min_frames, n - min_frames + 1)
+    return c[all_closed[c - min_frames] & all_open[c]]

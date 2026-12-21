@@ -41,6 +41,24 @@ def takeover_onsets(frames: pd.DataFrame) -> np.ndarray:
     return np.flatnonzero((active & ~previous).to_numpy())
 
 
+def _frames_to_next_onset(frames: pd.DataFrame, active, previous) -> np.ndarray:
+    """Frames until the next takeover onset in the same episode (inf if none)."""
+    t = frames["frame_index"].to_numpy(dtype=float)
+    next_onset = pd.Series(np.where(active & ~previous, t, np.nan))
+    next_onset = next_onset.groupby(frames["episode_index"].to_numpy()).bfill().to_numpy()
+    return np.where(np.isnan(next_onset), np.inf, next_onset - t)
+
+
+def time_to_onset(frames: pd.DataFrame, fps: float) -> np.ndarray:
+    """Seconds until the next takeover onset in the same episode; inf if none follows.
+
+    0 at an onset frame itself. Same input rules as takeover_onsets.
+    """
+    _check_sorted(frames)
+    active, previous = _previous_active(frames)
+    return _frames_to_next_onset(frames, active.to_numpy(), previous.to_numpy()) / fps
+
+
 def label_frames(
     frames: pd.DataFrame, fps: float, pre_takeover_s: float = PRE_TAKEOVER_S
 ) -> pd.Series:
@@ -64,12 +82,10 @@ def label_frames(
     # Work in frames (exact integers), not seconds, so boundaries are not lost to rounding.
     t = frames["frame_index"].to_numpy(dtype=float)
 
-    # Frame of the next onset and of the last return to the policy, per episode.
-    next_onset = pd.Series(np.where(active & ~previous, t, np.nan))
-    next_onset = next_onset.groupby(episode).bfill().to_numpy()
+    # Frames to the next onset and since the last return to the policy, per episode.
+    to_onset = _frames_to_next_onset(frames, active, previous)
     last_return = pd.Series(np.where(~active & previous, t, np.nan))
     last_return = last_return.groupby(episode).ffill().to_numpy()
-    to_onset = np.where(np.isnan(next_onset), np.inf, next_onset - t)
     since_return = np.where(np.isnan(last_return), np.inf, t - last_return)
 
     has_takeover = pd.Series(active).groupby(episode).transform("any").to_numpy()
