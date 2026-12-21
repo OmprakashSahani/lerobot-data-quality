@@ -10,10 +10,9 @@ from scipy.stats import wilcoxon
 
 from robot_data_quality.coverage import DemoIndex
 from robot_data_quality.data import load
+from robot_data_quality.datasets import DEMOS, ROLLOUTS
 from robot_data_quality.takeovers import label_frames, stage_matched_percentile
 
-DEMOS = "DreamMachines/actuator_unboxing_1h_HQ"
-ROLLOUTS = "DreamMachines/actuator_unboxing_1h_HQ_dagger_rollouts"
 STEP = 5  # 50 Hz -> 10 Hz
 RADIUS = 0.45  # demos' median leave-one-episode-out distance (analysis/02_check_coverage.py)
 N_BINS = 20
@@ -21,13 +20,17 @@ KEEP = ["pre_takeover", "ordinary"]
 
 
 def main() -> None:
-    info_r, rollouts, commit_r = load(ROLLOUTS, extra_columns=("intervention", "control_phase"))
+    info_r, rollouts, commit_r = load(
+        ROLLOUTS.repo_id,
+        extra_columns=("intervention", "control_phase"),
+        revision=ROLLOUTS.revision,
+    )
     rollouts["label"] = label_frames(rollouts, info_r["fps"])
     kept = rollouts[
         (rollouts["frame_index"] % STEP == 0) & rollouts["label"].isin(KEEP)
     ].reset_index(drop=True)
 
-    _, demos, commit_d = load(DEMOS)
+    _, demos, commit_d = load(DEMOS.repo_id, revision=DEMOS.revision)
     demos = demos[demos["frame_index"] % STEP == 0]
     index = DemoIndex(
         np.stack(demos["observation.state"].to_numpy()),
@@ -41,8 +44,8 @@ def main() -> None:
     kept["progress"] = index.task_progress(states)
     kept["stage_bin"] = np.minimum((kept["progress"] * N_BINS).astype(int), N_BINS - 1)
 
-    print(f"demos    {DEMOS} @ {commit_d}")
-    print(f"rollouts {ROLLOUTS} @ {commit_r}")
+    print(f"demos    {DEMOS.repo_id} @ {commit_d}")
+    print(f"rollouts {ROLLOUTS.repo_id} @ {commit_r}")
     counts = kept.groupby("label")["episode_index"].agg(["size", "nunique"])
     print("kept frames at 10 Hz:")
     for label in KEEP:

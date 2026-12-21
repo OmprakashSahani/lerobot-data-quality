@@ -4,13 +4,16 @@ import numpy as np
 import pandas as pd
 
 from robot_data_quality.data import load
+from robot_data_quality.datasets import ROLLOUTS
 from robot_data_quality.takeovers import takeover_onsets
 
-REPO_ID = "DreamMachines/actuator_unboxing_1h_HQ_dagger_rollouts"
+REPO_ID = ROLLOUTS.repo_id
 
 
 def main() -> None:
-    info, df, commit = load(REPO_ID, extra_columns=("intervention", "control_phase"))
+    info, df, commit = load(
+        REPO_ID, extra_columns=("intervention", "control_phase"), revision=ROLLOUTS.revision
+    )
     fps = info["fps"]
     n_rollouts = df["episode_index"].nunique()
     print(f"== {REPO_ID} @ {commit}  ({n_rollouts} rollouts, {fps} fps)\n")
