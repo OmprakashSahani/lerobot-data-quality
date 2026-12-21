@@ -5,7 +5,8 @@ predict the real-robot success of a policy trained on it?
 
 This first study asks a narrower version: in human-gated DAgger rollouts of a
 bimanual unboxing task, are the moments just before a human takes over the
-moments the demonstrations cover poorly?
+moments the demonstrations cover poorly? The repository also compares the
+eight training sets behind Dream Machines' published success rates.
 
 ## Claim
 
@@ -70,6 +71,7 @@ steps 8 and 9 declared theirs (0.05/9 and 0.05/10) before running.
 - Release: 2.5% of 285 takeovers follow a right-gripper release in the 2 s before, against 2.6% expected at the same stage in ordinary driving (difference -0.2%, 95% CI -1.2% to +0.8%; Wilcoxon p = 0.43, declared main test) (`analysis/08_release.py`, `results/release.csv`).
 - Exploratory pattern, not a tested claim: the right arm moves faster than ordinary driving at the same stage from 2 s to 0.5 s before a takeover (speed percentile 0.589) and slower in the last 0.5 s (0.460) (`analysis/07_hesitation.py`, `analysis/08_release.py`, `results/release.csv`).
 - Across the eight training sets behind the blog's success rates (descriptive, no test): none of hours, coverage of the policy's states or handover timing orders the eight success rates; e.g. 1h HQ + interventions (1.69 h) reaches 87.5% and 10h Gello (9.53 h) 30.0%. With 8 confounded points this is descriptive only (`analysis/10_dataset_measures.py`, `results/datasets.csv`).
+- Next: the joint data has not explained the takeovers, so the next step is the camera images. Open questions are in [RESEARCH.md](RESEARCH.md).
 
 ## Reproduce
 
@@ -94,13 +96,22 @@ uv run pytest
 
 ## Data (pinned revisions)
 
-Both datasets are loaded by exact Hub commit
-(`src/robot_data_quality/datasets.py`):
+All datasets are loaded by exact Hub commit
+(`src/robot_data_quality/datasets.py`). The eight training sets behind the blog's
+success rates are mapped by the blog's own dataset table (`BLOG_ROWS`;
+sizes: `analysis/09_datasets.py`).
 
-| Dataset | Commit |
-|---|---|
-| [DreamMachines/actuator_unboxing_1h_HQ](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ) (demonstrations) | `967bba776124026c065a5128bf97a903392db5f0` |
-| [DreamMachines/actuator_unboxing_1h_HQ_dagger_rollouts](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ_dagger_rollouts) (HG-DAgger rollouts) | `68172207da79991f37bc6dbab11becd9442304bc` |
+| Dataset | Commit | Role / blog row |
+|---|---|---|
+| [DreamMachines/actuator_unboxing_1h_HQ](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ) | `967bba776124026c065a5128bf97a903392db5f0` | demonstrations; blog row "1h HQ" |
+| [DreamMachines/actuator_unboxing_1h_HQ_dagger_rollouts](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ_dagger_rollouts) | `68172207da79991f37bc6dbab11becd9442304bc` | HG-DAgger rollouts of the policy trained on 1h HQ |
+| [DreamMachines/actuator_unboxing_20h_345_v2](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_20h_345_v2) | `965a2ffdb6e64a779eb9b2016b4eed846286f279` | blog row "21h" |
+| [DreamMachines/actuator_unboxing_10h_diverse](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_10h_diverse) | `38ebfd73e164ee84bd6398a05e2f11219c6bed12` | blog row "10h mixed" (also the 10 h quantity run) |
+| [DreamMachines/actuator_unboxing_10h_vr](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_10h_vr) | `b2ca8e3dfe53ad8a9ac51a43f07a88791f3104b9` | blog row "10h VR" |
+| [DreamMachines/actuator_unboxing_10h_leaderarms](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_10h_leaderarms) | `fc74b339e7ebc6062393b33adbe1d1263c391fc5` | blog row "10h Gello" |
+| [DreamMachines/actuator_unboxing_4h_diverse](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_4h_diverse) | `1bb32669dac556b3aa5597b18dcf4edc37eef1d0` | blog row "4h five scenes" (also the 4 h quantity run) |
+| [DreamMachines/actuator_unboxing_4h_lightbox](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_4h_lightbox) | `52a3377392edb5b8d210bd1e539e29e82f232c7a` | blog row "4h lightbox" |
+| [DreamMachines/actuator_unboxing_1h_HQ_dagger_intv](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ_dagger_intv) | `dd5e2f7aa60e3df8a5449ccf4bb60298e2216ae8` | blog row "1h HQ + interventions" |
 
 ## Limits
 
@@ -122,6 +133,6 @@ Idea suggested by Dream Machines (Zurich); built independently on their
 public dataset and robot URDF.
 
 The data belongs to Dream Machines; this repository contains only code,
-derived numbers and one figure.
+derived numbers and figures.
 
 Code licensed under Apache-2.0 (see [LICENSE](LICENSE)).
