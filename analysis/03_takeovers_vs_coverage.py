@@ -55,8 +55,9 @@ def main() -> None:
     higher = (both["pre_takeover"] > both["ordinary"]).mean()
     print("\n1. NAIVE (no stage matching), mean distance per rollout:")
     print(f"   rollouts with both kinds of frames: {len(both)}")
-    print(f"   median over rollouts: pre_takeover {both['pre_takeover'].median():.3f}, "
-          f"ordinary {both['ordinary'].median():.3f}")
+    for stat in ["mean", "median"]:
+        print(f"   {stat:6s} over rollouts: pre_takeover {both['pre_takeover'].agg(stat):.3f}, "
+              f"ordinary {both['ordinary'].agg(stat):.3f}")
     print(f"   share of rollouts where pre_takeover is farther: {higher:.1%}")
 
     # 2. Stage-matched percentile, one value per rollout, Wilcoxon against 0.5.

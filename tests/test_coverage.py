@@ -68,3 +68,42 @@ def test_task_progress():
     index = DemoIndex(states, episodes, frames)
     progress = index.task_progress([[0.0, 0.0], [2.1, 1.0], [4.0, 3.0]])
     np.testing.assert_allclose(progress, [0.0, 0.5, 1.0])
+
+
+def test_task_progress_n_demos_1_unchanged():
+    states, episodes, frames = _three_lines()
+    index = DemoIndex(states, episodes, frames)
+    queries = [[0.0, 0.0], [2.1, 1.0], [4.0, 3.0], [1.4, 2.2]]
+    np.testing.assert_allclose(
+        index.task_progress(queries, n_demos=1), index.task_progress(queries)
+    )
+
+
+def test_task_progress_uses_distinct_demos():
+    # Demo 0 lingers near the query with many frames, late in its episode.
+    # Demos 1 and 2 pass the query at their very start (progress 0).
+    # Demo 3 is far away, so it is not among the 3 closest demos.
+    xs = np.linspace(0, 1, 11)
+    lingering = np.column_stack([np.zeros(11), np.linspace(-0.05, 0.05, 11)])
+    states = np.vstack([
+        np.column_stack([xs + 5, np.zeros(11)]),   # demo 0, frames 0..10: far ...
+        lingering,                                  # ... then frames 11..21 near the query
+        np.column_stack([xs * 10, np.full(11, 0.1)]),   # demo 1
+        np.column_stack([xs * 5, np.full(11, -0.1)]),   # demo 2
+        np.full((11, 2), 50.0),                         # demo 3
+    ])
+    episodes = np.repeat([0, 1, 2, 3], [22, 11, 11, 11])
+    frames = np.concatenate([np.arange(22), np.tile(np.arange(11), 3)])
+    index = DemoIndex(states, episodes, frames)
+
+    # Nearest frames: demo 0 -> frame 16 of 21 (0.762), demo 1 -> frame 0 (0.0),
+    # demo 2 -> frame 0 (0.0); median of the 3 closest demos is 0.0.
+    assert index.task_progress([[0.0, 0.0]], n_demos=3)[0] == pytest.approx(0.0)
+    # With 1 demo the single nearest frame (in lingering demo 0) decides.
+    assert index.task_progress([[0.0, 0.0]], n_demos=1)[0] == pytest.approx(16 / 21)
+
+
+def test_task_progress_too_many_demos():
+    states, episodes, frames = _three_lines()
+    with pytest.raises(ValueError):
+        DemoIndex(states, episodes, frames).task_progress([[0.0, 0.0]], n_demos=4)
