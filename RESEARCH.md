@@ -72,6 +72,15 @@ Only the tabular part is read, never the videos.
 - Gripper-position view of coverage via the robot URDF, instead of equal
   weighting of joints.
 
+## Open questions
+
+- Neither gripper closed at mid-task stages (`analysis/06_handover.py`):
+  among rollout frames at the same stages as the frames before takeovers,
+  17.6% of pre-takeover and 16.5% of ordinary frames (stage-matched) have
+  neither gripper closed, although after the handover the right gripper
+  should be holding the part. Either the nearest-demo stage lookup misplaces
+  these frames, or the part is sometimes not held. Not yet investigated.
+
 ## Related work
 
 Data from: Dream Machines, "Empirical results fine-tuning pi0.5 on a real
