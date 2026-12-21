@@ -78,3 +78,17 @@ def load_arrays(
     info = json.loads((root / "meta" / "info.json").read_text())
     episode, frame, values = read_arrays(root.glob("data/*/*.parquet"), column)
     return info, episode, frame, values, commit
+
+
+def rollout_sessions(repo_id: str, revision: str) -> tuple[pd.DataFrame, dict]:
+    """Recording session and original episode number ("segment") of each
+    exported episode, from meta/info.json -> dm_export_selection, plus the
+    export options. Exported episode i is taken to be the i-th list entry."""
+    root = Path(snapshot_download(repo_id, repo_type="dataset", revision=revision,
+                                  allow_patterns=["meta/info.json"]))
+    selection = json.loads((root / "meta" / "info.json").read_text())["dm_export_selection"]
+    df = pd.DataFrame(selection["episodes"])
+    df["session"] = df["dataset"].str.extract(r"(\d{8}_\d{6})$")[0]
+    df["segment"] = df["segment"].str.removeprefix("episode-").astype(int)
+    df.index.name = "episode_index"
+    return df[["session", "segment"]], selection["options"]

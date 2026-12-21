@@ -13,7 +13,9 @@ the real-robot success of a policy trained on it?
 
 ## Rules
 - Python 3.12, uv for everything (`uv add`, `uv run`). Tests with pytest.
-- Read only the tabular part of LeRobot datasets, never the videos.
+- Videos may be read for analysis but never committed. No frames or clips in
+  the repo, posts or emails: the footage belongs to Dream Machines. Only
+  derived numbers and our own figures are published.
 - Never commit data or caches. results/ holds only small CSVs and figures.
 - Our numbers in README or RESEARCH.md come from a script in analysis/.
   Numbers quoted from a source (e.g. the Dream Machines blog) are marked
