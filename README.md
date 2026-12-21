@@ -126,6 +126,10 @@ sizes: `analysis/09_datasets.py`).
 - The rollouts' right gripper holds at about 0.87 and the demos' at about
   0.82, a calibration difference between the datasets. Gripper thresholds
   are set at half the demo level to stay clear of it.
+- Filtered rollouts: the rollout export kept only rollouts rated 3-5
+  (`dm_export_selection` in `meta/info.json`), and at least 15 rollouts are
+  missing from inside the 7 recording sessions (`analysis/11_rollout_sessions.py`),
+  so all results are on a filtered set.
 
 ## Acknowledgement and license
 
