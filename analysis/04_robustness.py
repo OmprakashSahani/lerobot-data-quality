@@ -29,6 +29,7 @@ from scipy.stats import wilcoxon
 from robot_data_quality.coverage import DemoIndex
 from robot_data_quality.data import load
 from robot_data_quality.datasets import DEMOS, ROLLOUTS
+from robot_data_quality.stats import bootstrap_ci
 from robot_data_quality.takeovers import label_frames, stage_matched_percentile
 
 STEP = 5  # 50 Hz -> 10 Hz
@@ -47,18 +48,6 @@ def stage_bin(progress: np.ndarray) -> np.ndarray:
     return np.minimum((progress * N_BINS).astype(int), N_BINS - 1)
 
 
-def bootstrap_ci(per_rollout: np.ndarray) -> tuple[float, float]:
-    """95% interval for the mean, resampling rollouts (one value each) with replacement.
-
-    The ordinary reference pool is held fixed, so this covers rollout-to-rollout
-    variation only. A fresh generator per call keeps each row independent of row order.
-    """
-    rng = np.random.default_rng(SEED)
-    picks = rng.integers(0, len(per_rollout), size=(N_BOOT, len(per_rollout)))
-    low, high = np.percentile(per_rollout[picks].mean(axis=1), [2.5, 97.5])
-    return low, high
-
-
 def variation_rows(variant: str, name: str, df: pd.DataFrame, stage_column: str) -> list[dict]:
     """Stage-matched test for distance and support on one variation's frames."""
     is_pre = df["label"] == "pre_takeover"
@@ -69,7 +58,8 @@ def variation_rows(variant: str, name: str, df: pd.DataFrame, stage_column: str)
         pct = stage_matched_percentile(
             df[measure], df[stage_column], df["label"], df["episode_index"], MIN_ORDINARY
         )
-        ci_low, ci_high = bootstrap_ci(pct.to_numpy())
+        # Ordinary reference pool held fixed: rollout-to-rollout variation only.
+        ci_low, ci_high = bootstrap_ci(pct.to_numpy(), n_boot=N_BOOT, seed=SEED)
         rows.append({
             "variant": variant,
             "variation": name,
