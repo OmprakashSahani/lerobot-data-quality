@@ -60,7 +60,9 @@ reference pool.
 The 0.05/8 = 0.006 Bonferroni level applies to the 8 tests in this table.
 Read the intervals, not individual p-values.
 The project has run 10 declared tests in total so far (steps 5-9), each
-reported against its own Bonferroni level at the time.
+reported against a Bonferroni level for the tests run up to that point.
+The level for the 8 robustness tests was applied after they were run;
+steps 8 and 9 declared theirs (0.05/9 and 0.05/10) before running.
 
 ## What else we checked
 
