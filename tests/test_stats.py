@@ -1,0 +1,40 @@
+import numpy as np
+import pytest
+
+from robot_data_quality.stats import bootstrap_ci, stage_matched_shares
+
+
+def test_bootstrap_ci_brackets_the_mean_and_is_reproducible():
+    values = np.linspace(0.3, 0.7, 50)
+    low, high = bootstrap_ci(values, n_boot=500, seed=1)
+    assert low < values.mean() < high
+    assert (low, high) == bootstrap_ci(values, n_boot=500, seed=1)
+
+
+def test_bootstrap_ci_constant_values():
+    assert bootstrap_ci([0.5] * 10, n_boot=100) == (0.5, 0.5)
+
+
+def test_stage_matched_shares_reweights_ordinary_to_pre_stage_mix():
+    # Bin 0: ordinary flag share 0.1; bin 1: ordinary flag share 0.5 (60 frames each).
+    # pre_takeover: 3 frames in bin 0 (1 flagged), 1 frame in bin 1 (flagged).
+    flags = [1] * 6 + [0] * 54 + [1] * 30 + [0] * 30 + [1, 0, 0, 1]
+    bins = [0] * 60 + [1] * 60 + [0, 0, 0, 1]
+    labels = ["ordinary"] * 120 + ["pre_takeover"] * 4
+    rollouts = [0] * 60 + [1] * 60 + [2, 2, 3, 3]
+    pre, ordinary, diffs = stage_matched_shares(flags, bins, labels, rollouts, n_bins=2,
+                                                n_boot=200)
+    assert pre == pytest.approx(2 / 4)
+    assert ordinary == pytest.approx(0.75 * 0.1 + 0.25 * 0.5)  # pre mix: 3/4 bin 0, 1/4 bin 1
+    assert len(diffs) == 200
+
+
+def test_stage_matched_shares_drops_thin_bins():
+    # Bin 1 has only 10 ordinary frames: its pre_takeover frame is dropped too.
+    flags = [0] * 60 + [1] * 10 + [0, 1]
+    bins = [0] * 60 + [1] * 10 + [0, 1]
+    labels = ["ordinary"] * 70 + ["pre_takeover"] * 2
+    rollouts = [0] * 70 + [1, 1]
+    pre, ordinary, _ = stage_matched_shares(flags, bins, labels, rollouts, n_bins=2, n_boot=10)
+    assert pre == 0.0
+    assert ordinary == 0.0

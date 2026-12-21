@@ -34,7 +34,8 @@ import pandas as pd  # noqa: E402
 from robot_data_quality.coverage import DemoIndex  # noqa: E402
 from robot_data_quality.data import load  # noqa: E402
 from robot_data_quality.datasets import DEMOS, ROLLOUTS  # noqa: E402
-from robot_data_quality.handover import debounce, handover_events  # noqa: E402
+from robot_data_quality.handover import handover_events  # noqa: E402
+from robot_data_quality.stats import stage_matched_shares  # noqa: E402
 from robot_data_quality.takeovers import label_frames, takeover_onsets  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
@@ -126,47 +127,6 @@ def frame_flags(df: pd.DataFrame, threshold: dict) -> pd.DataFrame:
     }, index=df.index)
 
 
-def stage_matched_shares(kept: pd.DataFrame, flag: str) -> tuple[float, float, np.ndarray]:
-    """Share of pre_takeover frames with `flag`, and of ordinary frames reweighted
-    to the pre_takeover stage mix; plus bootstrap (over rollouts) differences."""
-    ok_bins = kept.loc[kept["label"] == "ordinary", "stage_bin"].value_counts()
-    ok_bins = ok_bins[ok_bins >= MIN_ORDINARY].index
-    k = kept[kept["stage_bin"].isin(ok_bins)]
-    rollouts = np.sort(k["episode_index"].unique())
-    shape = (len(rollouts), N_BINS)
-
-    def counts(label: str) -> tuple[np.ndarray, np.ndarray]:
-        sub = k[k["label"] == label]
-        r = np.searchsorted(rollouts, sub["episode_index"])
-        n, hit = np.zeros(shape), np.zeros(shape)
-        np.add.at(n, (r, sub["stage_bin"]), 1)
-        np.add.at(hit, (r, sub["stage_bin"]), sub[flag].to_numpy())
-        return n, hit
-
-    pre_n, pre_hit = counts("pre_takeover")
-    ord_n, ord_hit = counts("ordinary")
-
-    def shares(weights: np.ndarray) -> tuple[float, float]:
-        pn, ph = weights @ pre_n, weights @ pre_hit
-        on, oh = weights @ ord_n, weights @ ord_hit
-        pre_share = ph.sum() / pn.sum()
-        mix = pn / pn.sum()
-        with np.errstate(invalid="ignore", divide="ignore"):
-            ord_bin = np.where(on > 0, oh / on, np.nan)
-        used = (mix > 0) & ~np.isnan(ord_bin)
-        ord_share = np.sum(mix[used] * ord_bin[used]) / mix[used].sum()
-        return pre_share, ord_share
-
-    pre_share, ord_share = shares(np.ones(len(rollouts)))
-    rng = np.random.default_rng(SEED)
-    diffs = []
-    for _ in range(N_BOOT):
-        w = np.bincount(rng.integers(0, len(rollouts), len(rollouts)), minlength=len(rollouts))
-        p, o = shares(w.astype(float))
-        diffs.append(p - o)
-    return pre_share, ord_share, np.array(diffs)
-
-
 def windows(rollouts: pd.DataFrame, anchors: np.ndarray, n: int) -> dict[str, np.ndarray]:
     """Gripper state/action in the n frames before each anchor row position.
 
@@ -221,7 +181,10 @@ def rollout_part(rollouts: pd.DataFrame, demos: pd.DataFrame, fps: float,
 
     print("\nstage-matched shares (ordinary reweighted to the pre_takeover stage mix):")
     for flag in ["mid_handover", "neither_closed", "early_left_release", "closed_empty"]:
-        pre_share, ord_share, diffs = stage_matched_shares(kept, flag)
+        pre_share, ord_share, diffs = stage_matched_shares(
+            kept[flag], kept["stage_bin"], kept["label"], kept["episode_index"],
+            n_bins=N_BINS, min_ordinary=MIN_ORDINARY, n_boot=N_BOOT, seed=SEED,
+        )
         lo, hi = np.percentile(diffs, [2.5, 97.5])
         print(f"  {flag:19s} pre_takeover {pre_share:6.1%}  ordinary {ord_share:6.1%}  "
               f"difference {pre_share - ord_share:+6.1%}  95% CI [{lo:+.1%}, {hi:+.1%}]")
