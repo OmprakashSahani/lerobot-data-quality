@@ -113,6 +113,7 @@ uv run python analysis/01_explore_takeovers.py  # takeover counts and durations
 uv run python analysis/02_check_coverage.py     # demo coverage scale
 uv run python analysis/03_takeovers_vs_coverage.py  # writes results/stage_shares.csv
 uv run python analysis/04_robustness.py         # writes results/robustness.csv
+uv run python analysis/14_stage_check.py        # writes results/stage_check.csv, results/stage_check_camera_sample.csv
 uv run python analysis/05_figure.py             # writes the figure, prints the table
 uv run python analysis/06_handover.py           # writes results/handover.csv, results/handover.png
 uv run python analysis/07_hesitation.py         # writes results/hesitation.csv
@@ -155,6 +156,10 @@ sizes: `analysis/09_datasets.py`).
   carrying counts as "after release".
 - Steps 8, 9 and 11 still use the nearest-demo task stage, not the gripper
   phases.
+- In the right-alone phase, most ordinary frames (654 of 889) come after an
+  earlier takeover in the same rollout, so coverage there is compared
+  mainly with driving that followed a human correction
+  (`results/stage_check.csv`).
 - Takeover rates vary strongly between tray rounds, which follow the
   recording sessions (placing-stage takeover share 65.0% to 97.5%,
   `results/tray_takeovers.csv`), so takeovers are a noisy measure of policy

@@ -227,6 +227,8 @@ def main() -> None:
                 f"{PHASES[k]} {s:.0%}" for k, s in shares.items()))
             for k, s in shares.items():
                 rows.append(dict(section=f"frame_share_{label}", metric=name, group=PHASES[k], value=s, n=len(sub)))
+                rows.append(dict(section=f"frame_count_{label}", metric=name, group=PHASES[k],
+                                 value=int((sub["phase"] == k).sum())))
 
     # ---- 3. neither-closed frames (analysis/06 definition, raw thresholds).
     st = state[kept_rows]

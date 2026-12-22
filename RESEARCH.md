@@ -176,6 +176,9 @@ frame of each rollout, and step 12 looks at 10 top and right-wrist frames
   before takeovers. By the declared rule (both intervals inside
   [0.42, 0.58]) the coverage claim came out "weakened": the support
   interval's upper end is 0.582, against the 0.58 limit.
+  In the right-alone phase, most ordinary frames (654 of 889) come after an
+  earlier takeover in the same rollout, so coverage there is compared
+  mainly with driving that followed a human correction.
 - Neither gripper closed (open question from result 5, answered): the
   stage-matched 17.6% (pre-takeover) and 16.5% (ordinary) are before the
   pick (85% and 65%) or after release (15% and 35%); only 1 of 6,945 such
