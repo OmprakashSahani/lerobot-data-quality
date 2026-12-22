@@ -1,0 +1,11 @@
+episode,frame_index,t_s,label,phase_name,stage_bin,earlier
+5,140,2.8,ordinary,before_pick,3,False
+13,70,1.4,ordinary,before_pick,1,False
+40,20,0.4,ordinary,before_pick,0,False
+68,115,2.3,pre_takeover,before_pick,2,False
+74,135,2.7,pre_takeover,before_pick,2,False
+75,145,2.9,pre_takeover,before_pick,2,False
+78,115,2.3,pre_takeover,before_pick,2,False
+95,0,0,ordinary,before_pick,0,False
+111,30,0.6,pre_takeover,before_pick,0,False
+211,75,1.5,ordinary,before_pick,1,False

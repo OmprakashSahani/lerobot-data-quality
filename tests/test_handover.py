@@ -53,3 +53,43 @@ def test_gripper_releases_needs_full_windows_on_both_sides():
     signal = _signal([(10, 0.86), (4, 0.0)])  # open for only 4 frames after
     assert len(gripper_releases(signal, 0.412, min_frames=5)) == 0
     assert len(gripper_releases([0.86] * 6, 0.412, min_frames=5)) == 0
+
+
+def _signal(spans):
+    return np.concatenate([np.full(n, v) for n, v in spans])
+
+
+def test_gripper_phases_normal_pick_handover_place():
+    from robot_data_quality.handover import PHASES, gripper_phases
+    #            open  L only    both    R only   open
+    left = _signal([(5, 0.0), (10, 0.9), (5, 0.9), (10, 0.0), (5, 0.0)])
+    right = _signal([(5, 0.0), (10, 0.0), (5, 0.9), (10, 0.9), (5, 0.0)])
+    phase, repeat = gripper_phases(left, right, 0.45, 0.41, min_frames=2)
+    names = [PHASES[p] for p in phase]
+    assert names[:5] == ["before_pick"] * 5
+    assert names[5:15] == ["left_holding"] * 10
+    assert names[15:20] == ["both_holding"] * 5
+    assert names[20:30] == ["right_alone"] * 10
+    assert names[30:] == ["after_release"] * 5
+    assert not repeat.any()
+
+
+def test_gripper_phases_failed_pick_and_repeat_grasp():
+    from robot_data_quality.handover import PHASES, gripper_phases
+    #              open    L (fails)  open      L again
+    left = _signal([(3, 0.0), (6, 0.9), (4, 0.0), (6, 0.9)])
+    right = np.zeros(len(left))
+    phase, repeat = gripper_phases(left, right, 0.45, 0.41, min_frames=2)
+    names = [PHASES[p] for p in phase]
+    assert names[9:13] == ["open_mid_task"] * 4
+    assert names[13:] == ["left_holding"] * 6
+    assert not repeat[3:9].any() and repeat[13:].all()
+
+
+def test_gripper_phases_drop_after_handover_is_open_mid_task():
+    from robot_data_quality.handover import PHASES, gripper_phases
+    # left holds, both hold, then both open (part dropped during the handover)
+    left = _signal([(5, 0.9), (5, 0.9), (5, 0.0)])
+    right = _signal([(5, 0.0), (5, 0.9), (5, 0.0)])
+    phase, _ = gripper_phases(left, right, 0.45, 0.41, min_frames=2)
+    assert [PHASES[p] for p in phase[10:]] == ["open_mid_task"] * 5
