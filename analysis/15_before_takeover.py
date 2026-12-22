@@ -78,6 +78,16 @@ G2. Slot grid: per tray round (analysis/13 rounds; each has exactly 40
    target column is within 3 of the takeover's (slot distance as an
    explanation); results per tray round (exploratory).
 
+Added after the main result was seen (intervals only, no new tests; the
+verdict does not change):
+6. Same tray round only: comparison group limited to rollouts of the
+   takeover's round, minimum group size 5; n and count per round reported.
+7. Lead time: same comparison groups, but the 0.5 s window ends 13, 25, 38
+   and 50 frames before the onset; takeovers whose window would start before
+   the phase are dropped; n reported.
+8. Size in real units: the median over takeovers of each measure, and the
+   median over takeovers of their comparison group's median.
+
 Limits (stated, not tested): a takeover prevents the mistake, so the data
 cannot show whether it was needed; joint data cannot show a tilted part
 (cameras could); takeovers share comparison rollouts, so their percentiles
@@ -226,7 +236,7 @@ def main() -> None:
     print(f"\nG1. left tool0 - right tool0 at the handover midpoint, {len(diffs)} demos: "
           f"mean ({mean[0]:.3f}, {mean[1]:.3f}, {mean[2]:.3f}) m, "
           f"SD ({sd[0] * 1000:.1f}, {sd[1] * 1000:.1f}, {sd[2] * 1000:.1f}) mm "
-          f"(independent check about {tuple(FK_EXPECTED)} m, about 3 mm)")
+          f"(independent check about ({', '.join(f'{v:.3f}' for v in FK_EXPECTED)}) m, about 3 mm)")
     for ax, m, s in zip("xyz", mean, sd):
         rows += [dict(section="G1_fk", metric=f"mean_{ax}_m", group="", value=m),
                  dict(section="G1_fk", metric=f"sd_{ax}_m", group="", value=s)]
@@ -379,6 +389,71 @@ def main() -> None:
           f"{m8[0] * 1000:.1f} mm, height {m8[1] * 1000:.1f} mm, speed {m8[2] * 1000:.1f} mm/s")
     rows += [dict(section="episode_8", metric="comparison_groups", group="", value=in_groups)]
     rows += [dict(section="episode_8", metric=f"{m}_at_median_t", group="", value=v) for m, v in zip(MEASURES, m8)]
+
+    # ---- Added after the main result was seen: intervals only, the verdict does not change.
+    print("\nAdded after the main result was seen (intervals only, no new tests)")
+    rounds = per["round"].to_numpy()
+
+    def ranked(restrict, min_group: int, lead: int) -> tuple[pd.DataFrame, int, int]:
+        """Percentiles with the window ending `lead` frames before the onset."""
+        out, small, early = [], 0, 0
+        for i, k in takeovers:
+            if k < n_win:
+                continue
+            group = restrict(i, comparison_group(i, k, phase_frames, policy_frames, ahead))
+            if len(group) < min_group:
+                small += 1
+                continue
+            end = k - lead
+            if end - n_win < 0:
+                early += 1
+                continue
+            own = measures(i, end)
+            ref = np.array([measures(j, end) for j in group])
+            out.append(dict(episode=ids[i], round=rounds[i],
+                            **{m: midrank_percentile(own[c], ref[:, c]) for c, m in enumerate(MEASURES)}))
+        return pd.DataFrame(out), small, early
+
+    # 6. Same tray round only.
+    same, small, _ = ranked(lambda i, g: g[rounds[g] == rounds[i]], 5, 0)
+    per_round = same.groupby("round").size()
+    print(f"6. same tray round only (minimum group 5): n = {len(same)}, {small} dropped; per round "
+          + ", ".join(f"{r}: {n}" for r, n in per_round.items()))
+    rows += [dict(section="added_same_round", metric="takeovers_ranked", group="", value=len(same)),
+             dict(section="added_same_round", metric="dropped_group_below_5", group="", value=small)]
+    rows += [dict(section="added_same_round", metric="takeovers_ranked", group=f"round {r}", value=int(n))
+             for r, n in per_round.items()]
+    for m, line in summarise(same, "added_same_round", test=False).items():
+        print(f"   {m:20s} {line['mean']:.3f} [{line['low']:.3f}, {line['high']:.3f}]")
+
+    # 7. Lead time.
+    print("7. lead time: window ends L frames before the onset (main comparison groups)")
+    for lead in (13, 25, 38, 50):
+        df, small, early = ranked(lambda i, g: g, MIN_GROUP, lead)
+        section = f"added_lead_{lead}_frames"
+        rows += [dict(section=section, metric="takeovers_ranked", group="", value=len(df)),
+                 dict(section=section, metric="dropped_window_before_phase", group="", value=early)]
+        summary = summarise(df, section, test=False)
+        print(f"   L = {lead:2d} ({lead / fps:.2f} s): n = {len(df)} ({early} dropped)  " + "  ".join(
+            f"{m} {x['mean']:.3f} [{x['low']:.3f}, {x['high']:.3f}]" for m, x in summary.items()))
+
+    # 8. Size in real units.
+    own_values, group_medians = [], []
+    for i, k in takeovers:
+        if k < n_win:
+            continue
+        group = comparison_group(i, k, phase_frames, policy_frames, ahead)
+        if len(group) < MIN_GROUP:
+            continue
+        own_values.append(measures(i, k))
+        group_medians.append(np.median([measures(j, k) for j in group], axis=0))
+    own_med, group_med = np.median(own_values, axis=0), np.median(group_medians, axis=0)
+    print("8. size in real units: median over takeovers vs median of the comparison group medians")
+    for c, (m, unit) in enumerate(zip(MEASURES, ("mm", "mm", "mm/s"))):
+        print(f"   {m:20s} {own_med[c] * 1000:.1f} vs {group_med[c] * 1000:.1f} {unit}")
+        rows += [dict(section="added_real_units", metric="takeover_median", group=m, value=own_med[c]),
+                 dict(section="added_real_units", metric="comparison_median_of_medians", group=m,
+                      value=group_med[c])]
 
     pd.DataFrame(rows).to_csv(RESULTS / "before_takeover.csv", index=False)
     print(f"\nwrote {RESULTS / 'before_takeover.csv'}")
