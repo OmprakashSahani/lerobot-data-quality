@@ -20,6 +20,19 @@ just before a takeover are about as well covered, or slightly better
 covered, in four of five matching variants, and slightly worse covered in
 one. All shifts are small.
 
+Just before a placing takeover the policy moves more slowly than other
+rollouts at the same moment of the same phase, and its gripper is slightly
+further from the slot. Over the last 0.5 s before the onset, the takeover's
+percentile among rollouts still under policy control is 0.336 for speed
+(95% interval 0.295 to 0.378) and 0.715 for horizontal distance to the slot
+(0.677 to 0.751), 194 takeovers. Within the same tray round, speed stays low
+(0.234, 0.192 to 0.279) but the distance effect shrinks a lot (0.590, 0.536
+to 0.640), so part of it reflects differences between rounds. Speed and
+distance are not independent evidence: an arm that moves more slowly is, at
+the same moment, further from its slot. The differences are small in real
+units (median 81.1 against 87.5 mm/s, 22.5 against 14.2 mm), so this is not
+a working alarm.
+
 Data: 198 demonstrations; 240 policy rollouts, 212 of them with at least one
 human takeover (285 takeovers in total).
 
@@ -85,19 +98,86 @@ the coverage claim came out "weakened": the support interval's upper end is
 
 The 0.05/8 = 0.006 Bonferroni level applies to the 8 tests in this table.
 Read the intervals, not individual p-values.
-The project has run 11 tests in total so far: the 8 in this table and one
-each in steps 8, 9 and 11, each reported against a Bonferroni level for the
-tests run up to that point. The level for the 8 tests in this table was
-applied after they were run; only steps 8, 9 and 11 declared theirs (0.05/9,
-0.05/10 and 0.05/11) before running.
+The project has run 14 tests in total so far: the 8 in this table, one each
+in steps 8, 9 and 11, and three in step 13, each reported against a
+Bonferroni level for the tests run up to that point. The level for the 8
+tests in this table was applied after they were run; six tests (steps 8, 9,
+11 and the three in step 13) declared theirs (0.05/9, 0.05/10, 0.05/11 and
+0.05/14) before running.
+
+## Movement before placing takeovers (step 13)
+
+From `analysis/15_before_takeover.py`, `results/before_takeover.csv`. Only
+the first right-alone phase of each rollout. For a placing takeover at time
+t after that phase began, the comparison group is every other rollout still
+in its first right-alone phase and under policy control at t + 0.5 s
+(median 96 rollouts). Each measure is the mean over [t - 0.5 s, t), frames
+strictly before the onset, for the right gripper's tool point (tool0 of the
+DK1 follower URDF, forward kinematics). The target slot comes from a 3 x 15
+grid fitted per tray round to the release positions, leaving out the rollout
+being measured. Tests 12-14, two-sided Wilcoxon signed-rank against 0.5,
+level 0.05/14 = 0.0036, declared before running; 194 takeovers.
+
+| Measure | Mean percentile | 95% CI | Wilcoxon p | Above 0.5 means |
+|---|---:|---|---:|---|
+| speed (backward difference over 0.1 s) | 0.336 | [0.295, 0.378] | 7.5e-12 | faster than the comparison group |
+| horizontal distance to the slot | 0.715 | [0.677, 0.751] | 5.1e-18 | further from the slot |
+| height above the slot | 0.486 | [0.449, 0.525] | 0.43 | higher above the slot |
+
+By the rule declared before running (p below the level and a mean at least
+0.08 from 0.5), the verdict is "visible in the movement", for speed and
+distance.
+
+Checks, intervals only, no tests:
+- Comparison group without rollouts that had an earlier takeover: speed
+  0.319 [0.279, 0.361], distance 0.700 [0.662, 0.736].
+- Comparison group limited to target columns within 3 of the takeover's
+  (186 takeovers): speed 0.388 [0.343, 0.434], distance 0.817 [0.779, 0.851],
+  so slot distance does not explain the distance effect.
+- Added after the main result was seen:
+  - same tray round only (minimum group 5; 160 takeovers): speed 0.234
+    [0.192, 0.279], distance 0.590 [0.536, 0.640], height 0.434
+    [0.386, 0.481];
+  - window ending 0.26, 0.50, 0.76 and 1.00 s before the onset (191, 188,
+    182 and 167 takeovers): speed 0.358, 0.376, 0.413, 0.438; distance
+    0.625, 0.552, 0.497, 0.483;
+  - real units, median over takeovers against the median of the comparison
+    group medians: speed 81.1 against 87.5 mm/s, distance 22.5 against
+    14.2 mm, height 49.6 against 48.5 mm;
+  - the step 7 joint speed 0.5-1.0 s before the onset: 0.377 [0.334, 0.418]
+    against the step 13 comparison group (188 takeovers), but 0.584
+    [0.554, 0.613] against the step 7 stage-matched "ordinary" frames (194).
+
+Why steps 7/8 and step 13 point opposite ways: the comparison group, not
+the speed measure. "Ordinary" in steps 7/8 leaves out the 3 s before every
+onset, which removes most of the early, fast part of the placing phase, so
+a takeover's last seconds are compared with slower, later driving. Step 13
+compares rollouts at the same moment of the same phase and is the fairer
+comparison. The step 7/8 pattern should not be read as "the arm speeds up
+before a takeover".
+
+Regular takeover timing is not evidence of habit: takeovers come 1.86 /
+2.28 / 2.815 s (quartiles) after the phase begins, IQR 0.96 s, but the
+policy's own release in the 46 rollouts without a placing takeover is even
+more regular, IQR 0.50 s.
+
+Validity gates, run before the measures: forward kinematics gives a nearly
+constant offset between the two tool points at the 198 demo handovers (SD
+2.7, 2.8 and 2.5 mm per axis); the slot grid's leave-one-out horizontal
+residual has a median of 5.1-5.4 mm per round against limits of 8.3-8.4 mm
+(a quarter of the smaller slot spacing), largest 32.5 mm. The slot rule and
+the gate were changed after the first version of the grid gate failed, and
+before any of the three measures was computed. The first version took the
+slot from the camera tray count and used the 3D residual: medians 52.6-115.0
+mm against limits of 2.0-4.9 mm in all six rounds.
 
 ## What else we checked
 
 - Handover: in the rollouts the right-close to left-open gap is 1.10 s (median, 237 rollouts), matching the demos' 1.06 s (198 demos); takeovers come after the handover, not during it (`analysis/06_handover.py`, `results/handover.csv`).
 - Release: 2.5% of 285 takeovers follow a right-gripper release in the 2 s before, against 2.6% expected at the same stage in ordinary driving (difference -0.2%, 95% CI -1.2% to +0.8%; Wilcoxon p = 0.43, declared main test) (`analysis/08_release.py`, `results/release.csv`).
-- Exploratory pattern, not a tested claim: the right arm moves faster than ordinary driving at the same stage from 2 s to 0.5 s before a takeover (speed percentile 0.589) and slower in the last 0.5 s (0.460) (`analysis/07_hesitation.py`, `analysis/08_release.py`, `results/release.csv`).
+- Exploratory pattern, not a tested claim: the right arm moves faster than ordinary driving at the same stage from 2 s to 0.5 s before a takeover (speed percentile 0.589) and slower in the last 0.5 s (0.460) (`analysis/07_hesitation.py`, `analysis/08_release.py`, `results/release.csv`). This should not be read as "the arm speeds up before a takeover". Step 13 finds it slower, and the difference comes from the comparison group, not the speed measure: with the same step 7 speed 0.5-1.0 s before the onset, the takeover's percentile is 0.584 [0.554, 0.613] against stage-matched ordinary frames but 0.377 [0.334, 0.418] against rollouts at the same moment of the same phase (`results/before_takeover.csv`). "Ordinary" leaves out the 3 s before every onset, which removes most of the early, fast part of the placing phase; step 13's same-moment comparison is the fairer one.
 - Across the eight training sets behind the blog's success rates (descriptive, no test): none of hours, coverage of the policy's states or handover timing orders the eight success rates; e.g. 1h HQ + interventions (1.69 h) reaches 87.5% and 10h Gello (9.53 h) 30.0%. With 8 confounded points this is descriptive only (`analysis/10_dataset_measures.py`, `results/datasets.csv`).
-- Tray fill (step 11, declared main test): the number of parts already in the destination tray, counted on the first top-camera frame, does not predict a placing-stage takeover (AUC 0.550 [0.462, 0.636], Mann-Whitney p = 0.32, level 0.0045; only 40 rollouts without one, so power is low). Exploratory, seen after the fact: the placing-stage takeover share ranges from 65.0% to 97.5% between the six tray rounds (`analysis/13_tray_takeovers.py`, `results/tray_takeovers.csv`).
+- Tray fill (step 11, declared main test): the number of parts already in the destination tray, counted on the first top-camera frame, shows no clear link to a placing-stage takeover (AUC 0.550 [0.462, 0.636], Mann-Whitney p = 0.32, level 0.0045; only 40 rollouts without one, so power is low). The camera tray count is wrong for some rollouts (e.g. 13 for episodes 13-15, found in step 13), but position in the tray round gives the same conclusion (AUC 0.561 [0.475, 0.645] against 0.550 [0.462, 0.636]). Exploratory, seen after the fact: the placing-stage takeover share ranges from 65.0% to 97.5% between the six tray rounds (`analysis/13_tray_takeovers.py`, `results/tray_takeovers.csv`).
 - Open questions are in [RESEARCH.md](RESEARCH.md).
 
 ## Reproduce
@@ -105,6 +185,8 @@ applied after they were run; only steps 8, 9 and 11 declared theirs (0.05/9,
 Requires [uv](https://docs.astral.sh/uv/). `meta/info.json`, the parquet
 tables and, for step 11, the rollouts' top-camera videos are
 downloaded to the Hugging Face cache; nothing from the videos is committed.
+Step 13 downloads the robot URDF at a pinned commit to
+`~/.cache/robot_data_quality/`.
 
 ```bash
 uv sync
@@ -123,6 +205,7 @@ uv run python analysis/10_dataset_measures.py   # writes results/datasets.csv, r
 uv run python analysis/11_rollout_sessions.py   # recording sessions of the rollouts (metadata)
 uv run python analysis/12_tray_fill.py          # writes results/tray_counts.csv, results/tray_fill.csv
 uv run python analysis/13_tray_takeovers.py     # writes results/tray_takeovers.csv
+uv run python analysis/15_before_takeover.py    # writes results/before_takeover.csv
 uv run pytest
 ```
 
@@ -145,12 +228,18 @@ sizes: `analysis/09_datasets.py`).
 | [DreamMachines/actuator_unboxing_4h_lightbox](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_4h_lightbox) | `52a3377392edb5b8d210bd1e539e29e82f232c7a` | blog row "4h lightbox" |
 | [DreamMachines/actuator_unboxing_1h_HQ_dagger_intv](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ_dagger_intv) | `dd5e2f7aa60e3df8a5449ccf4bb60298e2216ae8` | blog row "1h HQ + interventions" |
 
+Robot model: `urdf/follower/TRLC-DK1-Follower.urdf` from
+[robot-learning-co/trlc-dk1](https://github.com/robot-learning-co/trlc-dk1)
+at commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`
+(`src/robot_data_quality/kinematics.py`).
+
 ## Limits
 
 - One task, one policy: the result may not carry over to other tasks or policies.
 - Joint states for coverage: coverage is measured on the 14 standardised
   joint positions, which weights every joint equally; no gripper-position
-  (URDF) view yet. Images are used only to count parts in the tray and for
+  (URDF) view of coverage yet (step 13 uses the URDF only for its movement
+  measures). Images are used only to count parts in the tray and for
   spot checks.
 - Gripper phases cannot tell a drop from a placement: a part dropped while
   carrying counts as "after release".
@@ -166,6 +255,21 @@ sizes: `analysis/09_datasets.py`).
   quality.
 - Takeovers mark predicted failures: in HG-DAgger a person intervenes when
   the policy is about to fail, so a takeover is a judgement, not an observed failure.
+  Dream Machines say they "intervened whenever the policy was about to make
+  a mistake" (their words, [blog section 2.9](https://dream-machines.eu/blog/pi05-fine-tuning#dagger)).
+- Step 13: a takeover prevents the mistake, so the data cannot show whether
+  it was needed. Joint data cannot show a tilted part; cameras could.
+- Step 13: takeovers share comparison rollouts, so their percentiles are not
+  fully independent.
+- Step 13: the arm may slow while control is handed to the person, although
+  speed is already lower in a window ending 0.5 s earlier (0.376
+  [0.333, 0.418]).
+- Step 13: the target height carries about 6 mm of noise (leave-one-out
+  height residual median 5.9 mm; release heights vary by 10.7 mm SD), so a
+  small height difference could be missed.
+- Step 13: steps 7 and 8 had already looked at speed before takeovers, but
+  showed slower movement only in the last 0.5 s (0.460) and faster movement
+  before that (0.589), against a different comparison group.
 - The bootstrap intervals resample rollouts only; they do not include the
   variation of the ordinary reference frames.
 - The rollouts' right gripper holds at about 0.87 and the demos' at about
@@ -180,6 +284,9 @@ sizes: `analysis/09_datasets.py`).
 
 Idea suggested by Dream Machines (Zurich); built independently on their
 public dataset and robot URDF.
+
+Robot URDF: TRLC-DK1 follower, robot-learning-co/trlc-dk1 (Apache-2.0),
+downloaded at run time and not included in this repository.
 
 The data belongs to Dream Machines; this repository contains only code,
 derived numbers and figures.

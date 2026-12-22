@@ -1,0 +1,324 @@
+section,metric,group,value
+0_reproduce,placing,,194
+0_reproduce,rollouts_with,,194
+0_reproduce,rollouts_without,,46
+0_reproduce,t_q1,,1.86
+0_reproduce,t_q2,,2.28
+0_reproduce,t_q3,,2.815
+0_reproduce,release_q1,,4.585
+0_reproduce,release_q2,,4.8100000000000005
+0_reproduce,release_q3,,5.08
+0_reproduce,t_iqr,,0.9549999999999998
+0_reproduce,release_iqr,,0.4950000000000001
+G1_fk,mean_x_m,,0.0029241901016773954
+G1_fk,sd_x_m,,0.0027148260311288105
+G1_fk,mean_y_m,,-0.6520759572486516
+G1_fk,sd_y_m,,0.0027722131466524124
+G1_fk,mean_z_m,,-0.00040652083757454477
+G1_fk,sd_z_m,,0.002487702958747715
+G1_fk,demos,,198
+G2_grid,releases,round 0,40
+G2_grid,column_spacing_m,round 0,0.033221411470609315
+G2_grid,row_spacing_m,round 0,0.0391863991594751
+G2_grid,limit_m,round 0,0.008305352867652329
+G2_grid,res_xy_median_m,round 0,0.005171488559062895
+G2_grid,res_xy_max_m,round 0,0.024247900548697927
+G2_grid,res_xy_max_episode,round 0,3
+G2_grid,res_3d_median_m,round 0,0.009898185746684473
+G2_grid,res_3d_max_m,round 0,0.03155201531773371
+G2_grid,res_z_median_m,round 0,0.005774994017144354
+G2_grid,res_z_max_m,round 0,0.02661689606059635
+G2_grid,releases,round 1,40
+G2_grid,column_spacing_m,round 1,0.03336222626901029
+G2_grid,row_spacing_m,round 1,0.03849595475047219
+G2_grid,limit_m,round 1,0.008340556567252572
+G2_grid,res_xy_median_m,round 1,0.005425054693843074
+G2_grid,res_xy_max_m,round 1,0.03253208897127645
+G2_grid,res_xy_max_episode,round 1,42
+G2_grid,res_3d_median_m,round 1,0.00810962837527253
+G2_grid,res_3d_max_m,round 1,0.04267196345722405
+G2_grid,res_z_median_m,round 1,0.005922584345018165
+G2_grid,res_z_max_m,round 1,0.02761448265783044
+G2_grid,releases,round 2,40
+G2_grid,column_spacing_m,round 2,0.03347733782696931
+G2_grid,row_spacing_m,round 2,0.03694126006118223
+G2_grid,limit_m,round 2,0.008369334456742327
+G2_grid,res_xy_median_m,round 2,0.005102791452181869
+G2_grid,res_xy_max_m,round 2,0.01250184095291611
+G2_grid,res_xy_max_episode,round 2,103
+G2_grid,res_3d_median_m,round 2,0.010521436413592114
+G2_grid,res_3d_max_m,round 2,0.03096748299994493
+G2_grid,res_z_median_m,round 2,0.007465165918510486
+G2_grid,res_z_max_m,round 2,0.03096309543462933
+G2_grid,releases,round 3,40
+G2_grid,column_spacing_m,round 3,0.03330054205695467
+G2_grid,row_spacing_m,round 3,0.03694328396018418
+G2_grid,limit_m,round 3,0.008325135514238668
+G2_grid,res_xy_median_m,round 3,0.005061832665203528
+G2_grid,res_xy_max_m,round 3,0.018105106085675518
+G2_grid,res_xy_max_episode,round 3,158
+G2_grid,res_3d_median_m,round 3,0.012353083606137953
+G2_grid,res_3d_max_m,round 3,0.026153814718792905
+G2_grid,res_z_median_m,round 3,0.009916093270867225
+G2_grid,res_z_max_m,round 3,0.024777271874100226
+G2_grid,releases,round 4,40
+G2_grid,column_spacing_m,round 4,0.03315902972829319
+G2_grid,row_spacing_m,round 4,0.038157198678296075
+G2_grid,limit_m,round 4,0.008289757432073297
+G2_grid,res_xy_median_m,round 4,0.005276446097040791
+G2_grid,res_xy_max_m,round 4,0.012454791782187398
+G2_grid,res_xy_max_episode,round 4,161
+G2_grid,res_3d_median_m,round 4,0.009898730820888515
+G2_grid,res_3d_max_m,round 4,0.04097007450902433
+G2_grid,res_z_median_m,round 4,0.004809819630729458
+G2_grid,res_z_max_m,round 4,0.04045699731972123
+G2_grid,releases,round 5,40
+G2_grid,column_spacing_m,round 5,0.033030138398334484
+G2_grid,row_spacing_m,round 5,0.038628100800049976
+G2_grid,limit_m,round 5,0.008257534599583621
+G2_grid,res_xy_median_m,round 5,0.005074789453250622
+G2_grid,res_xy_max_m,round 5,0.010843134989494968
+G2_grid,res_xy_max_episode,round 5,215
+G2_grid,res_3d_median_m,round 5,0.006794496767952789
+G2_grid,res_3d_max_m,round 5,0.017470999313141843
+G2_grid,res_z_median_m,round 5,0.0033717999366770883
+G2_grid,res_z_max_m,round 5,0.016250095896598503
+G2_grid,res_xy_median_m,all,0.005234115334341426
+G2_grid,res_xy_max_m,all,0.03253208897127645
+G2_grid,res_3d_median_m,all,0.009465024721522653
+G2_grid,res_3d_max_m,all,0.04267196345722405
+G2_grid,res_z_median_m,all,0.005936292569057693
+G2_grid,res_z_max_m,all,0.04045699731972123
+G2_grid,release_height_sd_m,all,0.010702750274253273
+G2_first_version,res_3d_median_m,round 0,0.09252729416646122
+G2_first_version,limit_m,round 0,0.002755519778470695
+G2_first_version,res_3d_median_m,round 1,0.05259805693483596
+G2_first_version,limit_m,round 1,0.004933831764104075
+G2_first_version,res_3d_median_m,round 2,0.11498478435240017
+G2_first_version,limit_m,round 2,0.0021161832546666226
+G2_first_version,res_3d_median_m,round 3,0.07108112215464107
+G2_first_version,limit_m,round 3,0.004103955769021562
+G2_first_version,res_3d_median_m,round 4,0.09449692043413654
+G2_first_version,limit_m,round 4,0.0028754668062983993
+G2_first_version,res_3d_median_m,round 5,0.11374848496471981
+G2_first_version,limit_m,round 5,0.0019516883899561768
+main,takeovers_ranked,,194
+main,dropped_group_below_10,,0
+main,group_size_median,,96.0
+no_earlier,takeovers_ranked,,194
+no_earlier,dropped_group_below_10,,0
+no_earlier,group_size_median,,67.0
+column_within_3,takeovers_ranked,,186
+column_within_3,dropped_group_below_10,,8
+column_within_3,group_size_median,,44.0
+main,dropped_t_below_0.5s,,0
+main,human_frame_before_onset_in_phase,,0
+direction,percentile,horizontal_distance,above 0.5 = further from the slot than the comparison group
+direction,percentile,height,above 0.5 = higher above the slot than the comparison group
+direction,percentile,speed,above 0.5 = faster than the comparison group
+main,mean,horizontal_distance,0.7152328158690828
+main,low,horizontal_distance,0.6767533832792624
+main,high,horizontal_distance,0.7508539590116854
+main,n,horizontal_distance,194
+main,p,horizontal_distance,5.0706498977949385e-18
+main,mean,height,0.4863130310877963
+main,low,height,0.44920022968925366
+main,high,height,0.5249035038457184
+main,n,height,194
+main,p,height,0.4288604200663535
+main,mean,speed,0.3359402027536061
+main,low,speed,0.2946497856276407
+main,high,speed,0.37777995501570616
+main,n,speed,194
+main,p,speed,7.513432428942264e-12
+verdict,rule,,"VISIBLE in the movement (horizontal_distance, speed)"
+no_earlier,mean,horizontal_distance,0.6995455360030304
+no_earlier,low,horizontal_distance,0.6622238901790282
+no_earlier,high,horizontal_distance,0.7364251805770823
+no_earlier,n,horizontal_distance,194
+no_earlier,mean,height,0.4607963627185735
+no_earlier,low,height,0.4227959801208665
+no_earlier,high,height,0.5001262415493087
+no_earlier,n,height,194
+no_earlier,mean,speed,0.3194751148689242
+no_earlier,low,speed,0.2791150815012259
+no_earlier,high,speed,0.3608406267925513
+no_earlier,n,speed,194
+column_within_3,mean,horizontal_distance,0.8165228239234589
+column_within_3,low,horizontal_distance,0.7791511764169756
+column_within_3,high,horizontal_distance,0.8514089509331504
+column_within_3,n,horizontal_distance,186
+column_within_3,mean,height,0.5501366387560584
+column_within_3,low,height,0.5124244069626139
+column_within_3,high,height,0.5863993782070108
+column_within_3,n,height,186
+column_within_3,mean,speed,0.3879000550286207
+column_within_3,low,speed,0.34349801254556434
+column_within_3,high,speed,0.43448619022072255
+column_within_3,n,speed,186
+round 0,mean,horizontal_distance,0.8131692041434273
+round 0,low,horizontal_distance,0.7357300410570852
+round 0,high,horizontal_distance,0.8807603636959525
+round 0,n,horizontal_distance,31
+round 0,mean,height,0.5535090872392192
+round 0,low,height,0.4658767716004056
+round 0,high,height,0.637564309789186
+round 0,n,height,31
+round 0,mean,speed,0.2906330961270005
+round 0,low,speed,0.1979273137533582
+round 0,high,speed,0.3873161621910609
+round 0,n,speed,31
+round 1,mean,horizontal_distance,0.8072809905241284
+round 1,low,horizontal_distance,0.7196054468791345
+round 1,high,horizontal_distance,0.8818041201195849
+round 1,n,horizontal_distance,24
+round 1,mean,height,0.434989485167842
+round 1,low,height,0.3745791854728241
+round 1,high,height,0.5021663233592402
+round 1,n,height,24
+round 1,mean,speed,0.3193166099403349
+round 1,low,speed,0.21678834555539417
+round 1,high,speed,0.4158799887963762
+round 1,n,speed,24
+round 2,mean,horizontal_distance,0.7812831694817799
+round 2,low,horizontal_distance,0.7046632114034164
+round 2,high,horizontal_distance,0.854713195681549
+round 2,n,horizontal_distance,39
+round 2,mean,height,0.512701502453208
+round 2,low,height,0.4179601073659473
+round 2,high,height,0.611096631126376
+round 2,n,height,39
+round 2,mean,speed,0.45792403163674505
+round 2,low,speed,0.3450954249185918
+round 2,high,speed,0.5670863974304808
+round 2,n,speed,39
+round 3,mean,horizontal_distance,0.5468526593919679
+round 3,low,horizontal_distance,0.42781517679650743
+round 3,high,horizontal_distance,0.6672402734404141
+round 3,n,horizontal_distance,34
+round 3,mean,height,0.376263110681671
+round 3,low,height,0.28364657355022443
+round 3,high,height,0.47027415887435703
+round 3,n,height,34
+round 3,mean,speed,0.2520851363377123
+round 3,low,speed,0.1567780178954826
+round 3,high,speed,0.35579134025880366
+round 3,n,speed,34
+round 4,mean,horizontal_distance,0.6901428808606868
+round 4,low,horizontal_distance,0.6256259719813974
+round 4,high,horizontal_distance,0.7530738285389789
+round 4,n,horizontal_distance,40
+round 4,mean,height,0.44585951099251825
+round 4,low,height,0.3631981990456718
+round 4,high,height,0.5291686121964614
+round 4,n,height,40
+round 4,mean,speed,0.39583843369087307
+round 4,low,speed,0.30923139312572123
+round 4,high,speed,0.48441220925833034
+round 4,n,speed,40
+round 5,mean,horizontal_distance,0.6732087659243455
+round 5,low,horizontal_distance,0.5801664479150695
+round 5,high,horizontal_distance,0.7601078286633564
+round 5,n,horizontal_distance,26
+round 5,mean,height,0.620135149385993
+round 5,low,height,0.540649286328702
+round 5,high,height,0.7010076082046328
+round 5,n,height,26
+round 5,mean,speed,0.23983482687478214
+round 5,low,speed,0.15431682459477028
+round 5,high,speed,0.33339349351156566
+round 5,n,speed,26
+episode_8,comparison_groups,,191
+episode_8,horizontal_distance_at_median_t,,0.013592450143117487
+episode_8,height_at_median_t,,0.03563324769262481
+episode_8,speed_at_median_t,,0.08325063212305894
+added_same_round,takeovers_ranked,,160
+added_same_round,dropped_group_below_5,,34
+added_same_round,takeovers_ranked,round 0,31
+added_same_round,takeovers_ranked,round 1,24
+added_same_round,takeovers_ranked,round 2,26
+added_same_round,takeovers_ranked,round 3,32
+added_same_round,takeovers_ranked,round 4,21
+added_same_round,takeovers_ranked,round 5,26
+added_same_round,mean,horizontal_distance,0.5895504242505953
+added_same_round,low,horizontal_distance,0.5361113681809089
+added_same_round,high,horizontal_distance,0.6404796132876561
+added_same_round,n,horizontal_distance,160
+added_same_round,mean,height,0.43370783083437114
+added_same_round,low,height,0.3863936332343672
+added_same_round,high,height,0.4808431035916457
+added_same_round,n,height,160
+added_same_round,mean,speed,0.234069601389641
+added_same_round,low,speed,0.19233037775498607
+added_same_round,high,speed,0.2792760414795163
+added_same_round,n,speed,160
+added_lead_13_frames,takeovers_ranked,,191
+added_lead_13_frames,dropped_window_before_phase,,3
+added_lead_13_frames,mean,horizontal_distance,0.6251137423374951
+added_lead_13_frames,low,horizontal_distance,0.5845719862037438
+added_lead_13_frames,high,horizontal_distance,0.6658025134857873
+added_lead_13_frames,n,horizontal_distance,191
+added_lead_13_frames,mean,height,0.4570943750077635
+added_lead_13_frames,low,height,0.4197324701288612
+added_lead_13_frames,high,height,0.49670639664839883
+added_lead_13_frames,n,height,191
+added_lead_13_frames,mean,speed,0.35803483229940014
+added_lead_13_frames,low,speed,0.3180911401689874
+added_lead_13_frames,high,speed,0.40188026161568313
+added_lead_13_frames,n,speed,191
+added_lead_25_frames,takeovers_ranked,,188
+added_lead_25_frames,dropped_window_before_phase,,6
+added_lead_25_frames,mean,horizontal_distance,0.5519827485414428
+added_lead_25_frames,low,horizontal_distance,0.510821639672392
+added_lead_25_frames,high,horizontal_distance,0.5971778786275874
+added_lead_25_frames,n,horizontal_distance,188
+added_lead_25_frames,mean,height,0.4416385706908177
+added_lead_25_frames,low,height,0.4026480621985177
+added_lead_25_frames,high,height,0.4829949460035406
+added_lead_25_frames,n,height,188
+added_lead_25_frames,mean,speed,0.3762811341337523
+added_lead_25_frames,low,speed,0.3325222827890598
+added_lead_25_frames,high,speed,0.418168409681554
+added_lead_25_frames,n,speed,188
+added_lead_38_frames,takeovers_ranked,,182
+added_lead_38_frames,dropped_window_before_phase,,12
+added_lead_38_frames,mean,horizontal_distance,0.49748153259212213
+added_lead_38_frames,low,horizontal_distance,0.4553773313614007
+added_lead_38_frames,high,horizontal_distance,0.5408709272127367
+added_lead_38_frames,n,horizontal_distance,182
+added_lead_38_frames,mean,height,0.43308212451282796
+added_lead_38_frames,low,height,0.39105539115757587
+added_lead_38_frames,high,height,0.4757849107545584
+added_lead_38_frames,n,height,182
+added_lead_38_frames,mean,speed,0.4128649220587028
+added_lead_38_frames,low,speed,0.37235755011335525
+added_lead_38_frames,high,speed,0.4570821147777775
+added_lead_38_frames,n,speed,182
+added_lead_50_frames,takeovers_ranked,,167
+added_lead_50_frames,dropped_window_before_phase,,27
+added_lead_50_frames,mean,horizontal_distance,0.48311371120298546
+added_lead_50_frames,low,horizontal_distance,0.4437656126485138
+added_lead_50_frames,high,horizontal_distance,0.5229741323915207
+added_lead_50_frames,n,horizontal_distance,167
+added_lead_50_frames,mean,height,0.4523633676738795
+added_lead_50_frames,low,height,0.41198784272643324
+added_lead_50_frames,high,height,0.49471811060164866
+added_lead_50_frames,n,height,167
+added_lead_50_frames,mean,speed,0.4378290027914295
+added_lead_50_frames,low,speed,0.39191300949161356
+added_lead_50_frames,high,speed,0.4830897871043148
+added_lead_50_frames,n,speed,167
+added_real_units,takeover_median,horizontal_distance,0.02253449347390392
+added_real_units,comparison_median_of_medians,horizontal_distance,0.014169355824683767
+added_real_units,takeover_median,height,0.0495799202086427
+added_real_units,comparison_median_of_medians,height,0.04850273435531447
+added_real_units,takeover_median,speed,0.08114194450310909
+added_real_units,comparison_median_of_medians,speed,0.08748586755597769
+added_step7_speed_0.5_1.0s,mean,time_matched,0.37660811050762205
+added_step7_speed_0.5_1.0s,low,time_matched,0.3339630103604621
+added_step7_speed_0.5_1.0s,high,time_matched,0.41794285887339416
+added_step7_speed_0.5_1.0s,n,time_matched,188
+added_step7_speed_0.5_1.0s,mean,stage_matched,0.5838344253778839
+added_step7_speed_0.5_1.0s,low,stage_matched,0.5543725422181822
+added_step7_speed_0.5_1.0s,high,stage_matched,0.6129141419116884
+added_step7_speed_0.5_1.0s,n,stage_matched,194
