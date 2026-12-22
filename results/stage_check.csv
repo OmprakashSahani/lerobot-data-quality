@@ -1,0 +1,118 @@
+section,metric,group,value,ci_low,ci_high,n,note
+reference,band_share,stage band 50-75%,0.192221,,,,
+reference,rate_in,stage band 50-75%,15.5377,,,,
+reference,rate_out,stage band 50-75%,2.25603,,,,
+reference,ratio,stage band 50-75%,6.88717,,,,
+reference,ratio_low,stage band 50-75%,5.50047,,,,
+reference,ratio_high,stage band 50-75%,8.65079,,,,
+phase_rate,takeovers_per_policy_minute,before_pick,1.80288,,,20,11.09 policy minutes
+phase_time,share_of_policy_time,before_pick,0.187187,,,,
+phase_rate,takeovers_per_policy_minute,left_holding,2.86199,,,59,20.62 policy minutes
+phase_time,share_of_policy_time,left_holding,0.347854,,,,
+phase_rate,takeovers_per_policy_minute,both_holding,0.675169,,,3,4.44 policy minutes
+phase_time,share_of_policy_time,both_holding,0.0749761,,,,
+phase_rate,takeovers_per_policy_minute,right_alone,17.306,,,194,11.21 policy minutes
+phase_time,share_of_policy_time,right_alone,0.189156,,,,
+phase_rate,takeovers_per_policy_minute,after_release,0.756197,,,9,11.90 policy minutes
+phase_time,share_of_policy_time,after_release,0.200827,,,,
+phase_rate,takeovers_per_policy_minute,open_mid_task,,,,0,0.00 policy minutes
+phase_time,share_of_policy_time,open_mid_task,0,,,,
+phase_rate_ci,takeovers_per_policy_minute,before_pick,1.80288,1.07864,2.56178,20,bootstrap over rollouts
+phase_rate_ci,takeovers_per_policy_minute,left_holding,2.86199,2.17154,3.58639,59,bootstrap over rollouts
+phase_rate_ci,takeovers_per_policy_minute,both_holding,0.675169,0,1.58431,3,bootstrap over rollouts
+phase_rate_ci,takeovers_per_policy_minute,right_alone,17.306,15.4323,19.2349,194,bootstrap over rollouts
+phase_rate_ci,takeovers_per_policy_minute,after_release,0.756197,0.329529,1.2712,9,bootstrap over rollouts
+phase_rate,rate_ratio_vs_rest,both_holding,0.131251,0,0.305265,,bootstrap over rollouts
+phase_rate,rate_ratio_vs_rest,right_alone,9.13857,7.25727,11.6521,,bootstrap over rollouts
+phase_rate,rate_ratio_vs_rest,both_holding + right_alone,6.23681,5.02778,7.87234,,bootstrap over rollouts; supporting only
+verdict,a_concentration,rule (a),1,,,,
+phase_vs_band,share_in_50_75_band,before_pick,0,,,6656,
+phase_vs_band,share_in_50_75_band,left_holding,0.00590185,,,12369,
+phase_vs_band,share_in_50_75_band,both_holding,0.33946,,,2666,
+phase_vs_band,share_in_50_75_band,right_alone,0.870651,,,6726,
+phase_vs_band,share_in_50_75_band,after_release,0.000140036,,,7141,
+frame_share,pre_takeover,before_pick,0.150526,0.118475,0.180942,2850,bootstrap over rollouts
+frame_share,pre_takeover,left_holding,0.130877,0.102951,0.159199,2850,bootstrap over rollouts
+frame_share,pre_takeover,both_holding,0.0112281,0.00384582,0.0198606,2850,bootstrap over rollouts
+frame_share,pre_takeover,right_alone,0.681754,0.641992,0.722698,2850,bootstrap over rollouts
+frame_share,pre_takeover,after_release,0.025614,0.0107527,0.0434943,2850,bootstrap over rollouts
+frame_share,pre_takeover,open_mid_task,0,0,0,2850,bootstrap over rollouts
+frame_share,ordinary,before_pick,0.252244,0.239437,0.264899,16710,bootstrap over rollouts
+frame_share,ordinary,left_holding,0.495631,0.47196,0.51749,16710,bootstrap over rollouts
+frame_share,ordinary,both_holding,0.0655895,0.0576321,0.0738518,16710,bootstrap over rollouts
+frame_share,ordinary,right_alone,0.0532017,0.0360679,0.0730169,16710,bootstrap over rollouts
+frame_share,ordinary,after_release,0.133333,0.118213,0.150181,16710,bootstrap over rollouts
+frame_share,ordinary,open_mid_task,0,0,0,16710,bootstrap over rollouts
+frame_share_pre_takeover,no earlier takeover,before_pick,0.202358,,,2120,
+frame_count_pre_takeover,no earlier takeover,before_pick,429,,,,
+frame_share_pre_takeover,no earlier takeover,left_holding,0.173585,,,2120,
+frame_count_pre_takeover,no earlier takeover,left_holding,368,,,,
+frame_share_pre_takeover,no earlier takeover,both_holding,0.0127358,,,2120,
+frame_count_pre_takeover,no earlier takeover,both_holding,27,,,,
+frame_share_pre_takeover,no earlier takeover,right_alone,0.6,,,2120,
+frame_count_pre_takeover,no earlier takeover,right_alone,1272,,,,
+frame_share_pre_takeover,no earlier takeover,after_release,0.0113208,,,2120,
+frame_count_pre_takeover,no earlier takeover,after_release,24,,,,
+frame_share_pre_takeover,no earlier takeover,open_mid_task,0,,,2120,
+frame_count_pre_takeover,no earlier takeover,open_mid_task,0,,,,
+frame_share_pre_takeover,after an earlier takeover,before_pick,0,,,730,
+frame_count_pre_takeover,after an earlier takeover,before_pick,0,,,,
+frame_share_pre_takeover,after an earlier takeover,left_holding,0.00684932,,,730,
+frame_count_pre_takeover,after an earlier takeover,left_holding,5,,,,
+frame_share_pre_takeover,after an earlier takeover,both_holding,0.00684932,,,730,
+frame_count_pre_takeover,after an earlier takeover,both_holding,5,,,,
+frame_share_pre_takeover,after an earlier takeover,right_alone,0.919178,,,730,
+frame_count_pre_takeover,after an earlier takeover,right_alone,671,,,,
+frame_share_pre_takeover,after an earlier takeover,after_release,0.0671233,,,730,
+frame_count_pre_takeover,after an earlier takeover,after_release,49,,,,
+frame_share_pre_takeover,after an earlier takeover,open_mid_task,0,,,730,
+frame_count_pre_takeover,after an earlier takeover,open_mid_task,0,,,,
+frame_share_ordinary,no earlier takeover,before_pick,0.329451,,,12794,
+frame_count_ordinary,no earlier takeover,before_pick,4215,,,,
+frame_share_ordinary,no earlier takeover,left_holding,0.602079,,,12794,
+frame_count_ordinary,no earlier takeover,left_holding,7703,,,,
+frame_share_ordinary,no earlier takeover,both_holding,0.0501016,,,12794,
+frame_count_ordinary,no earlier takeover,both_holding,641,,,,
+frame_share_ordinary,no earlier takeover,right_alone,0.018368,,,12794,
+frame_count_ordinary,no earlier takeover,right_alone,235,,,,
+frame_share_ordinary,no earlier takeover,after_release,0,,,12794,
+frame_count_ordinary,no earlier takeover,after_release,0,,,,
+frame_share_ordinary,no earlier takeover,open_mid_task,0,,,12794,
+frame_count_ordinary,no earlier takeover,open_mid_task,0,,,,
+frame_share_ordinary,after an earlier takeover,before_pick,0,,,3916,
+frame_count_ordinary,after an earlier takeover,before_pick,0,,,,
+frame_share_ordinary,after an earlier takeover,left_holding,0.147855,,,3916,
+frame_count_ordinary,after an earlier takeover,left_holding,579,,,,
+frame_share_ordinary,after an earlier takeover,both_holding,0.11619,,,3916,
+frame_count_ordinary,after an earlier takeover,both_holding,455,,,,
+frame_share_ordinary,after an earlier takeover,right_alone,0.167007,,,3916,
+frame_count_ordinary,after an earlier takeover,right_alone,654,,,,
+frame_share_ordinary,after an earlier takeover,after_release,0.568948,,,3916,
+frame_count_ordinary,after an earlier takeover,after_release,2228,,,,
+frame_share_ordinary,after an earlier takeover,open_mid_task,0,,,3916,
+frame_count_ordinary,after an earlier takeover,open_mid_task,0,,,,
+neither,stage_matched_share,pre_takeover,0.17614,,,,
+neither,stage_matched_share,ordinary,0.164629,,,,
+neither,rollouts,pre_takeover,70,,,502,
+neither,top10_rollout_share,pre_takeover,0.2251,,,502,
+neither,after_earlier_takeover,pre_takeover,0.0976096,,,,
+neither_by_phase,pre_takeover,before_pick,0.854582,,,502,
+neither_by_phase,pre_takeover,left_holding,0,,,502,
+neither_by_phase,pre_takeover,both_holding,0,,,502,
+neither_by_phase,pre_takeover,right_alone,0,,,502,
+neither_by_phase,pre_takeover,after_release,0.145418,,,502,
+neither_by_phase,pre_takeover,open_mid_task,0,,,502,
+neither,rollouts,ordinary,209,,,6443,
+neither,top10_rollout_share,ordinary,0.0765172,,,6443,
+neither,after_earlier_takeover,ordinary,0.345802,,,,
+neither_by_phase,ordinary,before_pick,0.654198,,,6443,
+neither_by_phase,ordinary,left_holding,0,,,6443,
+neither_by_phase,ordinary,both_holding,0,,,6443,
+neither_by_phase,ordinary,right_alone,0,,,6443,
+neither_by_phase,ordinary,after_release,0.345802,,,6443,
+neither_by_phase,ordinary,open_mid_task,0,,,6443,
+neither,frames_in_50_75_band,pre_takeover + ordinary,1,,,6945,
+b_matching,pre_takeover_frames_left_out,phase x time,35,,,2850,
+b_percentile,distance,phase x time since start,0.459306,0.431075,0.489088,212,bootstrap over rollouts
+b_percentile,support,phase x time since start,0.554464,0.524181,0.582259,212,bootstrap over rollouts
+verdict,b_coverage,weakened,0,,,,

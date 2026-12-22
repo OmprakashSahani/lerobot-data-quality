@@ -10,33 +10,49 @@ eight training sets behind Dream Machines' published success rates.
 
 ## Claim
 
-Human takeovers concentrate at one stage of the task: 64.4% of the frames
-in the last second before a takeover fall 50-75% of the way through the
-task, against 6.6% of ordinary policy driving. Within a stage, how well
-the demonstrations cover the robot's arm state makes little difference:
-across four analysis variants, every 95% bootstrap interval for the
-mean stage-matched percentile lies between 0.42 and 0.58, around the
-neutral 0.5, with no consistent direction.
+Human takeovers concentrate in one phase of the task: 194 of 285 start
+while the right gripper alone holds the part, after the handover. That
+phase takes 19% of the policy's driving time and has 17.3 takeovers per
+policy minute, 9.1 times the rate elsewhere (95% interval 7.3 to 11.7).
+We find no sign that takeovers happen where the demonstrations are thin:
+compared with ordinary driving at the same point of the task, the states
+just before a takeover are about as well covered, or slightly better
+covered, in four of five matching variants, and slightly worse covered in
+one. All shifts are small.
 
 Data: 198 demonstrations; 240 policy rollouts, 212 of them with at least one
 human takeover (285 takeovers in total).
 
 ![Takeovers vs coverage](results/takeovers_vs_coverage.png)
 
-Left: share of frames per 5% task-stage bin (`analysis/03_takeovers_vs_coverage.py`).
+Left: takeovers per minute of policy driving in each task phase, with the
+phase taken from the grippers alone (`analysis/14_stage_check.py`,
+`results/stage_check.csv`); dots are rates, bars 95% bootstrap intervals
+over rollouts. A second, smaller group: 59 takeovers start while only the
+left gripper holds the part (2.9 per policy minute, 35% of policy time).
 Right: for each frame in the last second before a takeover, its percentile
-among ordinary frames at the same task stage, averaged per rollout; dots are
-means over rollouts, bars 95% bootstrap intervals over rollouts
-(`analysis/04_robustness.py`). Distance = distance to the nearest
-demonstration state; support = number of distinct demonstrations within a
-radius.
+among ordinary frames at the same point of the task, averaged per rollout;
+dots are means over rollouts, bars 95% bootstrap intervals over rollouts.
+Baseline and A-C match on the nearest-demo task stage
+(`analysis/04_robustness.py`); D matches on gripper phase and time since the
+phase began (`analysis/14_stage_check.py`). Distance = distance to the
+nearest demonstration state; support = number of distinct demonstrations
+within a radius.
 
 Reading the right panel: for distance, below 0.5 means pre-takeover states
-are closer to the demonstrations than ordinary driving at the same stage;
+are closer to the demonstrations than ordinary driving at the same point;
 for support, below 0.5 means fewer demonstrations nearby. Within each
-variant the two measures agree (A: slightly better covered; C: slightly
-worse); across variants the direction flips. B removes only 0.1% of frames,
+variant the two measures agree: baseline and B sit near 0.5, A and D are
+slightly better covered, C slightly worse. B removes only 0.1% of frames,
 so it matches the baseline.
+
+Why the claim changed: an earlier version compared 64.4% of pre-takeover
+frames with 6.6% of ordinary frames 50-75% of the way through the task
+(`analysis/03_takeovers_vs_coverage.py`). "Ordinary" leaves out the 3 s
+before each onset, so it under-counts that stage; the fair figure is 19.2%
+of all policy frames (`results/stage_check.csv`). Rates per minute of policy
+driving avoid the problem, and the gripper phases avoid the nearest-demo
+stage estimate.
 
 ## Robustness
 
@@ -45,7 +61,10 @@ From `results/robustness.csv`, written by `analysis/04_robustness.py`
 nearest demo frame. A: stage from the 10 closest different demos. B: only
 frames nearer to the demos than the demos' own 90th-percentile
 leave-one-out distance. C: clean-rollout frames added to the ordinary
-reference pool.
+reference pool. D (`analysis/14_stage_check.py`, `results/stage_check.csv`):
+matched on gripper phase and time since the phase began (0.5 s bins, at
+least 50 ordinary frames per bin; 35 of 2,850 pre-takeover frames left
+out); intervals only, no test.
 
 | Variant | Measure | Rollouts | Mean percentile | 95% CI | Median | Wilcoxon p |
 |---|---|---:|---:|---|---:|---:|
@@ -57,13 +76,20 @@ reference pool.
 | B. distance < 0.649 | support | 212 | 0.503 | [0.473, 0.532] | 0.483 | 0.97 |
 | C. + clean rollouts | distance | 212 | 0.519 | [0.489, 0.549] | 0.510 | 0.22 |
 | C. + clean rollouts | support | 212 | 0.460 | [0.431, 0.487] | 0.432 | 0.0047 |
+| D. phase + time matched | distance | 212 | 0.459 | [0.431, 0.489] | — | — (intervals only, no test) |
+| D. phase + time matched | support | 212 | 0.554 | [0.524, 0.582] | — | — (intervals only, no test) |
+
+By the rule declared before running D (both intervals inside [0.42, 0.58]),
+the coverage claim came out "weakened": the support interval's upper end is
+0.582, against the 0.58 limit.
 
 The 0.05/8 = 0.006 Bonferroni level applies to the 8 tests in this table.
 Read the intervals, not individual p-values.
-The project has run 10 declared tests in total so far (steps 5-9), each
-reported against a Bonferroni level for the tests run up to that point.
-The level for the 8 robustness tests was applied after they were run;
-steps 8 and 9 declared theirs (0.05/9 and 0.05/10) before running.
+The project has run 11 tests in total so far: the 8 in this table and one
+each in steps 8, 9 and 11, each reported against a Bonferroni level for the
+tests run up to that point. The level for the 8 tests in this table was
+applied after they were run; only steps 8, 9 and 11 declared theirs (0.05/9,
+0.05/10 and 0.05/11) before running.
 
 ## What else we checked
 
@@ -87,6 +113,7 @@ uv run python analysis/01_explore_takeovers.py  # takeover counts and durations
 uv run python analysis/02_check_coverage.py     # demo coverage scale
 uv run python analysis/03_takeovers_vs_coverage.py  # writes results/stage_shares.csv
 uv run python analysis/04_robustness.py         # writes results/robustness.csv
+uv run python analysis/14_stage_check.py        # writes results/stage_check.csv, results/stage_check_camera_sample.csv
 uv run python analysis/05_figure.py             # writes the figure, prints the table
 uv run python analysis/06_handover.py           # writes results/handover.csv, results/handover.png
 uv run python analysis/07_hesitation.py         # writes results/hesitation.csv
@@ -123,7 +150,16 @@ sizes: `analysis/09_datasets.py`).
 - One task, one policy: the result may not carry over to other tasks or policies.
 - Joint states for coverage: coverage is measured on the 14 standardised
   joint positions, which weights every joint equally; no gripper-position
-  (URDF) view yet. Images are used only to count parts in the tray.
+  (URDF) view yet. Images are used only to count parts in the tray and for
+  spot checks.
+- Gripper phases cannot tell a drop from a placement: a part dropped while
+  carrying counts as "after release".
+- Steps 8, 9 and 11 still use the nearest-demo task stage, not the gripper
+  phases.
+- In the right-alone phase, most ordinary frames (654 of 889) come after an
+  earlier takeover in the same rollout, so coverage there is compared
+  mainly with driving that followed a human correction
+  (`results/stage_check.csv`).
 - Takeover rates vary strongly between tray rounds, which follow the
   recording sessions (placing-stage takeover share 65.0% to 97.5%,
   `results/tray_takeovers.csv`), so takeovers are a noisy measure of policy

@@ -67,3 +67,46 @@ def gripper_releases(signal, threshold: float, min_frames: int) -> np.ndarray:
     all_open = (~windows).all(axis=1)
     c = np.arange(min_frames, n - min_frames + 1)
     return c[all_closed[c - min_frames] & all_open[c]]
+
+
+PHASES = ("before_pick", "left_holding", "both_holding", "right_alone", "after_release", "open_mid_task")
+
+
+def gripper_phases(left, right, left_threshold: float, right_threshold: float,
+                   min_frames: int) -> tuple[np.ndarray, np.ndarray]:
+    """Task phase of every frame of one episode, from the grippers only.
+
+    Both signals are thresholded into closed/open and debounced. Then, frame
+    by frame: left only closed = left_holding, both = both_holding, right
+    only = right_alone. Neither closed = before_pick if nothing has closed
+    yet, after_release if the last closed phase was right_alone (the part was
+    put down), and open_mid_task otherwise (a failed pick or a drop).
+    Returns (phase index into PHASES, repeat flag); repeat marks left_holding
+    frames of a second or later left grasp.
+    """
+    left_closed = debounce(np.asarray(left) > left_threshold, min_frames)
+    right_closed = debounce(np.asarray(right) > right_threshold, min_frames)
+    phase = np.empty(len(left_closed), dtype=int)
+    repeat = np.zeros(len(left_closed), dtype=bool)
+    last_closed, grasps, was_left = None, 0, False
+    for t, (lc, rc) in enumerate(zip(left_closed, right_closed)):
+        if lc and not was_left:
+            grasps += 1
+        was_left = lc
+        if lc and rc:
+            name = "both_holding"
+        elif lc:
+            name = "left_holding"
+            repeat[t] = grasps > 1
+        elif rc:
+            name = "right_alone"
+        elif last_closed is None:
+            name = "before_pick"
+        elif last_closed == "right_alone":
+            name = "after_release"
+        else:
+            name = "open_mid_task"
+        if lc or rc:
+            last_closed = name
+        phase[t] = PHASES.index(name)
+    return phase, repeat
