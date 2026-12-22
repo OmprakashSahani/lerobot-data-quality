@@ -159,6 +159,22 @@ def main() -> None:
               f"{t.sum():3d} takeovers, {rate:5.1f} per min")
         rows.append(dict(section="phase_rate", metric="takeovers_per_policy_minute", group=name, value=rate,
                          n=int(t.sum()), note=f"{f.sum():.2f} policy minutes"))
+        rows.append(dict(section="phase_time", metric="share_of_policy_time", group=name,
+                         value=f.sum() / (len(pol) / (fps / STEP * 60))))
+    # 95% intervals of each phase's rate, with their own generator so the
+    # intervals below stay as first computed.
+    rng_rates = np.random.default_rng(SEED)
+    for name, (t, f) in minutes.items():
+        if f.sum() == 0:
+            continue
+        boot = []
+        for _ in range(N_BOOT):
+            i = rng_rates.integers(0, n_ep, n_ep)
+            boot.append(t[i].sum() / f[i].sum() if f[i].sum() else np.nan)
+        lo, hi = np.nanpercentile(boot, [2.5, 97.5])
+        rows.append(dict(section="phase_rate_ci", metric="takeovers_per_policy_minute", group=name,
+                         value=t.sum() / f.sum(), ci_low=lo, ci_high=hi, n=int(t.sum()),
+                         note="bootstrap over rollouts"))
     verdict_a = False
     for group in [(c,) for c in CANDIDATES] + [CANDIDATES]:
         t_a = sum(minutes[g][0] for g in group); f_a = sum(minutes[g][1] for g in group)

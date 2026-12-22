@@ -6,11 +6,22 @@ reference,ratio,stage band 50-75%,6.88717,,,,
 reference,ratio_low,stage band 50-75%,5.50047,,,,
 reference,ratio_high,stage band 50-75%,8.65079,,,,
 phase_rate,takeovers_per_policy_minute,before_pick,1.80288,,,20,11.09 policy minutes
+phase_time,share_of_policy_time,before_pick,0.187187,,,,
 phase_rate,takeovers_per_policy_minute,left_holding,2.86199,,,59,20.62 policy minutes
+phase_time,share_of_policy_time,left_holding,0.347854,,,,
 phase_rate,takeovers_per_policy_minute,both_holding,0.675169,,,3,4.44 policy minutes
+phase_time,share_of_policy_time,both_holding,0.0749761,,,,
 phase_rate,takeovers_per_policy_minute,right_alone,17.306,,,194,11.21 policy minutes
+phase_time,share_of_policy_time,right_alone,0.189156,,,,
 phase_rate,takeovers_per_policy_minute,after_release,0.756197,,,9,11.90 policy minutes
+phase_time,share_of_policy_time,after_release,0.200827,,,,
 phase_rate,takeovers_per_policy_minute,open_mid_task,,,,0,0.00 policy minutes
+phase_time,share_of_policy_time,open_mid_task,0,,,,
+phase_rate_ci,takeovers_per_policy_minute,before_pick,1.80288,1.07864,2.56178,20,bootstrap over rollouts
+phase_rate_ci,takeovers_per_policy_minute,left_holding,2.86199,2.17154,3.58639,59,bootstrap over rollouts
+phase_rate_ci,takeovers_per_policy_minute,both_holding,0.675169,0,1.58431,3,bootstrap over rollouts
+phase_rate_ci,takeovers_per_policy_minute,right_alone,17.306,15.4323,19.2349,194,bootstrap over rollouts
+phase_rate_ci,takeovers_per_policy_minute,after_release,0.756197,0.329529,1.2712,9,bootstrap over rollouts
 phase_rate,rate_ratio_vs_rest,both_holding,0.131251,0,0.305265,,bootstrap over rollouts
 phase_rate,rate_ratio_vs_rest,right_alone,9.13857,7.25727,11.6521,,bootstrap over rollouts
 phase_rate,rate_ratio_vs_rest,both_holding + right_alone,6.23681,5.02778,7.87234,,bootstrap over rollouts; supporting only

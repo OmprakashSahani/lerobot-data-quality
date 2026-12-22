@@ -20,8 +20,8 @@ The eight training sets behind the blog's success rates are pinned in
 
 State and action: 14 joint positions (6 joints and a gripper per arm).
 All analyses read the tables; step 11 also reads the first top-camera
-frame of each rollout (videos stay in the Hugging Face cache and are
-never committed).
+frame of each rollout, and step 12 looks at 10 top and right-wrist frames
+(videos stay in the Hugging Face cache and are never committed).
 
 ## Done
 
@@ -43,7 +43,9 @@ never committed).
 - Naive comparison: pre_takeover frames are farther from the demos in
   82.5% of rollouts (per-rollout median 0.376 vs 0.310).
 - But stage confounds this: 64.4% of pre_takeover frames lie 50-75% through
-  the task, against 6.6% of ordinary frames.
+  the task, against 6.6% of ordinary frames. (Replaced in result 10:
+  "ordinary" leaves out the 3 s before each onset, so it under-counts that
+  stage; the fair figure is 19.2% of all policy frames.)
 - Matched by stage, the mean percentile among ordinary frames is 0.481
   for distance (Wilcoxon p = 0.23) and 0.503 for support (p = 0.97).
 
@@ -150,27 +152,46 @@ never committed).
   the operator's threshold for stepping in, since a takeover is a human
   judgement.
 
+**10. The main claim without the nearest-demo stage** (`analysis/14_stage_check.py`,
+`results/stage_check.csv`, figure by `analysis/05_figure.py`)
+- Reference reproduced first: 19.2% of policy frames (10 Hz) lie 50-75%
+  through the task; 15.5 takeovers per policy minute there vs 2.3 elsewhere
+  (ratio 6.89, 95% CI 5.50-8.65). This replaces 64.4% vs 6.6% (result 3):
+  "ordinary" leaves out the 3 s before each onset, so it under-counts that
+  stage.
+- Phases from the grippers alone (step 7 thresholds, 0.2 s debounce):
+  194 of 285 takeovers start while the right gripper alone holds the part,
+  after the handover. That phase takes 18.9% of policy time and has 17.3
+  takeovers per policy minute [15.4, 19.2], 9.14 times the rate elsewhere
+  [7.26, 11.65]; by the rule declared before running (at least twice the
+  rest, interval above 1) the concentration claim holds. A second, smaller
+  group: 59 takeovers with only the left gripper holding (2.9 per minute,
+  34.8% of policy time). Both grippers holding (the handover): 3 takeovers,
+  0.7 per minute. 87% of right-alone policy frames lie in the old 50-75%
+  band. Open mid-task (neither closed after a grasp that did not end in
+  right-alone) never occurs.
+- Coverage matched on phase and time since the phase began (0.5 s bins;
+  35 of 2,850 pre-takeover frames left out): distance 0.459 [0.431, 0.489],
+  support 0.554 [0.524, 0.582]. Both point to slightly better coverage
+  before takeovers. By the declared rule (both intervals inside
+  [0.42, 0.58]) the coverage claim came out "weakened": the support
+  interval's upper end is 0.582, against the 0.58 limit.
+- Neither gripper closed (open question from result 5, answered): the
+  stage-matched 17.6% (pre-takeover) and 16.5% (ordinary) are before the
+  pick (85% and 65%) or after release (15% and 35%); only 1 of 6,945 such
+  frames lies 50-75% through the task. They are not mid-task frames without
+  a part: the stage-matched share also weights the early stages, and 15.1%
+  of pre-takeover frames are before the pick. In 10 frames (5 pre-takeover,
+  5 ordinary, seed 0) the top and right-wrist cameras show the right
+  gripper open and empty and the left arm at the source box.
+
 ## Next steps
 
-- Handover consistency: in this task the left arm hands the actuator to the
-  right arm, and Dream Machines report that most policy failures happen
-  there (often the left gripper releasing before the right has closed).
-  Measure, per demonstration, the timing between the right gripper closing
-  and the left gripper opening, and the arm speed during the handover;
-  compare how consistent this is across demonstrations and across operators
-  (VR vs leader arms), and whether rollouts that need a takeover deviate
-  from the demonstrations' timing.
 - Gripper-position view of coverage via the robot URDF, instead of equal
   weighting of joints.
 
 ## Open questions
 
-- Neither gripper closed at mid-task stages (`analysis/06_handover.py`):
-  among rollout frames at the same stages as the frames before takeovers,
-  17.6% of pre-takeover and 16.5% of ordinary frames (stage-matched) have
-  neither gripper closed, although after the handover the right gripper
-  should be holding the part. Either the nearest-demo stage lookup misplaces
-  these frames, or the part is sometimes not held. Not yet investigated.
 - The blog locates most failures at the handover. In its own figures
   (section 2.11, https://dream-machines.eu/blog/pi05-fine-tuning), of 40
   evaluations of a policy trained without the pretrained pi0.5 weights
