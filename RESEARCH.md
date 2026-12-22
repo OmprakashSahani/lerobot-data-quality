@@ -148,8 +148,8 @@ commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
   Validation: the 11 hand counts are within 2 (within 1 for 90.9%, never
   too many); 82.4% of consecutive pairs within a session differ by exactly
   +1; the misses are parts at the right image edge.
-- Main test (declared, Bonferroni level 0.05/11 = 0.0045): tray fill does
-  not predict placing-stage takeovers (onset stage >= 0.5). Median 18 vs 16
+- Main test (declared, Bonferroni level 0.05/11 = 0.0045): tray fill
+  shows no clear link to placing-stage takeovers (onset stage >= 0.5). Median 18 vs 16
   parts, AUC 0.550 [0.462, 0.636], Mann-Whitney p = 0.32, 200 vs 40
   rollouts. Low power: only 40 rollouts have no placing-stage takeover.
   Position in the 40-episode tray round gives AUC 0.561 [0.475, 0.645],
