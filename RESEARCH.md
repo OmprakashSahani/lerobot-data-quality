@@ -250,7 +250,8 @@ commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
   evidence (slower means further at the same moment). The differences are
   small in real units; this is not a working alarm. Steps 7 and 8 had
   looked at speed before, but showed slower movement only in the last 0.5 s
-  (0.460) and faster movement before that (0.589). Limits: a takeover prevents the mistake, so need cannot be shown;
+  (0.460) and faster movement before that (0.589). Limits: a takeover
+  prevents the mistake, so need cannot be shown;
   takeovers share comparison rollouts; the arm may slow while control is
   handed over, though speed is already lower in a window ending 0.5 s
   earlier; the target height carries about 6 mm of noise (release heights
