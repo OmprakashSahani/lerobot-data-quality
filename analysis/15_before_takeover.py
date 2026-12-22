@@ -288,6 +288,24 @@ def main() -> None:
           f"{per['res_xy'].max() * 1000:.1f}; 3D median {per['res_3d'].median() * 1000:.1f}, largest "
           f"{per['res_3d'].max() * 1000:.1f}; height median {per['res_z'].median() * 1000:.1f}, largest "
           f"{per['res_z'].max() * 1000:.1f} mm; release height SD {np.nanstd(points[:, 2], ddof=1) * 1000:.1f} mm")
+    rows.append(dict(section="G2_grid", metric="release_height_sd_m", group="all",
+                     value=np.nanstd(points[:, 2], ddof=1)))
+    # For the record: the first version of G2 (slot = camera count, 3D residual), which failed.
+    first_rows, first_cols = slot_row_column(counts["parts"].reindex(per.index))
+    first_slots = leave_one_out_slots(points, first_rows, first_cols, per["round"])
+    first_res = pd.Series(np.linalg.norm(points - first_slots, axis=1), index=per.index)
+    first = []
+    for r in sorted(per["round"].unique()):
+        sel = (per["round"] == r).to_numpy() & has
+        params = fit_grid(points[sel], first_rows[sel], first_cols[sel])
+        limit = GRID_MAX_SHARE * min(np.linalg.norm(params[1]), np.linalg.norm(params[2]))
+        first.append((r, first_res[sel].median(), limit))
+        rows += [dict(section="G2_first_version", metric="res_3d_median_m", group=f"round {r}",
+                      value=first_res[sel].median()),
+                 dict(section="G2_first_version", metric="limit_m", group=f"round {r}", value=limit)]
+    print("   first version (slot = camera count, 3D residual; failed, for the record): medians "
+          + ", ".join(f"{m * 1000:.1f}" for _, m, _ in first) + " mm against limits "
+          + ", ".join(f"{lim * 1000:.1f}" for _, _, lim in first) + " mm")
     if failed:
         print(f"STOP: median horizontal residual not below a quarter of the smaller spacing in rounds {failed}")
         sys.exit(1)

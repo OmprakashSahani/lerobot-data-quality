@@ -89,6 +89,19 @@ G2_grid,res_3d_median_m,all,0.009465024721522653
 G2_grid,res_3d_max_m,all,0.04267196345722405
 G2_grid,res_z_median_m,all,0.005936292569057693
 G2_grid,res_z_max_m,all,0.04045699731972123
+G2_grid,release_height_sd_m,all,0.010702750274253273
+G2_first_version,res_3d_median_m,round 0,0.09252729416646122
+G2_first_version,limit_m,round 0,0.002755519778470695
+G2_first_version,res_3d_median_m,round 1,0.05259805693483596
+G2_first_version,limit_m,round 1,0.004933831764104075
+G2_first_version,res_3d_median_m,round 2,0.11498478435240017
+G2_first_version,limit_m,round 2,0.0021161832546666226
+G2_first_version,res_3d_median_m,round 3,0.07108112215464107
+G2_first_version,limit_m,round 3,0.004103955769021562
+G2_first_version,res_3d_median_m,round 4,0.09449692043413654
+G2_first_version,limit_m,round 4,0.0028754668062983993
+G2_first_version,res_3d_median_m,round 5,0.11374848496471981
+G2_first_version,limit_m,round 5,0.0019516883899561768
 main,takeovers_ranked,,194
 main,dropped_group_below_10,,0
 main,group_size_median,,96.0

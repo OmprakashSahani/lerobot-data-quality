@@ -21,7 +21,9 @@ The eight training sets behind the blog's success rates are pinned in
 State and action: 14 joint positions (6 joints and a gripper per arm).
 All analyses read the tables; step 11 also reads the first top-camera
 frame of each rollout, and step 12 looks at 10 top and right-wrist frames
-(videos stay in the Hugging Face cache and are never committed).
+(videos stay in the Hugging Face cache and are never committed). Step 13
+uses the TRLC-DK1 follower URDF (robot-learning-co/trlc-dk1, Apache-2.0,
+commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
 
 ## Done
 
@@ -187,6 +189,60 @@ frame of each rollout, and step 12 looks at 10 top and right-wrist frames
   of pre-takeover frames are before the pick. In 10 frames (5 pre-takeover,
   5 ordinary, seed 0) the top and right-wrist cameras show the right
   gripper open and empty and the left arm at the source box.
+
+**11. Movement before placing takeovers** (`analysis/15_before_takeover.py`,
+`results/before_takeover.csv`)
+- Only the first right-alone phase per rollout: 194 placing takeovers in
+  194 rollouts, 46 rollouts without one. Takeover time after the phase
+  begins: quartiles 1.86 / 2.28 / 2.815 s (IQR 0.96 s); the policy's own
+  release in the 46: 4.585 / 4.81 / 5.08 s (IQR 0.50 s). Regular takeover
+  timing is not evidence of habit: the policy's own pace is even more
+  regular.
+- Gripper point: tool0 of the URDF, by forward kinematics. Check: at the 198
+  demo handovers, left minus right tool0 is (0.003, -0.652, -0.000) m with
+  SD 2.7, 2.8 and 2.5 mm per axis.
+- Target slot: 3 x 15 grid per tray round fitted to the release positions,
+  leave-one-out; slot = position of the rollout in its round (the demo
+  dataset card: the tray is filled in a fixed order). Horizontal residual
+  median 5.1-5.4 mm per round (limits 8.3-8.4 mm), largest 32.5 mm; slot
+  spacing 33 mm (columns) and 37-39 mm (rows). Changed after the first
+  version of this gate failed and before any measure was computed: with the
+  camera count as slot and the 3D residual, medians were 52.6-115.0 mm
+  against limits of 2.0-4.9 mm, because the camera count is sometimes wrong
+  (e.g. 13 for episodes 13-15), which shifts every later slot.
+- Comparison group: every other rollout still in its first right-alone
+  phase and under policy control at t + 0.5 s (median 96). Mean over
+  [t - 0.5 s, t), frames strictly before the onset. Declared tests 12-14,
+  Wilcoxon vs 0.5, level 0.05/14 = 0.0036, 194 takeovers: speed 0.336
+  [0.295, 0.378], p = 7.5e-12; horizontal distance 0.715 [0.677, 0.751],
+  p = 5.1e-18; height 0.486 [0.449, 0.525], p = 0.43. Above 0.5 = faster /
+  further from the slot / higher. Verdict by the declared rule: "visible in
+  the movement" (speed and distance).
+- Checks: without comparison rollouts that had an earlier takeover, speed
+  0.319 [0.279, 0.361], distance 0.700 [0.662, 0.736]; target columns within
+  3 (186 takeovers), speed 0.388 [0.343, 0.434], distance 0.817
+  [0.779, 0.851].
+- Added after the main result was seen, intervals only: same tray round
+  only (160 takeovers), speed 0.234 [0.192, 0.279], distance 0.590
+  [0.536, 0.640], height 0.434 [0.386, 0.481], so part of the distance
+  effect reflects differences between rounds; window ending 0.26 / 0.50 /
+  0.76 / 1.00 s before the onset, speed 0.358 / 0.376 / 0.413 / 0.438,
+  distance 0.625 / 0.552 / 0.497 / 0.483; in real units, speed 81.1 against
+  87.5 mm/s, distance 22.5 against 14.2 mm, height 49.6 against 48.5 mm.
+- Reading: just before a placing takeover the policy moves more slowly than
+  other rollouts at the same moment of the same phase, and its gripper is
+  slightly further from the slot. Speed and distance are not independent
+  evidence (slower means further at the same moment). The differences are
+  small in real units; this is not a working alarm. Steps 7 and 8 had
+  already shown an exploratory speed pattern (result 7: 0.460 in the last
+  0.5 s). Limits: a takeover prevents the mistake, so need cannot be shown;
+  takeovers share comparison rollouts; the arm may slow while control is
+  handed over, though speed is already lower in a window ending 0.5 s
+  earlier; the target height carries about 6 mm of noise (release heights
+  vary by 10.7 mm SD).
+- Step 11 note: the camera tray count is wrong for some rollouts, but
+  position in the tray round gives the same conclusion (AUC 0.561
+  [0.475, 0.645] against 0.550 [0.462, 0.636], result 9).
 
 ## Next steps
 
