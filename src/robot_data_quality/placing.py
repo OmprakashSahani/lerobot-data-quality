@@ -1,0 +1,93 @@
+"""Placing-stage helpers: tray slot grid, pre-onset movement measures, and the
+comparison group of a placing-stage takeover.
+
+Tray grid: 3 rows x 15 columns. Slot p (parts already in the tray, as in
+analysis/13) is row p // 15, column p % 15. Each release position is modelled
+as origin + column * u + row * v (u, v = the steps from slot to slot); the
+nine numbers (origin, u, v) are chosen by least squares, i.e. to make the
+sum of squared misses smallest.
+"""
+
+import numpy as np
+
+COLUMNS = 15
+
+
+def slot_row_column(parts) -> tuple[np.ndarray, np.ndarray]:
+    """(row, column) of the slot the next part goes into, from the parts count."""
+    parts = np.asarray(parts, dtype=int)
+    return parts // COLUMNS, parts % COLUMNS
+
+
+def _design(rows, columns) -> np.ndarray:
+    rows, columns = np.asarray(rows, dtype=float), np.asarray(columns, dtype=float)
+    return np.column_stack([np.ones_like(rows), columns, rows])
+
+
+def fit_grid(points, rows, columns) -> np.ndarray:
+    """Least-squares grid (3, 3): rows are origin, column step u, row step v."""
+    params, *_ = np.linalg.lstsq(_design(rows, columns), np.asarray(points, dtype=float), rcond=None)
+    return params
+
+
+def grid_position(params, rows, columns) -> np.ndarray:
+    """Positions (n, 3) of the given slots on a fitted grid."""
+    return _design(rows, columns) @ params
+
+
+def leave_one_out_slots(points, rows, columns, groups) -> np.ndarray:
+    """Target slot position (n, 3) of every item, from a grid fitted to the
+    other items of its group (tray round). Items with a NaN point (no release)
+    are left out of every fit but still get a slot."""
+    points = np.asarray(points, dtype=float)
+    rows, columns, groups = np.asarray(rows), np.asarray(columns), np.asarray(groups)
+    has_point = ~np.isnan(points).any(axis=1)
+    slots = np.full(points.shape, np.nan)
+    for i in range(len(points)):
+        use = has_point & (groups == groups[i])
+        use[i] = False
+        params = fit_grid(points[use], rows[use], columns[use])
+        slots[i] = grid_position(params, rows[i:i + 1], columns[i:i + 1])[0]
+    return slots
+
+
+def backward_speed(xyz, lag: int, fps: float) -> np.ndarray:
+    """Speed (n,) of a point at each frame from frame i - lag to frame i, so
+    it uses no later frame. NaN for the first `lag` frames."""
+    xyz = np.asarray(xyz, dtype=float)
+    speed = np.full(len(xyz), np.nan)
+    speed[lag:] = np.linalg.norm(xyz[lag:] - xyz[:-lag], axis=1) * fps / lag
+    return speed
+
+
+def window_measures(xyz, speed, slot, end: int, n_frames: int) -> np.ndarray:
+    """Means over frames end - n_frames .. end - 1 (strictly before `end`) of
+    (horizontal distance to `slot`, height above `slot`, speed)."""
+    window = slice(end - n_frames, end)
+    if end - n_frames < 0:
+        raise ValueError("window starts before the episode")
+    offset = np.asarray(xyz, dtype=float)[window] - np.asarray(slot, dtype=float)
+    horizontal = np.linalg.norm(offset[:, :2], axis=1)
+    return np.array([horizontal.mean(), offset[:, 2].mean(), np.asarray(speed)[window].mean()])
+
+
+def comparison_group(i: int, t: int, phase_frames, policy_frames, ahead: int) -> np.ndarray:
+    """Rollouts other than i whose first right_alone phase is still running
+    and still under policy control at frame t + ahead of that phase.
+
+    phase_frames[j] = length of rollout j's first right_alone phase;
+    policy_frames[j] = frames from that phase's start to the first
+    human-controlled frame (inf if none). All counted from the phase start.
+    """
+    phase_frames = np.asarray(phase_frames, dtype=float)
+    policy_frames = np.asarray(policy_frames, dtype=float)
+    k = t + ahead
+    keep = (phase_frames > k) & (policy_frames > k)
+    keep[i] = False
+    return np.flatnonzero(keep)
+
+
+def midrank_percentile(value: float, reference) -> float:
+    """(n_below + 0.5 * n_equal) / n of `value` among `reference`."""
+    reference = np.asarray(reference, dtype=float)
+    return float(((reference < value).sum() + 0.5 * (reference == value).sum()) / len(reference))
