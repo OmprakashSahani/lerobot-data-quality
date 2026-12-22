@@ -143,7 +143,18 @@ Checks, intervals only, no tests:
     0.625, 0.552, 0.497, 0.483;
   - real units, median over takeovers against the median of the comparison
     group medians: speed 81.1 against 87.5 mm/s, distance 22.5 against
-    14.2 mm, height 49.6 against 48.5 mm.
+    14.2 mm, height 49.6 against 48.5 mm;
+  - the step 7 joint speed 0.5-1.0 s before the onset: 0.377 [0.334, 0.418]
+    against the step 13 comparison group (188 takeovers), but 0.584
+    [0.554, 0.613] against the step 7 stage-matched "ordinary" frames (194).
+
+Why steps 7/8 and step 13 point opposite ways: the comparison group, not
+the speed measure. "Ordinary" in steps 7/8 leaves out the 3 s before every
+onset, which removes most of the early, fast part of the placing phase, so
+a takeover's last seconds are compared with slower, later driving. Step 13
+compares rollouts at the same moment of the same phase and is the fairer
+comparison. The step 7/8 pattern should not be read as "the arm speeds up
+before a takeover".
 
 Regular takeover timing is not evidence of habit: takeovers come 1.86 /
 2.28 / 2.815 s (quartiles) after the phase begins, IQR 0.96 s, but the
@@ -164,9 +175,9 @@ mm against limits of 2.0-4.9 mm in all six rounds.
 
 - Handover: in the rollouts the right-close to left-open gap is 1.10 s (median, 237 rollouts), matching the demos' 1.06 s (198 demos); takeovers come after the handover, not during it (`analysis/06_handover.py`, `results/handover.csv`).
 - Release: 2.5% of 285 takeovers follow a right-gripper release in the 2 s before, against 2.6% expected at the same stage in ordinary driving (difference -0.2%, 95% CI -1.2% to +0.8%; Wilcoxon p = 0.43, declared main test) (`analysis/08_release.py`, `results/release.csv`).
-- Exploratory pattern, not a tested claim: the right arm moves faster than ordinary driving at the same stage from 2 s to 0.5 s before a takeover (speed percentile 0.589) and slower in the last 0.5 s (0.460) (`analysis/07_hesitation.py`, `analysis/08_release.py`, `results/release.csv`).
+- Exploratory pattern, not a tested claim: the right arm moves faster than ordinary driving at the same stage from 2 s to 0.5 s before a takeover (speed percentile 0.589) and slower in the last 0.5 s (0.460) (`analysis/07_hesitation.py`, `analysis/08_release.py`, `results/release.csv`). This should not be read as "the arm speeds up before a takeover". Step 13 finds it slower, and the difference comes from the comparison group, not the speed measure: with the same step 7 speed 0.5-1.0 s before the onset, the takeover's percentile is 0.584 [0.554, 0.613] against stage-matched ordinary frames but 0.377 [0.334, 0.418] against rollouts at the same moment of the same phase (`results/before_takeover.csv`). "Ordinary" leaves out the 3 s before every onset, which removes most of the early, fast part of the placing phase; step 13's same-moment comparison is the fairer one.
 - Across the eight training sets behind the blog's success rates (descriptive, no test): none of hours, coverage of the policy's states or handover timing orders the eight success rates; e.g. 1h HQ + interventions (1.69 h) reaches 87.5% and 10h Gello (9.53 h) 30.0%. With 8 confounded points this is descriptive only (`analysis/10_dataset_measures.py`, `results/datasets.csv`).
-- Tray fill (step 11, declared main test): the number of parts already in the destination tray, counted on the first top-camera frame, does not predict a placing-stage takeover (AUC 0.550 [0.462, 0.636], Mann-Whitney p = 0.32, level 0.0045; only 40 rollouts without one, so power is low). The camera tray count is wrong for some rollouts (e.g. 13 for episodes 13-15, found in step 13), but position in the tray round gives the same conclusion (AUC 0.561 [0.475, 0.645] against 0.550 [0.462, 0.636]). Exploratory, seen after the fact: the placing-stage takeover share ranges from 65.0% to 97.5% between the six tray rounds (`analysis/13_tray_takeovers.py`, `results/tray_takeovers.csv`).
+- Tray fill (step 11, declared main test): the number of parts already in the destination tray, counted on the first top-camera frame, shows no clear link to a placing-stage takeover (AUC 0.550 [0.462, 0.636], Mann-Whitney p = 0.32, level 0.0045; only 40 rollouts without one, so power is low). The camera tray count is wrong for some rollouts (e.g. 13 for episodes 13-15, found in step 13), but position in the tray round gives the same conclusion (AUC 0.561 [0.475, 0.645] against 0.550 [0.462, 0.636]). Exploratory, seen after the fact: the placing-stage takeover share ranges from 65.0% to 97.5% between the six tray rounds (`analysis/13_tray_takeovers.py`, `results/tray_takeovers.csv`).
 - Open questions are in [RESEARCH.md](RESEARCH.md).
 
 ## Reproduce
@@ -256,9 +267,9 @@ at commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`
 - Step 13: the target height carries about 6 mm of noise (leave-one-out
   height residual median 5.9 mm; release heights vary by 10.7 mm SD), so a
   small height difference could be missed.
-- Step 13: steps 7 and 8 had already shown an exploratory speed pattern
-  before takeovers (slower in the last 0.5 s, 0.460), so the speed result
-  was not fully unseen.
+- Step 13: steps 7 and 8 had already looked at speed before takeovers, but
+  showed slower movement only in the last 0.5 s (0.460) and faster movement
+  before that (0.589), against a different comparison group.
 - The bootstrap intervals resample rollouts only; they do not include the
   variation of the ordinary reference frames.
 - The rollouts' right gripper holds at about 0.87 and the demos' at about

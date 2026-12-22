@@ -87,6 +87,13 @@ verdict does not change):
    the phase are dropped; n reported.
 8. Size in real units: the median over takeovers of each measure, and the
    median over takeovers of their comparison group's median.
+9. Why steps 7/8 found the arm faster and this step slower, in a window
+   0.5-1.0 s before the onset: the step 7 joint speed (right joints scaled
+   by the demo SD, backward difference over 0.1 s, analysis/07) compared
+   (a) time matched, with the step 13 comparison group, and (b) stage
+   matched, with the step 7 "ordinary" frames (nearest-demo stage, 20 bins,
+   10 Hz reference, at least 50 frames per bin; every 50 Hz window frame
+   ranked, averaged per takeover).
 
 Limits (stated, not tested): a takeover prevents the mistake, so the data
 cannot show whether it was needed; joint data cannot show a tilted part
@@ -106,6 +113,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import wilcoxon
 
+from robot_data_quality.coverage import DemoIndex
 from robot_data_quality.data import load
 from robot_data_quality.datasets import DEMOS, ROLLOUTS
 from robot_data_quality.handover import PHASES, gripper_phases, handover_events
@@ -113,7 +121,8 @@ from robot_data_quality.kinematics import URDF_COMMIT, Chain, urdf_path
 from robot_data_quality.placing import (backward_speed, comparison_group, fit_grid, leave_one_out_slots,
                                         midrank_percentile, slot_row_column, window_measures)
 from robot_data_quality.stats import bootstrap_ci
-from robot_data_quality.takeovers import takeover_onsets
+from robot_data_quality.motion import joint_speed
+from robot_data_quality.takeovers import label_frames, takeover_onsets
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 LEFT_JOINTS, LEFT_GRIP = slice(0, 6), 6
@@ -472,6 +481,47 @@ def main() -> None:
         rows += [dict(section="added_real_units", metric="takeover_median", group=m, value=own_med[c]),
                  dict(section="added_real_units", metric="comparison_median_of_medians", group=m,
                       value=group_med[c])]
+
+    # 9. Step 7 joint speed 0.5-1.0 s before the onset: time matched vs stage matched.
+    step7, bins7, min7 = 5, 20, 50  # as in analysis/07
+    demos10 = demos[demos["frame_index"] % step7 == 0]
+    index = DemoIndex(np.stack(demos10["observation.state"].to_numpy()),
+                      demos10["episode_index"], demos10["frame_index"])
+    jspeed = joint_speed(state[:, RIGHT_JOINTS], episode, index.std[RIGHT_JOINTS], fps, lag)
+    late, early_end = n_win, 2 * n_win  # window [k - 50, k - 25) frames
+    # (a) time matched, step 13 comparison groups.
+    out_a = []
+    for i, k in takeovers:
+        if k < n_win:
+            continue
+        group = comparison_group(i, k, phase_frames, policy_frames, ahead)
+        if len(group) < MIN_GROUP or k - early_end < 0:
+            continue
+        def mean_speed(j: int) -> float:
+            return float(np.mean(jspeed[abs_start[j] + k - early_end:abs_start[j] + k - late]))
+        out_a.append(midrank_percentile(mean_speed(i), [mean_speed(j) for j in group]))
+    # (b) stage matched, step 7 ordinary frames (10 Hz reference).
+    labels = label_frames(rollouts, fps, pre_takeover_s=2.0).to_numpy()
+    is10 = rollouts["frame_index"].to_numpy() % step7 == 0
+    ref_rows = np.flatnonzero(is10 & (labels == "ordinary") & ~np.isnan(jspeed))
+    ref_bin = np.minimum((index.task_progress(state[ref_rows]) * bins7).astype(int), bins7 - 1)
+    reference = {b: np.sort(jspeed[ref_rows][ref_bin == b]) for b in range(bins7)}
+    out_b = []
+    for i, k in takeovers:
+        onset = abs_start[i] + k
+        frames = np.arange(onset - early_end, onset - late)
+        frame_bin = np.minimum((index.task_progress(state[frames]) * bins7).astype(int), bins7 - 1)
+        pct = [midrank_percentile(v, reference[b]) for v, b in zip(jspeed[frames], frame_bin)
+               if len(reference[b]) >= min7 and not np.isnan(v)]
+        if pct:
+            out_b.append(np.mean(pct))
+    print("9. step 7 joint speed, 0.5-1.0 s before the onset (above 0.5 = faster)")
+    for name, values in (("time_matched", out_a), ("stage_matched", out_b)):
+        values = np.array(values)
+        lo, hi = bootstrap_ci(values, seed=0)
+        print(f"   {name:14s} {values.mean():.3f} [{lo:.3f}, {hi:.3f}]  n = {len(values)}")
+        rows += [dict(section="added_step7_speed_0.5_1.0s", metric=stat, group=name, value=v)
+                 for stat, v in (("mean", values.mean()), ("low", lo), ("high", hi), ("n", len(values)))]
 
     pd.DataFrame(rows).to_csv(RESULTS / "before_takeover.csv", index=False)
     print(f"\nwrote {RESULTS / 'before_takeover.csv'}")

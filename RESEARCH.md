@@ -102,6 +102,13 @@ commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
   0.589 [0.570, 0.611] at 0.5-2 s before onset, but 0.460 [0.433, 0.486] in
   the last 0.5 s (0.421 [0.391, 0.449] in the last 0.25 s). The arm is faster
   until about 0.5 s before onset, then slower than ordinary driving.
+  Not to be read as "the arm speeds up before a takeover": see result 11.
+  With the same speed 0.5-1.0 s before the onset, the takeover's percentile
+  is 0.584 [0.554, 0.613] against stage-matched ordinary frames but 0.377
+  [0.334, 0.418] against rollouts at the same moment of the same phase
+  (`results/before_takeover.csv`). "Ordinary" leaves out the 3 s before
+  every onset, which removes most of the early, fast part of the placing
+  phase.
 - Duration-based hover (longest stretch below the demo median speed) failed
   its episode 8 check (1.0 s, pass at 1.5 s), so it was not compared.
 
@@ -228,14 +235,22 @@ commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
   effect reflects differences between rounds; window ending 0.26 / 0.50 /
   0.76 / 1.00 s before the onset, speed 0.358 / 0.376 / 0.413 / 0.438,
   distance 0.625 / 0.552 / 0.497 / 0.483; in real units, speed 81.1 against
-  87.5 mm/s, distance 22.5 against 14.2 mm, height 49.6 against 48.5 mm.
+  87.5 mm/s, distance 22.5 against 14.2 mm, height 49.6 against 48.5 mm;
+  the step 7 joint speed 0.5-1.0 s before the onset is 0.377 [0.334, 0.418]
+  against the step 13 comparison group (188 takeovers) but 0.584
+  [0.554, 0.613] against the step 7 stage-matched ordinary frames (194).
+- Why result 7 and this result point opposite ways: the comparison group,
+  not the speed measure. "Ordinary" in steps 7/8 leaves out the 3 s before
+  every onset, which removes most of the early, fast part of the placing
+  phase. Comparing rollouts at the same moment of the same phase is the
+  fairer comparison.
 - Reading: just before a placing takeover the policy moves more slowly than
   other rollouts at the same moment of the same phase, and its gripper is
   slightly further from the slot. Speed and distance are not independent
   evidence (slower means further at the same moment). The differences are
   small in real units; this is not a working alarm. Steps 7 and 8 had
-  already shown an exploratory speed pattern (result 7: 0.460 in the last
-  0.5 s). Limits: a takeover prevents the mistake, so need cannot be shown;
+  looked at speed before, but showed slower movement only in the last 0.5 s
+  (0.460) and faster movement before that (0.589). Limits: a takeover prevents the mistake, so need cannot be shown;
   takeovers share comparison rollouts; the arm may slow while control is
   handed over, though speed is already lower in a window ending 0.5 s
   earlier; the target height carries about 6 mm of noise (release heights

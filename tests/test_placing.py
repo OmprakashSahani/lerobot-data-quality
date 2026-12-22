@@ -8,8 +8,8 @@ from robot_data_quality.placing import (backward_speed, comparison_group, fit_gr
 ORIGIN, U, V = np.array([0.3, -0.2, 0.05]), np.array([0.0, 0.02, 0.0]), np.array([0.03, 0.0, 0.001])
 
 
-def _grid_points(parts, noise, seed=0):
-    rows, cols = slot_row_column(parts)
+def _grid_points(position, noise, seed=0):
+    rows, cols = slot_row_column(position)
     points = ORIGIN + cols[:, None] * U + rows[:, None] * V
     return points + np.random.default_rng(seed).normal(0, noise, points.shape), rows, cols
 

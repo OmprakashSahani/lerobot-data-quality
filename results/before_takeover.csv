@@ -314,3 +314,11 @@ added_real_units,takeover_median,height,0.0495799202086427
 added_real_units,comparison_median_of_medians,height,0.04850273435531447
 added_real_units,takeover_median,speed,0.08114194450310909
 added_real_units,comparison_median_of_medians,speed,0.08748586755597769
+added_step7_speed_0.5_1.0s,mean,time_matched,0.37660811050762205
+added_step7_speed_0.5_1.0s,low,time_matched,0.3339630103604621
+added_step7_speed_0.5_1.0s,high,time_matched,0.41794285887339416
+added_step7_speed_0.5_1.0s,n,time_matched,188
+added_step7_speed_0.5_1.0s,mean,stage_matched,0.5838344253778839
+added_step7_speed_0.5_1.0s,low,stage_matched,0.5543725422181822
+added_step7_speed_0.5_1.0s,high,stage_matched,0.6129141419116884
+added_step7_speed_0.5_1.0s,n,stage_matched,194

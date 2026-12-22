@@ -1,8 +1,9 @@
 """Placing-stage helpers: tray slot grid, pre-onset movement measures, and the
 comparison group of a placing-stage takeover.
 
-Tray grid: 3 rows x 15 columns. Slot p (parts already in the tray, as in
-analysis/13) is row p // 15, column p % 15. Each release position is modelled
+Tray grid: 3 rows x 15 columns. The slot of a rollout is its position in
+its tray round (0-39; the tray is filled in a fixed order): row =
+position // 15, column = position % 15. Each release position is modelled
 as origin + column * u + row * v (u, v = the steps from slot to slot); the
 nine numbers (origin, u, v) are chosen by least squares, i.e. to make the
 sum of squared misses smallest.
@@ -13,10 +14,10 @@ import numpy as np
 COLUMNS = 15
 
 
-def slot_row_column(parts) -> tuple[np.ndarray, np.ndarray]:
-    """(row, column) of the slot the next part goes into, from the parts count."""
-    parts = np.asarray(parts, dtype=int)
-    return parts // COLUMNS, parts % COLUMNS
+def slot_row_column(position) -> tuple[np.ndarray, np.ndarray]:
+    """(row, column) of a rollout's slot, from its position in the tray round (0-39)."""
+    position = np.asarray(position, dtype=int)
+    return position // COLUMNS, position % COLUMNS
 
 
 def _design(rows, columns) -> np.ndarray:
