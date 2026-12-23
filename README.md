@@ -103,7 +103,7 @@ in steps 8, 9 and 11, and three in step 13, each reported against a
 Bonferroni level for the tests run up to that point. The level for the 8
 tests in this table was applied after they were run; six tests (steps 8, 9,
 11 and the three in step 13) declared theirs (0.05/9, 0.05/10, 0.05/11 and
-0.05/14) before running.
+0.05/14) before running. Step 14 is descriptive and adds no test.
 
 ## Movement before placing takeovers (step 13)
 
@@ -171,6 +171,18 @@ before any of the three measures was computed. The first version took the
 slot from the camera tray count and used the 3D residual: medians 52.6-115.0
 mm against limits of 2.0-4.9 mm in all six rounds.
 
+## Who put the part down (step 14)
+
+From `analysis/16_timeline.py`, `results/timeline.csv` (one row per
+takeover, timing only) and `results/timeline_summary.csv`. Descriptive, no
+test. Put down = the first release after the right gripper held the part
+alone.
+
+A person was in control when the part was first put down in 194 of 240
+rollouts, and the policy in 46. In all 194 placing takeovers, the person
+kept control until then. In 7 of the 46, a person took over afterwards and
+the right gripper released a second time under human control.
+
 ## What else we checked
 
 - Handover: in the rollouts the right-close to left-open gap is 1.10 s (median, 237 rollouts), matching the demos' 1.06 s (198 demos); takeovers come after the handover, not during it (`analysis/06_handover.py`, `results/handover.csv`).
@@ -206,6 +218,7 @@ uv run python analysis/11_rollout_sessions.py   # recording sessions of the roll
 uv run python analysis/12_tray_fill.py          # writes results/tray_counts.csv, results/tray_fill.csv
 uv run python analysis/13_tray_takeovers.py     # writes results/tray_takeovers.csv
 uv run python analysis/15_before_takeover.py    # writes results/before_takeover.csv
+uv run python analysis/16_timeline.py           # writes results/timeline.csv, results/timeline_summary.csv
 uv run pytest
 ```
 
@@ -242,7 +255,7 @@ at commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`
   measures). Images are used only to count parts in the tray and for
   spot checks.
 - Gripper phases cannot tell a drop from a placement: a part dropped while
-  carrying counts as "after release".
+  carrying counts as "after release", and as "put down" in step 14.
 - Steps 8, 9 and 11 still use the nearest-demo task stage, not the gripper
   phases.
 - In the right-alone phase, most ordinary frames (654 of 889) come after an
@@ -278,7 +291,7 @@ at commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`
 - Filtered rollouts: the rollout export kept only rollouts rated 3-5
   (`dm_export_selection` in `meta/info.json`), and at least 15 rollouts are
   missing from inside the 7 recording sessions (`analysis/11_rollout_sessions.py`),
-  so all results are on a filtered set.
+  so all results are on a filtered set, including the 194 and 46 of step 14.
 
 ## Acknowledgement and license
 

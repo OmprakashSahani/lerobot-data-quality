@@ -8,6 +8,9 @@ pinned dataset revisions.
 Which measurable properties of a robot demonstration dataset predict the
 real-robot success of a policy trained on it?
 
+Current main question: which signals in real robot data can be trusted to
+say where a policy needs more data?
+
 ## Data
 
 | Dataset | Commit | Content (`analysis/00_check_data.py`) |
@@ -178,7 +181,9 @@ commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
   34.8% of policy time). Both grippers holding (the handover): 3 takeovers,
   0.7 per minute. 87% of right-alone policy frames lie in the old 50-75%
   band. Open mid-task (neither closed after a grasp that did not end in
-  right-alone) never occurs.
+  right-alone) never occurs under policy control. It does occur in 28
+  rollouts (1,479 frames), always under human control
+  (`analysis/16_timeline.py`).
 - Coverage matched on phase and time since the phase began (0.5 s bins;
   35 of 2,850 pre-takeover frames left out): distance 0.459 [0.431, 0.489],
   support 0.554 [0.524, 0.582]. Both point to slightly better coverage
@@ -260,8 +265,28 @@ commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
   position in the tray round gives the same conclusion (AUC 0.561
   [0.475, 0.645] against 0.550 [0.462, 0.636], result 9).
 
+**12. Who put the part down** (`analysis/16_timeline.py`,
+`results/timeline.csv`, `results/timeline_summary.csv`)
+- Descriptive, no test; timing only. Five stages from the grippers alone, as
+  in result 10. Put down = the first release after the right gripper held
+  the part alone.
+- A person was in control when the part was first put down in 194 of 240
+  rollouts, and the policy in 46. In all 194 placing takeovers, the person
+  kept control until then.
+- In 7 of the 46, a person took over afterwards and the right gripper
+  released a second time under human control, so 46 is not a count of
+  placements that were left alone.
+- Takeovers by the stage they start in: 20 pick, 59 carry, 3 pass, 194
+  place, 9 after the release. 28 rollouts have no takeover.
+- Median stage durations: pick 2.80 s, carry 6.08 s, pass 1.10 s, place
+  6.01 s, after 4.04 s, human-controlled time included.
+- Limits: gripper signals cannot tell a drop from a placement, and the
+  rollouts are a filtered set (only those rated 3-5 were exported).
+
 ## Next steps
 
+- Recordings mark when a person took over, but not why. Asking the person
+  for a short reason could be tested.
 - Gripper-position view of coverage via the robot URDF, instead of equal
   weighting of joints.
 
