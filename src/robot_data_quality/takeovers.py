@@ -41,6 +41,12 @@ def takeover_onsets(frames: pd.DataFrame) -> np.ndarray:
     return np.flatnonzero((active & ~previous).to_numpy())
 
 
+def intervals(flags) -> list[tuple[int, int]]:
+    """[start, end) positions of every run of True, e.g. of human control."""
+    change = np.diff(np.r_[0, np.asarray(flags, dtype=bool).astype(int), 0])
+    return [(int(a), int(b)) for a, b in zip(np.flatnonzero(change == 1), np.flatnonzero(change == -1))]
+
+
 def _frames_to_next_onset(frames: pd.DataFrame, active, previous) -> np.ndarray:
     """Frames until the next takeover onset in the same episode (inf if none)."""
     t = frames["frame_index"].to_numpy(dtype=float)

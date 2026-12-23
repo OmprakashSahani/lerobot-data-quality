@@ -110,3 +110,26 @@ def gripper_phases(left, right, left_threshold: float, right_threshold: float,
             last_closed = name
         phase[t] = PHASES.index(name)
     return phase, repeat
+
+
+def boundaries(phase) -> np.ndarray:
+    """Frames where the five stages of one rollout begin, then its length.
+
+    `phase` is the phase index per frame from gripper_phases(). The stages
+    begin at frame 0, the first left_holding, both_holding and right_alone
+    frame, and the first after_release frame after that right_alone frame.
+    open_mid_task is not a stage: such frames stay in the stage around them.
+    Raises ValueError if a stage never occurs. The order is not checked.
+    """
+    phase = np.asarray(phase)
+
+    def first(name: str, after: int = -1) -> int:
+        frames = np.flatnonzero(phase == PHASES.index(name))
+        frames = frames[frames > after]
+        if len(frames) == 0:
+            raise ValueError(f"no {name} frame")
+        return int(frames[0])
+
+    alone = first("right_alone")
+    return np.array([0, first("left_holding"), first("both_holding"), alone,
+                     first("after_release", after=alone), len(phase)])
