@@ -1,6 +1,8 @@
 import numpy as np
 
-from robot_data_quality.handover import debounce, gripper_releases, handover_events
+import pytest
+
+from robot_data_quality.handover import PHASES, boundaries, debounce, gripper_releases, handover_events
 
 
 def _signal(spans: list[tuple[int, float]]) -> np.ndarray:
@@ -93,3 +95,26 @@ def test_gripper_phases_drop_after_handover_is_open_mid_task():
     right = _signal([(5, 0.0), (5, 0.9), (5, 0.0)])
     phase, _ = gripper_phases(left, right, 0.45, 0.41, min_frames=2)
     assert [PHASES[p] for p in phase[10:]] == ["open_mid_task"] * 5
+
+
+def _phases(*spans: tuple[str, int]) -> np.ndarray:
+    return np.concatenate([np.full(n, PHASES.index(name)) for name, n in spans])
+
+
+def test_boundaries_are_the_first_frame_of_each_stage_and_the_length():
+    phase = _phases(("before_pick", 3), ("left_holding", 4), ("both_holding", 2), ("right_alone", 5),
+                    ("after_release", 6))
+    assert boundaries(phase).tolist() == [0, 3, 7, 9, 14, 20]
+
+
+def test_boundaries_with_a_failed_pick_and_a_second_release():
+    # The failed pick stays inside the left_holding stage; only the first release counts.
+    phase = _phases(("before_pick", 3), ("left_holding", 2), ("open_mid_task", 4), ("left_holding", 2),
+                    ("both_holding", 1), ("right_alone", 3), ("after_release", 2), ("right_alone", 2),
+                    ("after_release", 1))
+    assert boundaries(phase).tolist() == [0, 3, 11, 12, 15, 20]
+
+
+def test_boundaries_raises_if_a_stage_is_missing():
+    with pytest.raises(ValueError, match="after_release"):
+        boundaries(_phases(("before_pick", 1), ("left_holding", 1), ("both_holding", 1), ("right_alone", 1)))

@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from robot_data_quality.takeovers import (
+    intervals,
     label_frames,
     stage_matched_percentile,
     takeover_onsets,
@@ -133,3 +134,11 @@ def test_time_to_onset():
     frames = _table({0: [0, 0, 1, 1, 0, 0, 1], 1: [0, 0]})
     expected = [0.2, 0.1, 0.0, 0.3, 0.2, 0.1, 0.0, np.inf, np.inf]
     np.testing.assert_allclose(time_to_onset(frames, fps=10), expected)
+
+
+def test_intervals():
+    # Runs at the very start and the very end are closed too; ends are exclusive.
+    assert intervals([1, 1, 0, 0, 1, 0, 1]) == [(0, 2), (4, 5), (6, 7)]
+    assert intervals(np.array([True, True])) == [(0, 2)]
+    assert intervals([0, 0]) == []
+    assert intervals([]) == []
