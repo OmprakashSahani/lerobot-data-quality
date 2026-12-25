@@ -82,3 +82,7 @@ BLOG_ROWS = (
     BlogRow("1h HQ", DEMOS, 11, 40, "not stated", "1 (lightbox)"),
     BlogRow("1h HQ + interventions", HQ_INTERVENTIONS, 35, 40, "not stated", "1 (lightbox)"),
 )
+
+# The same blog, section 2.9: the 1h HQ + interventions policy with diverse box
+# positions. The 35/40 in BLOG_ROWS is for the standard box position.
+HQ_INTERVENTIONS_VARIED = (19, 40)  # successes, trials

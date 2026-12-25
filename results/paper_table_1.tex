@@ -1,0 +1,27 @@
+% Written by analysis/26_paper_table_1.py; do not edit. Needs \usepackage{booktabs}.
+\begin{table}[t]
+\centering
+\setlength{\belowcaptionskip}{4pt}
+\caption{Training sets behind Dream Machines' published success rates (HQ: high quality). Success rates are their numbers; intervals (95\% Wilson), coverage and handover times are ours. Coverage is the share of the 1~h HQ policy's states that lie close to a state in that training set. The 1~h HQ + takeovers rate is for the standard box position (48\% with varied positions). The sets are partly nested and differ in several ways at once, so this table cannot show what predicts success.}
+\label{tab:training-sets}
+\fontsize{8}{9.5}\selectfont
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrr@{ }l@{}}
+\toprule
+ & & Coverage & Handover & Successes/ & \multicolumn{2}{c@{}}{Success rate} \\
+Training set & Hours & (\%) & (s) & attempts & \multicolumn{2}{c@{}}{(\%) [95\% CI]} \\
+\midrule
+1~h HQ + takeovers & 1.7 & 86.6\rlap{$^\dagger$} & 1.08\rlap{$^\ddagger$} & 35/40 & 87.5 & [74, 95] \\
+21~h & 21.0 & 13.6 & 0.68 & 91/120 & 75.8 & [67, 83] \\
+10~h mixed & 9.6 & 13.9 & 0.70 & 51/80 & 63.8 & [53, 73] \\
+4~h five scenes & 3.9 & 15.3 & 0.69 & 50/80 & 62.5 & [52, 72] \\
+10~h VR & 9.8 & 17.4 & 0.53 & 49/80 & 61.3 & [50, 71] \\
+4~h one scene & 4.0 & 17.2 & 0.49 & 13/40 & 32.5 & [20, 48] \\
+10~h leader arms & 9.5 & 2.7 & 1.07 & 12/40 & 30.0 & [18, 45] \\
+1~h HQ & 1.0 & 84.5\rlap{$^\dagger$} & 1.06 & 11/40 & 27.5 & [16, 43] \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\parbox{\columnwidth}{\raggedright $^\dagger$ Circular: these states come from the policy trained on 1~h HQ, so high coverage is expected. $^\ddagger$ A handover was found in only 44\% of these episodes; many are short takeover segments. Coverage and handover time use about 1~h of data sampled from each set. Coverage here uses the 12 arm joints and a radius of 0.43, so it is not the measure of figure~1.}
+\end{table}
