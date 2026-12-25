@@ -36,8 +36,6 @@ not prove a cause of the gap. Fewer attempts remain at later times.
 Writes results/paper_figure_4.pdf and .png, and prints the caption.
 """
 
-from pathlib import Path
-
 import matplotlib
 
 matplotlib.use("Agg")
@@ -46,9 +44,10 @@ import numpy as np
 import pandas as pd
 from matplotlib.transforms import blended_transform_factory
 
-from robot_data_quality.figures import check_text
+from robot_data_quality.figures import (DASHES, GREY, LEFT_ARROW, NOTE, REFERENCE, RESULTS, RIGHT_ARROW, WIDE, above,
+                                        below, check_numbers, check_rows, clean_axes, dot_and_interval, panel_name,
+                                        save, use_style)
 
-RESULTS = Path(__file__).resolve().parents[1] / "results"
 MAX_CAPTION_WORDS = 125
 MIN_ATTEMPTS = 10  # time bins with fewer attempts are not shown
 X_RANGE = (0.2, 0.8)
@@ -84,51 +83,51 @@ def read_values() -> tuple[dict[str, dict], pd.DataFrame, float]:
 
 
 def draw(values: dict[str, dict], bins: pd.DataFrame, takeover_s: float) -> plt.Figure:
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5, "pdf.fonttype": 42})
-    fig = plt.figure(figsize=(7.2, 2.9))
-    a, b = fig.add_axes((0.262, 0.265, 0.255, 0.60)), fig.add_axes((0.625, 0.265, 0.36, 0.60))
-    for ax in (a, b):
-        ax.tick_params(labelsize=7, length=2.5, width=0.6)
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.spines[["left", "bottom"]].set_linewidth(0.6)
+    use_style()
+    fig = plt.figure(figsize=(WIDE, 3.1))
+    a, b = fig.add_axes((0.262, 0.235, 0.255, 0.61)), fig.add_axes((0.625, 0.235, 0.36, 0.61))
+    clean_axes(a)
+    clean_axes(b, left=True)
 
     # a. Four comparisons.
     labels_at = blended_transform_factory(fig.transFigure, a.transData)
     for y, (row, label) in enumerate(ROWS):
         v, strong = values[row], row == SAME_MOMENT
-        color = "black" if strong else "0.35"
-        a.plot([v["low"], v["high"]], [y, y], color=color, lw=2.2 if strong else 1.3, solid_capstyle="butt", zorder=3)
-        a.plot(v["mean"], y, "o", color=color, ms=5.2 if strong else 3.8, mew=0, zorder=4)
-        a.text(0.03, y, f"{label} (n = {v['n']:.0f})", transform=labels_at, ha="left", va="center",
+        dot_and_interval(a, y, v["mean"], v["low"], v["high"], strong)
+        a.text(0.005, y, f"{label} (n = {v['n']:.0f})", transform=labels_at, ha="left", va="center",
                fontweight="bold" if strong else "normal")
-    a.axvline(0.5, color="0.55", lw=0.9, ls=(0, (4, 2)), zorder=1)
+    a.axvline(0.5, color=REFERENCE, lw=0.9, ls=DASHES, zorder=1)
     a.set(xlim=X_RANGE, ylim=(len(ROWS) - 0.45, -0.55), xticks=[0.3, 0.5, 0.7], yticks=[])
-    a.spines["left"].set_visible(False)
-    top, below = a.get_xaxis_transform(), dict(ha="center", va="top")
-    a.text(0.5, 1.02, "no difference", transform=top, ha="center", va="bottom", fontsize=7, color="0.3")
-    a.text(0.35, -0.125, "\N{LEFTWARDS ARROW} slower", transform=top, **below)
-    a.text(0.65, -0.125, "faster \N{RIGHTWARDS ARROW}", transform=top, **below)
-    a.text(0.5, -0.27, "Mean speed percentile", transform=top, **below)
+    panel_name(a, "a", "Speed percentile", points=17)
+    above(a, 0.5, "no difference")
+    below(a, 0.25, f"{LEFT_ARROW} slower", points=23)
+    below(a, 0.75, f"faster {RIGHT_ARROW}", points=23)
+    below(a, 0.5, "mean over takeovers", points=40)
 
     # b. Speed since placing began.
     shown = bins[bins["attempts"] >= MIN_ATTEMPTS]
     width = float(np.diff(bins.index).min())
     middle = shown.index.to_numpy() + width / 2
-    b.fill_between(middle, shown["speed_q1"], shown["speed_q3"], color="0.82", lw=0, zorder=1)
-    b.plot(middle, shown["speed_median"], color="black", lw=1.4, zorder=3)
-    b.axvline(takeover_s, color="0.35", lw=0.9, ls=(0, (4, 2)), zorder=2)
+    band = b.fill_between(middle, shown["speed_q1"], shown["speed_q3"], color="0.82", lw=0, zorder=1)
+    line, = b.plot(middle, shown["speed_median"], color="black", lw=1.4, zorder=3)
+    b.axvline(takeover_s, color=GREY, lw=0.9, ls=DASHES, zorder=2)
     end = shown.index.max() + width
     b.set(xlim=(0, end), ylim=(0, None), xticks=np.arange(0, end + 0.01), ylabel="Arm speed (relative units)")
-    top = b.get_xaxis_transform()
-    b.text(takeover_s, 1.02, f"median takeover, {takeover_s:.2f} s", transform=top, ha="center", va="bottom",
-           fontsize=7, color="0.3")
-    b.text(0.5, -0.125, "Time since placing began (s)", transform=b.transAxes, **below)
-    b.text(-0.045, -0.27, "attempts", transform=b.transAxes, ha="right", va="top", fontsize=7, color="0.3")
-    for i in [*range(0, len(shown), round(1 / width)), len(shown) - 1]:  # every second, and the last bin
-        b.text(middle[i], -0.27, f"{shown['attempts'].iloc[i]:.0f}", transform=top, fontsize=7, color="0.3", **below)
+    panel_name(b, "b", "Speed during placing", points=17)
+    above(b, takeover_s, f"median takeover, {takeover_s:.2f} s")
+    below(b, 0.5, "Time since placing began (s)", points=23)
+    below(b, -0.045, "attempts", points=40, ha="right", color=NOTE)
+    counts = [*range(0, len(shown), round(1 / width)), len(shown) - 1]  # every second, and the last bin
+    for i in counts:
+        below(b, middle[i] / end, f"{shown['attempts'].iloc[i]:.0f}", points=40, color=NOTE)
 
-    for ax, letter in ((a, "a"), (b, "b")):
-        fig.text(0.005 if letter == "a" else 0.545, 0.93, letter, fontsize=9, fontweight="bold", va="center")
+    check_rows(a, [[values[row][k] for k in ("mean", "low", "high")] for row, _ in ROWS])
+    corners = {tuple(v) for v in band.get_paths()[0].vertices}
+    if not (np.array_equal(line.get_ydata(), shown["speed_median"])
+            and corners == {*zip(middle, shown["speed_q1"]), *zip(middle, shown["speed_q3"])}):
+        raise SystemExit("STOP: panel b does not show the values of the CSV")
+    check_numbers(fig, [f"n = {values[row]['n']:.0f}" for row, _ in ROWS]
+                  + [f"{shown['attempts'].iloc[i]:.0f}" for i in counts])
     return fig
 
 
@@ -155,9 +154,7 @@ def main() -> None:
     print(f"   {int((bins['attempts'] < MIN_ATTEMPTS).sum())} of {len(bins)} time bins hidden (fewer than {MIN_ATTEMPTS} attempts)")
     text = caption(values, bins)
     fig = draw(values, bins, takeover_s)
-    check_text(fig)
-    fig.savefig(RESULTS / "paper_figure_4.pdf", metadata={"CreationDate": None})
-    fig.savefig(RESULTS / "paper_figure_4.png", dpi=300, facecolor="white")
+    save(fig, "paper_figure_4")
     print(f"\nCaption ({len(text.split())} words):\n{text}\n\nwrote {RESULTS / 'paper_figure_4.pdf'} and .png")
 
 

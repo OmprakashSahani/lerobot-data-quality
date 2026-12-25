@@ -34,8 +34,6 @@ drop from a placement. The public data keeps only attempts rated {low:.0f} to
 Writes results/paper_figure_2.pdf and .png, and prints the caption.
 """
 
-from pathlib import Path
-
 import matplotlib
 
 matplotlib.use("Agg")
@@ -44,15 +42,14 @@ import numpy as np
 import pandas as pd
 from matplotlib.patches import Rectangle
 
-from robot_data_quality.figures import check_text
+from robot_data_quality.figures import NARROW, RESULTS, check_numbers, save, use_style
 
-RESULTS = Path(__file__).resolve().parents[1] / "results"
 MAX_CAPTION_WORDS = 100
 GROUP_SIZES = (194, 18, 28)  # the script stops if the CSVs give anything else
 STAGES = dict(pick="Reaching", carry="Carrying", place="Placing", after="After") | {"pass": "Handing\nover"}
 DPI, ROW_PX, GAP_ROWS = 600, 6, 5
-SIZE = (3.5, 3.3)  # inches
-LEFT_PX, WIDTH_PX, BOTTOM_PX = 510, 1530, 264
+SIZE = (NARROW, 3.4)  # inches
+LEFT_PX, WIDTH_PX, BOTTOM_PX = 510, 1530, 282
 POLICY, PERSON, STAGE_LINE = "0.85", "black", "0.55"
 
 
@@ -94,7 +91,7 @@ def first_rows(groups: list[list[int]]) -> list[int]:
 
 
 def draw(takeovers: pd.DataFrame, ends: dict, groups: list[list[int]]) -> plt.Figure:
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7, "pdf.fonttype": 42})
+    use_style()
     fig = plt.figure(figsize=SIZE)
     n_rows = first_rows(groups)[-1] + len(groups[-1])
     width, height = SIZE[0] * DPI, SIZE[1] * DPI
@@ -109,7 +106,7 @@ def draw(takeovers: pd.DataFrame, ends: dict, groups: list[list[int]]) -> plt.Fi
         for row, attempt in enumerate(group, top):
             for t in by_attempt.get(attempt, pd.DataFrame()).itertuples():
                 ax.add_patch(Rectangle((t.start, row), t.end - t.start, 1, fc=PERSON, lw=0, antialiased=False, zorder=2))
-        ax.text(-0.03, top + len(group) / 2, label, transform=ax.get_yaxis_transform(), ha="right", va="center", linespacing=1.05)
+        ax.text(-0.03, top + len(group) / 2, label, transform=ax.get_yaxis_transform(), ha="right", va="center", linespacing=1.2)
     edges = [0, *ends.values()]
     for x in edges[1:-1]:
         ax.axvline(x, color=STAGE_LINE, lw=0.6, zorder=3)
@@ -119,8 +116,9 @@ def draw(takeovers: pd.DataFrame, ends: dict, groups: list[list[int]]) -> plt.Fi
         ax.text((a + b) / 2, -0.015, f"{(takeovers['stage'] == stage).sum()}", transform=at, ha="center", va="top")
     ax.text(-0.03, -0.015, "takeovers", transform=ax.transAxes, ha="right", va="top")
     for x, color, text in ((0.0, PERSON, "person in control"), (0.5, POLICY, "policy in control")):
-        ax.add_patch(Rectangle((x, -0.115), 0.035, 0.03, fc=color, lw=0, transform=ax.transAxes, clip_on=False))
-        ax.text(x + 0.05, -0.1, text, transform=ax.transAxes, ha="left", va="center")
+        ax.add_patch(Rectangle((x, -0.125), 0.035, 0.03, fc=color, lw=0, transform=ax.transAxes, clip_on=False))
+        ax.text(x + 0.05, -0.11, text, transform=ax.transAxes, ha="left", va="center")
+    check_numbers(fig, [f"{len(g)} with" for g in groups] + [str((takeovers["stage"] == stage).sum()) for stage in ends])
     return fig
 
 
@@ -151,9 +149,7 @@ def main() -> None:
     if len(text.split()) > MAX_CAPTION_WORDS:
         raise SystemExit(f"STOP: the caption has {len(text.split())} words")
     fig = draw(takeovers, ends, groups)
-    check_text(fig)
-    fig.savefig(RESULTS / "paper_figure_2.pdf", metadata={"CreationDate": None})
-    fig.savefig(RESULTS / "paper_figure_2.png", dpi=DPI, facecolor="white")
+    save(fig, "paper_figure_2", DPI)
     print(f"groups {[len(g) for g in groups]}, {len(takeovers)} takeovers; {check_rows(takeovers, ends, groups)} rows checked in the PNG")
     print(f"\nCaption ({len(text.split())} words):\n{text}\n\nwrote {RESULTS / 'paper_figure_2.pdf'} and .png")
 
