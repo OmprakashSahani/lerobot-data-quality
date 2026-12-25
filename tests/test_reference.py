@@ -1,6 +1,8 @@
 import numpy as np
 
-from robot_data_quality.reference import StagePool, flip_reading
+from robot_data_quality.placing import midrank_percentile
+from robot_data_quality.reference import (StagePool, equal_weight_reading, flip_reading,
+                                          weighted_midrank_percentile)
 
 
 def test_stage_pool_ranks_within_the_bin_and_can_leave_an_episode_out():
@@ -17,3 +19,29 @@ def test_flip_reading():
     assert flip_reading(0.40, 0.49).startswith("leaving frames out flips")
     assert flip_reading(0.45, 0.55).startswith("leaving frames out explains part")
     assert flip_reading(0.51, 0.60).startswith("the stage matching flips")
+
+
+def test_weighted_midrank_percentile():
+    rng = np.random.default_rng(1)
+    reference = rng.integers(0, 10, 200).astype(float)  # many ties
+    for value in (-1.0, 0.0, 4.0, 4.5, 9.0, 20.0):  # equal weights give the old value
+        assert np.isclose(weighted_midrank_percentile(value, reference, np.full(200, 0.3)),
+                          midrank_percentile(value, reference))
+    assert np.isclose(weighted_midrank_percentile(2, [1, 2, 3], [2, 1, 1]), (2 + 0.5) / 4)
+
+
+def test_stage_pool_with_equal_episodes():
+    # Episode 1 is slow and has 8 frames, episode 2 is fast and has 2.
+    pool = StagePool([1.0] * 8 + [9.0] * 2, [0] * 10, [1] * 8 + [2] * 2, min_size=2)
+    assert pool.rank([5.0], [0]).percentile == 0.8
+    out = pool.rank([5.0], [0], equal_episodes=True)
+    assert np.isclose(out.percentile, 0.5) and out.pool_size == 10 and out.attempts == 2
+    # One frame per episode: both ways agree.
+    even = StagePool([1, 2, 3, 4], [0] * 4, [1, 2, 3, 4], min_size=2)
+    assert np.isclose(even.rank([2.5], [0]).percentile, even.rank([2.5], [0], equal_episodes=True).percentile)
+
+
+def test_equal_weight_reading():
+    assert equal_weight_reading(0.30, 0.49).startswith("counting frames")
+    assert equal_weight_reading(0.45, 0.55).startswith("no clear difference")
+    assert equal_weight_reading(0.51, 0.60).startswith("matching by stage")

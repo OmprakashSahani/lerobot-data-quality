@@ -49,6 +49,23 @@ C. WHICH DIFFERENCE FLIPS THE ANSWER? Same takeovers, speed, 0.5-1.0 s
    attempt matters too, and this is reported.
 If B and C disagree, C decides what README and the paper say.
 
+ADDED AFTER A, B AND C WERE SEEN. Outcome so far: B passed, but pool 3 gave
+0.534 [0.505, 0.564], entirely above 0.5, so README's reason is wrong. The
+step from 0.377 to 0.534 still mixes stage matching with counting single
+frames, where an attempt that is slow in a stage has more frames there.
+D. Pool 4: as pool 3, but every other attempt gets the same total weight in a
+   stage bin: each of its frames there weighs 1 / (its number of frames in
+   that bin), in a weighted mid-rank percentile. Nothing else changes.
+   Reported: mean, 95% interval, n, median number of other attempts per
+   stage, and the paired difference pool 4 minus pool 3 with its interval.
+   READING, fixed before running, from pool 4:
+   - entirely below 0.5: counting frames is the main cause; slow attempts
+     fill the comparison
+   - contains 0.5: at the same stage there is no clear difference, and the
+     two causes cannot be fully separated
+   - entirely above 0.5: matching by stage is the main cause
+   This is the last check for this question, whatever it shows.
+
 Limits: the split in B compares different attempts too, because those still
 placing after 2.28 s are the ones without an early takeover. B describes time
 since placing began, while step 7 matched frames by task stage.
@@ -69,7 +86,7 @@ from robot_data_quality.data import load
 from robot_data_quality.datasets import DEMOS, ROLLOUTS
 from robot_data_quality.handover import LEFT_GRIP, RIGHT_GRIP, first_phase, gripper_phases, thresholds
 from robot_data_quality.motion import joint_speed
-from robot_data_quality.reference import StagePool, flip_reading
+from robot_data_quality.reference import StagePool, equal_weight_reading, flip_reading
 from robot_data_quality.stats import bootstrap_ci
 from robot_data_quality.takeovers import episode_bounds, label_frames, ordinary_exclusions
 
@@ -199,21 +216,24 @@ def main() -> None:
     windows = [np.arange(t - 2 * n_win, t - n_win) for t in takeovers]
     stages = [stage(w) for w in windows]
     print("\nC. speed percentile 0.5-1.0 s before placing takeovers, same task stage, three pools")
-    result = {}
-    for name, pool, own in (("1 ordinary, as published", "ordinary", False),
-                            ("2 ordinary, without own attempt", "ordinary", True),
-                            ("3 all policy frames, without own attempt", "all policy", True)):
-        ranked = [pools[pool].rank(speed[w], s, episode[w[0]] if own else None) for w, s in zip(windows, stages)]
+    result, per_takeover = {}, {}
+    for name, pool, own, equal in (("1 ordinary, as published", "ordinary", False, False),
+                                   ("2 ordinary, without own attempt", "ordinary", True, False),
+                                   ("3 all policy frames, without own attempt", "all policy", True, False),
+                                   ("4 as 3, every attempt weighted equally", "all policy", True, True)):
+        ranked = [pools[pool].rank(speed[w], s, episode[w[0]] if own else None, equal) for w, s in zip(windows, stages)]
+        per_takeover[name[0]] = np.array([r.percentile for r in ranked])
         kept = [r for r in ranked if not np.isnan(r.percentile)]
         values = np.array([r.percentile for r in kept])
         low, high = bootstrap_ci(values, seed=0)
         result[name[0]] = (values.mean(), low, high)
         d = dict(mean=values.mean(), low=low, high=high, n=len(values), dropped=len(ranked) - len(kept),
                  takeovers_with_some_frames_unranked=sum(r.unranked > 0 for r in kept),
-                 pool_size_median=float(np.median([r.pool_size for r in kept])))
+                 pool_size_median=float(np.median([r.pool_size for r in kept])),
+                 pool_attempts_median=float(np.median([r.attempts for r in kept])))
         add("C_pools", name, d)
         print(f"   {name:42s} {d['mean']:.3f} [{low:.3f}, {high:.3f}]  n = {d['n']}, dropped {d['dropped']}; median pool "
-              f"{d['pool_size_median']:.0f} frames; {d['takeovers_with_some_frames_unranked']} takeovers with some "
+              f"{d['pool_size_median']:.0f} frames from {d['pool_attempts_median']:.0f} attempts; {d['takeovers_with_some_frames_unranked']} takeovers with some "
               f"frames unranked (pool below {MIN_POOL})")
         if name.startswith("1"):
             old = [float(published["added_step7_speed_0.5_1.0s", k, "stage_matched"]) for k in ("mean", "low", "high")]
@@ -229,7 +249,17 @@ def main() -> None:
     add("C_pools", "", dict(own_attempt_shift=shift, own_attempt_matters=int(abs(shift) > OWN_ATTEMPT_LIMIT), reading=reading))
     print(f"   pool 2 minus pool 1: {shift:+.3f}; the takeover's own attempt "
           f"{'MATTERS' if abs(shift) > OWN_ATTEMPT_LIMIT else 'does not matter'} (limit {OWN_ATTEMPT_LIMIT})")
-    print(f"   reading: {reading}")
+    print(f"   reading of pool 3: {reading}")
+
+    # ---- D. Added after A, B and C were seen.
+    diff = per_takeover["4"] - per_takeover["3"]
+    diff = diff[~np.isnan(diff)]
+    low, high = bootstrap_ci(diff, seed=0)
+    reading4 = equal_weight_reading(*result["4"][1:])
+    add("D_equal_weight", "pool 4 minus pool 3", dict(mean=diff.mean(), low=low, high=high, n=len(diff)))
+    add("D_equal_weight", "", dict(reading=reading4))
+    print(f"D. paired difference, pool 4 minus pool 3: {diff.mean():+.3f} [{low:+.3f}, {high:+.3f}], n = {len(diff)}")
+    print(f"   reading of pool 4: {reading4}")
     save()
     print("PART A done; the figure waits for review")
 

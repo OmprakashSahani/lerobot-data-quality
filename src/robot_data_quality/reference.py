@@ -7,10 +7,19 @@ import numpy as np
 from robot_data_quality.placing import midrank_percentile
 
 
+def weighted_midrank_percentile(value: float, reference, weights) -> float:
+    """Mid-rank percentile where each reference value counts with its weight:
+    (weight below + 0.5 * weight equal) / total weight. Equal weights give
+    midrank_percentile()."""
+    reference, weights = np.asarray(reference, dtype=float), np.asarray(weights, dtype=float)
+    return float((weights[reference < value].sum() + 0.5 * weights[reference == value].sum()) / weights.sum())
+
+
 class Ranked(NamedTuple):
     percentile: float  # mean over the ranked frames, nan if none
     pool_size: float  # median pool size of the ranked frames, nan if none
     unranked: int  # frames whose pool was smaller than min_size
+    attempts: float  # median number of episodes in the pools, nan if none
 
 
 class StagePool:
@@ -21,20 +30,26 @@ class StagePool:
         self._bins = {b: (values[bins == b], episodes[bins == b]) for b in np.unique(bins)}
         self._min_size = min_size
 
-    def rank(self, values, bins, leave_out=None) -> Ranked:
+    def rank(self, values, bins, leave_out=None, equal_episodes: bool = False) -> Ranked:
         """Mean mid-rank percentile of `values`, each among the pool frames of
-        its own bin. `leave_out` removes one episode from the pool."""
-        percentiles, sizes = [], []
+        its own bin. `leave_out` removes one episode from the pool. With
+        equal_episodes every episode in a bin has the same total weight: each
+        of its frames weighs 1 / (its number of frames in that bin)."""
+        percentiles, sizes, attempts = [], [], []
         for value, b in zip(values, bins):
             pool, episodes = self._bins.get(b, (np.array([]), np.array([])))
             if leave_out is not None:
-                pool = pool[episodes != leave_out]
+                pool, episodes = pool[episodes != leave_out], episodes[episodes != leave_out]
             if len(pool) >= self._min_size:
-                percentiles.append(midrank_percentile(value, pool))
+                _, which, count = np.unique(episodes, return_inverse=True, return_counts=True)
+                percentiles.append(weighted_midrank_percentile(value, pool, 1 / count[which]) if equal_episodes
+                                   else midrank_percentile(value, pool))
                 sizes.append(len(pool))
+                attempts.append(len(count))
         if not percentiles:
-            return Ranked(np.nan, np.nan, len(values))
-        return Ranked(float(np.mean(percentiles)), float(np.median(sizes)), len(values) - len(percentiles))
+            return Ranked(np.nan, np.nan, len(values), np.nan)
+        return Ranked(float(np.mean(percentiles)), float(np.median(sizes)), len(values) - len(percentiles),
+                      float(np.median(attempts)))
 
 
 def flip_reading(low: float, high: float) -> str:
@@ -45,3 +60,13 @@ def flip_reading(low: float, high: float) -> str:
     if low > 0.5:
         return "the stage matching flips the answer, not the frames left out"
     return "leaving frames out explains part of it, the stage matching the rest"
+
+
+def equal_weight_reading(low: float, high: float) -> str:
+    """Counting frames or matching by stage? Fixed before running, from the
+    interval with every other attempt weighted equally."""
+    if high < 0.5:
+        return "counting frames is the main cause; slow attempts fill the comparison"
+    if low > 0.5:
+        return "matching by stage is the main cause"
+    return "no clear difference at the same stage; the two causes cannot be fully separated"
