@@ -1,0 +1,376 @@
+section,group,metric,value
+A_time_bin,0.00,attempts,240
+A_time_bin,0.00,frames,3120
+A_time_bin,0.00,speed_median,1.9002955981621392
+A_time_bin,0.00,speed_q1,1.62401606074995
+A_time_bin,0.00,speed_q3,2.2100599120783495
+A_time_bin,0.00,frame_speed_median,1.8307551717497514
+A_time_bin,0.00,ordinary_share,0.20416666666666666
+A_time_bin,0.00,ordinary_frames,637
+A_time_bin,0.00,ordinary_attempts,56
+A_time_bin,0.00,ordinary_after_earlier_takeover,0.4207221350078493
+A_time_bin,0.00,ordinary_from_attempts_without_placing_takeover,0.3673469387755102
+A_time_bin,0.00,left_out_before_takeover,0.6791666666666667
+A_time_bin,0.00,left_out_after_return,0.0125
+A_time_bin,0.00,left_out_no_takeover_in_attempt,0.11666666666666667
+A_time_bin,0.00,left_out_total,0.7958333333333334
+A_time_bin,0.25,attempts,240
+A_time_bin,0.25,frames,2880
+A_time_bin,0.25,speed_median,4.519144804459472
+A_time_bin,0.25,speed_q1,3.9878365603192925
+A_time_bin,0.25,speed_q3,4.922096027656444
+A_time_bin,0.25,frame_speed_median,4.494787922557199
+A_time_bin,0.25,ordinary_share,0.14479166666666668
+A_time_bin,0.25,ordinary_frames,417
+A_time_bin,0.25,ordinary_attempts,38
+A_time_bin,0.25,ordinary_after_earlier_takeover,0.48201438848920863
+A_time_bin,0.25,ordinary_from_attempts_without_placing_takeover,0.5179856115107914
+A_time_bin,0.25,left_out_before_takeover,0.7385416666666667
+A_time_bin,0.25,left_out_after_return,0.0125
+A_time_bin,0.25,left_out_no_takeover_in_attempt,0.11666666666666667
+A_time_bin,0.25,left_out_total,0.8552083333333333
+A_time_bin,0.50,attempts,240
+A_time_bin,0.50,frames,3107
+A_time_bin,0.50,speed_median,5.765785152945879
+A_time_bin,0.50,speed_q1,4.878539609153821
+A_time_bin,0.50,speed_q3,6.487535837610203
+A_time_bin,0.50,frame_speed_median,5.7309059302251875
+A_time_bin,0.50,ordinary_share,0.11972964274219504
+A_time_bin,0.50,ordinary_frames,372
+A_time_bin,0.50,ordinary_attempts,30
+A_time_bin,0.50,ordinary_after_earlier_takeover,0.5591397849462365
+A_time_bin,0.50,ordinary_from_attempts_without_placing_takeover,0.6290322580645161
+A_time_bin,0.50,left_out_before_takeover,0.7631155455423237
+A_time_bin,0.50,left_out_after_return,0.012552301255230125
+A_time_bin,0.50,left_out_no_takeover_in_attempt,0.11715481171548117
+A_time_bin,0.50,left_out_total,0.880270357257805
+A_time_bin,0.75,attempts,237
+A_time_bin,0.75,frames,2822
+A_time_bin,0.75,speed_median,4.300352127717097
+A_time_bin,0.75,speed_q1,3.747796084283093
+A_time_bin,0.75,speed_q3,5.644992534565141
+A_time_bin,0.75,frame_speed_median,4.387886331058878
+A_time_bin,0.75,ordinary_share,0.10453579021970234
+A_time_bin,0.75,ordinary_frames,295
+A_time_bin,0.75,ordinary_attempts,26
+A_time_bin,0.75,ordinary_after_earlier_takeover,0.6508474576271186
+A_time_bin,0.75,ordinary_from_attempts_without_placing_takeover,0.7322033898305085
+A_time_bin,0.75,left_out_before_takeover,0.7763997165131112
+A_time_bin,0.75,left_out_after_return,0.012756909992912827
+A_time_bin,0.75,left_out_no_takeover_in_attempt,0.11906449326718639
+A_time_bin,0.75,left_out_total,0.8954642097802976
+A_time_bin,1.00,attempts,234
+A_time_bin,1.00,frames,3007
+A_time_bin,1.00,speed_median,2.7927640451524525
+A_time_bin,1.00,speed_q1,2.3985455773977176
+A_time_bin,1.00,speed_q3,3.7884993510010188
+A_time_bin,1.00,frame_speed_median,2.8814357006444635
+A_time_bin,1.00,ordinary_share,0.09112071832391087
+A_time_bin,1.00,ordinary_frames,274
+A_time_bin,1.00,ordinary_attempts,23
+A_time_bin,1.00,ordinary_after_earlier_takeover,0.7591240875912408
+A_time_bin,1.00,ordinary_from_attempts_without_placing_takeover,0.8540145985401459
+A_time_bin,1.00,left_out_before_takeover,0.7878284003990689
+A_time_bin,1.00,left_out_after_return,0.012969737279680744
+A_time_bin,1.00,left_out_no_takeover_in_attempt,0.12105088127702028
+A_time_bin,1.00,left_out_total,0.9088792816760891
+A_time_bin,1.25,attempts,225
+A_time_bin,1.25,frames,2625
+A_time_bin,1.25,speed_median,2.0873649926077893
+A_time_bin,1.25,speed_q1,1.6382887831821467
+A_time_bin,1.25,speed_q3,2.737433190210066
+A_time_bin,1.25,frame_speed_median,2.103522388649775
+A_time_bin,1.25,ordinary_share,0.08304761904761905
+A_time_bin,1.25,ordinary_frames,218
+A_time_bin,1.25,ordinary_attempts,19
+A_time_bin,1.25,ordinary_after_earlier_takeover,0.8348623853211009
+A_time_bin,1.25,ordinary_from_attempts_without_placing_takeover,0.9908256880733946
+A_time_bin,1.25,left_out_before_takeover,0.788952380952381
+A_time_bin,1.25,left_out_after_return,0.013714285714285714
+A_time_bin,1.25,left_out_no_takeover_in_attempt,0.128
+A_time_bin,1.25,left_out_total,0.916952380952381
+A_time_bin,1.50,attempts,213
+A_time_bin,1.50,frames,2682
+A_time_bin,1.50,speed_median,1.5792102338559855
+A_time_bin,1.50,speed_q1,1.2515884552822032
+A_time_bin,1.50,speed_q3,2.0811062439553583
+A_time_bin,1.50,frame_speed_median,1.5857628044015526
+A_time_bin,1.50,ordinary_share,0.087248322147651
+A_time_bin,1.50,ordinary_frames,234
+A_time_bin,1.50,ordinary_attempts,18
+A_time_bin,1.50,ordinary_after_earlier_takeover,0.8333333333333334
+A_time_bin,1.50,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,1.50,left_out_before_takeover,0.7770320656226697
+A_time_bin,1.50,left_out_after_return,0.01081282624906786
+A_time_bin,1.50,left_out_no_takeover_in_attempt,0.13571961222967935
+A_time_bin,1.50,left_out_total,0.912751677852349
+A_time_bin,1.75,attempts,195
+A_time_bin,1.75,frames,2211
+A_time_bin,1.75,speed_median,1.1852614246752238
+A_time_bin,1.75,speed_q1,0.9079097104056852
+A_time_bin,1.75,speed_q3,1.7296575106628673
+A_time_bin,1.75,frame_speed_median,1.225889201752149
+A_time_bin,1.75,ordinary_share,0.09678878335594754
+A_time_bin,1.75,ordinary_frames,214
+A_time_bin,1.75,ordinary_attempts,18
+A_time_bin,1.75,ordinary_after_earlier_takeover,0.8317757009345794
+A_time_bin,1.75,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,1.75,left_out_before_takeover,0.7512437810945274
+A_time_bin,1.75,left_out_after_return,0.0
+A_time_bin,1.75,left_out_no_takeover_in_attempt,0.1519674355495251
+A_time_bin,1.75,left_out_total,0.9032112166440525
+A_time_bin,2.00,attempts,164
+A_time_bin,2.00,frames,1992
+A_time_bin,2.00,speed_median,0.8670558421897004
+A_time_bin,2.00,speed_q1,0.6778944428802604
+A_time_bin,2.00,speed_q3,1.4033115270619763
+A_time_bin,2.00,frame_speed_median,0.9091644811808546
+A_time_bin,2.00,ordinary_share,0.11094377510040161
+A_time_bin,2.00,ordinary_frames,221
+A_time_bin,2.00,ordinary_attempts,17
+A_time_bin,2.00,ordinary_after_earlier_takeover,0.8235294117647058
+A_time_bin,2.00,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,2.00,left_out_before_takeover,0.7063253012048193
+A_time_bin,2.00,left_out_after_return,0.0
+A_time_bin,2.00,left_out_no_takeover_in_attempt,0.1827309236947791
+A_time_bin,2.00,left_out_total,0.8890562248995983
+A_time_bin,2.25,attempts,144
+A_time_bin,2.25,frames,1570
+A_time_bin,2.25,speed_median,0.6212384366694801
+A_time_bin,2.25,speed_q1,0.44522768817517244
+A_time_bin,2.25,speed_q3,1.0949916643766144
+A_time_bin,2.25,frame_speed_median,0.6449205096013861
+A_time_bin,2.25,ordinary_share,0.12993630573248408
+A_time_bin,2.25,ordinary_frames,204
+A_time_bin,2.25,ordinary_attempts,17
+A_time_bin,2.25,ordinary_after_earlier_takeover,0.8235294117647058
+A_time_bin,2.25,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,2.25,left_out_before_takeover,0.6560509554140127
+A_time_bin,2.25,left_out_after_return,0.0
+A_time_bin,2.25,left_out_no_takeover_in_attempt,0.2140127388535032
+A_time_bin,2.25,left_out_total,0.870063694267516
+A_time_bin,2.50,attempts,125
+A_time_bin,2.50,frames,1477
+A_time_bin,2.50,speed_median,0.4530494362084043
+A_time_bin,2.50,speed_q1,0.3575576006719349
+A_time_bin,2.50,speed_q3,0.8151225509374023
+A_time_bin,2.50,frame_speed_median,0.48292815626539964
+A_time_bin,2.50,ordinary_share,0.13608666215301288
+A_time_bin,2.50,ordinary_frames,201
+A_time_bin,2.50,ordinary_attempts,16
+A_time_bin,2.50,ordinary_after_earlier_takeover,0.8059701492537313
+A_time_bin,2.50,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,2.50,left_out_before_takeover,0.6174678402166554
+A_time_bin,2.50,left_out_after_return,0.0
+A_time_bin,2.50,left_out_no_takeover_in_attempt,0.24644549763033174
+A_time_bin,2.50,left_out_total,0.8639133378469871
+A_time_bin,2.75,attempts,97
+A_time_bin,2.75,frames,1085
+A_time_bin,2.75,speed_median,0.3971220239711381
+A_time_bin,2.75,speed_q1,0.30580527608208447
+A_time_bin,2.75,speed_q3,0.6275541909740435
+A_time_bin,2.75,frame_speed_median,0.42879732552615374
+A_time_bin,2.75,ordinary_share,0.14746543778801843
+A_time_bin,2.75,ordinary_frames,160
+A_time_bin,2.75,ordinary_attempts,15
+A_time_bin,2.75,ordinary_after_earlier_takeover,0.8375
+A_time_bin,2.75,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,2.75,left_out_before_takeover,0.5428571428571428
+A_time_bin,2.75,left_out_after_return,0.0
+A_time_bin,2.75,left_out_no_takeover_in_attempt,0.3096774193548387
+A_time_bin,2.75,left_out_total,0.8525345622119815
+A_time_bin,3.00,attempts,84
+A_time_bin,3.00,frames,1001
+A_time_bin,3.00,speed_median,0.4017456413902112
+A_time_bin,3.00,speed_q1,0.29111483500639485
+A_time_bin,3.00,speed_q3,0.5008893110956759
+A_time_bin,3.00,frame_speed_median,0.4063862639702334
+A_time_bin,3.00,ordinary_share,0.15784215784215785
+A_time_bin,3.00,ordinary_frames,158
+A_time_bin,3.00,ordinary_attempts,13
+A_time_bin,3.00,ordinary_after_earlier_takeover,0.9050632911392406
+A_time_bin,3.00,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,3.00,left_out_before_takeover,0.4785214785214785
+A_time_bin,3.00,left_out_after_return,0.0
+A_time_bin,3.00,left_out_no_takeover_in_attempt,0.36363636363636365
+A_time_bin,3.00,left_out_total,0.8421578421578422
+A_time_bin,3.25,attempts,66
+A_time_bin,3.25,frames,753
+A_time_bin,3.25,speed_median,0.40995264808158743
+A_time_bin,3.25,speed_q1,0.30767507689935125
+A_time_bin,3.25,speed_q3,0.4813401206142914
+A_time_bin,3.25,frame_speed_median,0.41167773437387567
+A_time_bin,3.25,ordinary_share,0.18725099601593626
+A_time_bin,3.25,ordinary_frames,141
+A_time_bin,3.25,ordinary_attempts,12
+A_time_bin,3.25,ordinary_after_earlier_takeover,0.9361702127659575
+A_time_bin,3.25,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,3.25,left_out_before_takeover,0.3665338645418327
+A_time_bin,3.25,left_out_after_return,0.0
+A_time_bin,3.25,left_out_no_takeover_in_attempt,0.44621513944223107
+A_time_bin,3.25,left_out_total,0.8127490039840637
+A_time_bin,3.50,attempts,58
+A_time_bin,3.50,frames,736
+A_time_bin,3.50,speed_median,0.33951345658016296
+A_time_bin,3.50,speed_q1,0.2139546307097935
+A_time_bin,3.50,speed_q3,0.42334637008895387
+A_time_bin,3.50,frame_speed_median,0.3415009950649145
+A_time_bin,3.50,ordinary_share,0.19429347826086957
+A_time_bin,3.50,ordinary_frames,143
+A_time_bin,3.50,ordinary_attempts,11
+A_time_bin,3.50,ordinary_after_earlier_takeover,1.0
+A_time_bin,3.50,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,3.50,left_out_before_takeover,0.3111413043478261
+A_time_bin,3.50,left_out_after_return,0.0
+A_time_bin,3.50,left_out_no_takeover_in_attempt,0.4945652173913043
+A_time_bin,3.50,left_out_total,0.8057065217391304
+A_time_bin,3.75,attempts,54
+A_time_bin,3.75,frames,631
+A_time_bin,3.75,speed_median,0.26814960291629514
+A_time_bin,3.75,speed_q1,0.16923687090192155
+A_time_bin,3.75,speed_q3,0.3969855971013562
+A_time_bin,3.75,frame_speed_median,0.25035456291056846
+A_time_bin,3.75,ordinary_share,0.2091917591125198
+A_time_bin,3.75,ordinary_frames,132
+A_time_bin,3.75,ordinary_attempts,11
+A_time_bin,3.75,ordinary_after_earlier_takeover,1.0
+A_time_bin,3.75,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,3.75,left_out_before_takeover,0.2583201267828843
+A_time_bin,3.75,left_out_after_return,0.0
+A_time_bin,3.75,left_out_no_takeover_in_attempt,0.5324881141045958
+A_time_bin,3.75,left_out_total,0.7908082408874801
+A_time_bin,4.00,attempts,51
+A_time_bin,4.00,frames,621
+A_time_bin,4.00,speed_median,0.20336442949453948
+A_time_bin,4.00,speed_q1,0.14178934351709477
+A_time_bin,4.00,speed_q3,0.3517499483195752
+A_time_bin,4.00,frame_speed_median,0.1988362716593945
+A_time_bin,4.00,ordinary_share,0.22544283413848631
+A_time_bin,4.00,ordinary_frames,140
+A_time_bin,4.00,ordinary_attempts,11
+A_time_bin,4.00,ordinary_after_earlier_takeover,1.0
+A_time_bin,4.00,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,4.00,left_out_before_takeover,0.20450885668276972
+A_time_bin,4.00,left_out_after_return,0.0
+A_time_bin,4.00,left_out_no_takeover_in_attempt,0.5700483091787439
+A_time_bin,4.00,left_out_total,0.7745571658615137
+A_time_bin,4.25,attempts,42
+A_time_bin,4.25,frames,479
+A_time_bin,4.25,speed_median,0.2503270741224064
+A_time_bin,4.25,speed_q1,0.13052340099901724
+A_time_bin,4.25,speed_q3,0.3741986632277761
+A_time_bin,4.25,frame_speed_median,0.217200796001993
+A_time_bin,4.25,ordinary_share,0.25052192066805845
+A_time_bin,4.25,ordinary_frames,120
+A_time_bin,4.25,ordinary_attempts,10
+A_time_bin,4.25,ordinary_after_earlier_takeover,1.0
+A_time_bin,4.25,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,4.25,left_out_before_takeover,0.1544885177453027
+A_time_bin,4.25,left_out_after_return,0.0
+A_time_bin,4.25,left_out_no_takeover_in_attempt,0.5949895615866388
+A_time_bin,4.25,left_out_total,0.7494780793319415
+A_time_bin,4.50,attempts,38
+A_time_bin,4.50,frames,421
+A_time_bin,4.50,speed_median,0.32144590181116306
+A_time_bin,4.50,speed_q1,0.20714497435347512
+A_time_bin,4.50,speed_q3,0.5534462375213631
+A_time_bin,4.50,frame_speed_median,0.3098474259327602
+A_time_bin,4.50,ordinary_share,0.26365795724465557
+A_time_bin,4.50,ordinary_frames,111
+A_time_bin,4.50,ordinary_attempts,10
+A_time_bin,4.50,ordinary_after_earlier_takeover,1.0
+A_time_bin,4.50,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,4.50,left_out_before_takeover,0.16864608076009502
+A_time_bin,4.50,left_out_after_return,0.0
+A_time_bin,4.50,left_out_no_takeover_in_attempt,0.5676959619952494
+A_time_bin,4.50,left_out_total,0.7363420427553444
+A_time_bin,4.75,attempts,25
+A_time_bin,4.75,frames,221
+A_time_bin,4.75,speed_median,0.29827066647527023
+A_time_bin,4.75,speed_q1,0.2099790454634436
+A_time_bin,4.75,speed_q3,0.5470114429207236
+A_time_bin,4.75,frame_speed_median,0.26097515895708634
+A_time_bin,4.75,ordinary_share,0.22171945701357465
+A_time_bin,4.75,ordinary_frames,49
+A_time_bin,4.75,ordinary_attempts,6
+A_time_bin,4.75,ordinary_after_earlier_takeover,1.0
+A_time_bin,4.75,ordinary_from_attempts_without_placing_takeover,1.0
+A_time_bin,4.75,left_out_before_takeover,0.22624434389140272
+A_time_bin,4.75,left_out_after_return,0.0
+A_time_bin,4.75,left_out_no_takeover_in_attempt,0.5520361990950227
+A_time_bin,4.75,left_out_total,0.7782805429864253
+B_rule,before,attempts,240
+B_rule,before,frames,24590
+B_rule,before,speed_median,3.072195393094219
+B_rule,before,speed_q1,2.6212937799308356
+B_rule,before,speed_q3,3.562112324663428
+B_rule,before,frame_speed_median,2.656851574861138
+B_rule,before,ordinary_share,0.11789345262301748
+B_rule,before,ordinary_frames,2899
+B_rule,before,ordinary_attempts,56
+B_rule,before,ordinary_after_earlier_takeover,0.6305622628492583
+B_rule,before,ordinary_from_attempts_without_placing_takeover,0.7023111417730252
+B_rule,before,left_out_before_takeover,0.7522976819845466
+B_rule,before,left_out_after_return,0.01032940219601464
+B_rule,before,left_out_no_takeover_in_attempt,0.12980886539243594
+B_rule,before,left_out_total,0.8821065473769825
+B_rule,after,attempts,140
+B_rule,after,frames,8851
+B_rule,after,speed_median,0.4361868306192269
+B_rule,after,speed_q1,0.34158437632080035
+B_rule,after,speed_q3,0.684809962717068
+B_rule,after,frame_speed_median,0.40585971575281254
+B_rule,after,ordinary_share,0.17421760253078747
+B_rule,after,ordinary_frames,1542
+B_rule,after,ordinary_attempts,17
+B_rule,after,ordinary_after_earlier_takeover,0.920881971465629
+B_rule,after,ordinary_from_attempts_without_placing_takeover,1.0
+B_rule,after,left_out_before_takeover,0.44074115919105183
+B_rule,after,left_out_after_return,0.0
+B_rule,after,left_out_no_takeover_in_attempt,0.38504123827816067
+B_rule,after,left_out_total,0.8257823974692126
+B_rule,,split_s,2.28
+B_rule,,ordinary_keeps_less_before,1
+B_rule,,faster_before,1
+B_rule,,supported,1
+C_pools,"1 ordinary, as published",mean,0.5838344253778839
+C_pools,"1 ordinary, as published",low,0.5543725422181822
+C_pools,"1 ordinary, as published",high,0.6129141419116884
+C_pools,"1 ordinary, as published",n,194
+C_pools,"1 ordinary, as published",dropped,0
+C_pools,"1 ordinary, as published",takeovers_with_some_frames_unranked,0
+C_pools,"1 ordinary, as published",pool_size_median,162.0
+C_pools,"1 ordinary, as published",pool_attempts_median,24.0
+C_pools,,reproduced,1
+C_pools,"2 ordinary, without own attempt",mean,0.5837690046869621
+C_pools,"2 ordinary, without own attempt",low,0.5542983091019594
+C_pools,"2 ordinary, without own attempt",high,0.6128612940196713
+C_pools,"2 ordinary, without own attempt",n,194
+C_pools,"2 ordinary, without own attempt",dropped,0
+C_pools,"2 ordinary, without own attempt",takeovers_with_some_frames_unranked,0
+C_pools,"2 ordinary, without own attempt",pool_size_median,162.0
+C_pools,"2 ordinary, without own attempt",pool_attempts_median,24.0
+C_pools,"3 all policy frames, without own attempt",mean,0.5341269149063622
+C_pools,"3 all policy frames, without own attempt",low,0.5049039691542833
+C_pools,"3 all policy frames, without own attempt",high,0.5640552362031975
+C_pools,"3 all policy frames, without own attempt",n,194
+C_pools,"3 all policy frames, without own attempt",dropped,0
+C_pools,"3 all policy frames, without own attempt",takeovers_with_some_frames_unranked,0
+C_pools,"3 all policy frames, without own attempt",pool_size_median,1663.0
+C_pools,"3 all policy frames, without own attempt",pool_attempts_median,219.0
+C_pools,"4 as 3, every attempt weighted equally",mean,0.4913169672094766
+C_pools,"4 as 3, every attempt weighted equally",low,0.46107785161643533
+C_pools,"4 as 3, every attempt weighted equally",high,0.5220279670698561
+C_pools,"4 as 3, every attempt weighted equally",n,194
+C_pools,"4 as 3, every attempt weighted equally",dropped,0
+C_pools,"4 as 3, every attempt weighted equally",takeovers_with_some_frames_unranked,0
+C_pools,"4 as 3, every attempt weighted equally",pool_size_median,1663.0
+C_pools,"4 as 3, every attempt weighted equally",pool_attempts_median,219.0
+C_pools,,own_attempt_shift,-6.542069092174696e-05
+C_pools,,own_attempt_matters,0
+C_pools,,reading,"the stage matching flips the answer, not the frames left out"
+D_equal_weight,pool 4 minus pool 3,mean,-0.04280994769688565
+D_equal_weight,pool 4 minus pool 3,low,-0.04528946700667404
+D_equal_weight,pool 4 minus pool 3,high,-0.04039062637875835
+D_equal_weight,pool 4 minus pool 3,n,194
+D_equal_weight,,reading,no clear difference at the same stage; the two causes cannot be fully separated

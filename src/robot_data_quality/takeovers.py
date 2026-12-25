@@ -147,3 +147,25 @@ def stage_matched_percentile(
 
     ranked = ~np.isnan(percentile)
     return pd.Series(percentile[ranked]).groupby(rollout_ids[ranked]).mean()
+
+
+def ordinary_exclusions(frames: pd.DataFrame, fps: float) -> pd.DataFrame:
+    """Why label_frames() does not call a policy-controlled frame ordinary.
+
+    Boolean columns, which can overlap: before_takeover (at most 3 s before the
+    next onset), after_return (less than 2 s after control returned to the
+    policy) and no_takeover (the rollout has none). A policy-controlled frame
+    is ordinary exactly when all three are False. Same input rules as
+    takeover_onsets.
+    """
+    _check_sorted(frames)
+    active, previous = _previous_active(frames)
+    active, previous = active.to_numpy(), previous.to_numpy()
+    episode = frames["episode_index"].to_numpy()
+    t = frames["frame_index"].to_numpy(dtype=float)
+    last_return = pd.Series(np.where(~active & previous, t, np.nan)).groupby(episode).ffill().to_numpy()
+    return pd.DataFrame({
+        "before_takeover": _frames_to_next_onset(frames, active, previous) <= ORDINARY_GAP_S * fps,
+        "after_return": t - last_return < ORDINARY_SETTLE_S * fps,  # False where control never returned (nan)
+        "no_takeover": ~pd.Series(active).groupby(episode).transform("any").to_numpy(),
+    }, index=frames.index)
