@@ -16,6 +16,8 @@ Panel c stays in the figure because the difference from carrying is small,
 and readers should see that. Distances are in standardised units: each of the
 14 joint and gripper positions divided by its spread in the demonstrations.
 
+"Demos" in the panel names means demonstrations.
+
 Not checked by the script: that the split was chosen after seeing that
 coverage thins during placing. That is recorded in analysis/23.
 
@@ -80,8 +82,8 @@ def read_values() -> tuple[pd.DataFrame, float, float]:
 
 def draw(parts: pd.DataFrame, demos: float) -> plt.Figure:
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5, "pdf.fonttype": 42})
-    fig, axes = plt.subplots(1, 3, figsize=(7.2, 3.2), sharey=True)
-    fig.subplots_adjust(left=0.365, right=0.985, top=0.905, bottom=0.315, wspace=0.17)
+    fig, axes = plt.subplots(1, 3, figsize=(7.2, 3.1), sharey=True)
+    fig.subplots_adjust(left=0.34, right=0.985, top=0.905, bottom=0.285, wspace=0.17)
     for ax, (measure, columns) in zip(axes, PANELS.items()):
         for y, (row, _) in enumerate(ROWS):
             middle, low, high = parts.loc[row, list(columns)]
@@ -106,25 +108,26 @@ def draw(parts: pd.DataFrame, demos: float) -> plt.Figure:
     c.set(xlim=(0.24, 0.44), xticks=[0.25, 0.30, 0.35, 0.40])
 
     under = dict(ha="center", va="top")
-    names = ("Takeovers per minute\nof policy control", f"Demonstrations nearby\n(out of {demos:.0f}, log scale)",
-             "Distance to nearest\ndemonstration\n(standardised units)")
+    names = ("Takeovers per minute", "Demos nearby", "Distance to demos")
+    details = ("of policy control", f"out of {demos:.0f}, log scale", "to the nearest one,\nstandardised units")
     notes = ("bars: 95% interval", "bars: middle half\nof attempts", "bars: middle half\nof attempts")
     directions = (None, ("fewer", "more"), ("nearer", "further"))
-    for ax, letter, name, note, direction in zip(axes, "abc", names, notes, directions):
+    for ax, letter, name, detail, note, direction in zip(axes, "abc", names, details, notes, directions):
         at = ax.transAxes
-        ax.text(0, 1.04, letter, transform=at, fontsize=9, fontweight="bold", ha="left", va="bottom")
+        ax.text(0, 1.04, letter, transform=at, fontsize=9, fontweight="bold", ha="left", va="baseline")
+        ax.text(0.095, 1.04, name, transform=at, fontsize=7.5, fontweight="bold", ha="left", va="baseline")
         if direction:
             ax.text(0.22, -0.115, f"{LEFT} {direction[0]}", transform=at, **under)
             ax.text(0.78, -0.115, f"{direction[1]} {RIGHT}", transform=at, **under)
-        ax.text(0.5, -0.205, name, transform=at, linespacing=1.1, **under)
-        ax.text(0.5, -0.405, note, transform=at, fontsize=7, color="0.3", linespacing=1.1, **under)
+        ax.text(0.5, -0.205, detail, transform=at, linespacing=1.1, **under)
+        ax.text(0.5, -0.345, note, transform=at, fontsize=7, color="0.3", linespacing=1.1, **under)
     rows_at = blended_transform_factory(fig.transFigure, a.transData)
     above = blended_transform_factory(fig.transFigure, a.transAxes)
-    a.text(0.345, 1.04, "takeovers", transform=above, ha="right", va="bottom", fontsize=7, color="0.3")
+    a.text(0.32, 1.04, "takeovers", transform=above, ha="right", va="baseline", fontsize=7, color="0.3")
     for y, (row, label) in enumerate(ROWS):
         weight = "bold" if row == STRONG else "normal"
         a.text(0.005, y, label, transform=rows_at, ha="left", va="center", fontweight=weight)
-        a.text(0.345, y, f"{parts.loc[row, 'takeovers']:.0f}", transform=rows_at, ha="right", va="center", fontweight=weight)
+        a.text(0.32, y, f"{parts.loc[row, 'takeovers']:.0f}", transform=rows_at, ha="right", va="center", fontweight=weight)
     return fig
 
 
