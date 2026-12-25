@@ -1,0 +1,454 @@
+task,folder,section,metric,group,value
+insert-mouse-battery,success-and-hil-data,1_episodes,episodes,,164
+insert-mouse-battery,success-and-hil-data,1_episodes,with_takeover,,128
+insert-mouse-battery,success-and-hil-data,1_episodes,without_takeover,,36
+insert-mouse-battery,success-and-hil-data,1_episodes,never_teleop,,36
+insert-mouse-battery,success-and-hil-data,1_episodes,teleop_but_no_takeover,,0
+insert-mouse-battery,success-and-hil-data,2_takeovers,count,,173
+insert-mouse-battery,success-and-hil-data,2_takeovers,with_1s_policy_before,,173
+insert-mouse-battery,success-and-hil-data,2_takeovers,since_episode_s,min,2.05
+insert-mouse-battery,success-and-hil-data,2_takeovers,since_episode_s,q1,7.016666666666667
+insert-mouse-battery,success-and-hil-data,2_takeovers,since_episode_s,median,15.966666666666667
+insert-mouse-battery,success-and-hil-data,2_takeovers,since_episode_s,q3,44.1
+insert-mouse-battery,success-and-hil-data,2_takeovers,since_episode_s,max,149.55
+insert-mouse-battery,success-and-hil-data,2_takeovers,since_subtask_s,min,2.05
+insert-mouse-battery,success-and-hil-data,2_takeovers,since_subtask_s,q1,7.016666666666667
+insert-mouse-battery,success-and-hil-data,2_takeovers,since_subtask_s,median,15.966666666666667
+insert-mouse-battery,success-and-hil-data,2_takeovers,since_subtask_s,q3,44.1
+insert-mouse-battery,success-and-hil-data,2_takeovers,since_subtask_s,max,149.55
+insert-mouse-battery,success-and-hil-data,2_takeovers,policy_before_s,min,1.5666666666666667
+insert-mouse-battery,success-and-hil-data,2_takeovers,policy_before_s,q1,6.666666666666667
+insert-mouse-battery,success-and-hil-data,2_takeovers,policy_before_s,median,10.933333333333334
+insert-mouse-battery,success-and-hil-data,2_takeovers,policy_before_s,q3,20.016666666666666
+insert-mouse-battery,success-and-hil-data,2_takeovers,policy_before_s,max,90.16666666666667
+insert-mouse-battery,success-and-hil-data,2_takeovers,with_pre_teleop,,0
+insert-mouse-battery,success-and-hil-data,2_takeovers,by_subtask,TODO,173
+insert-mouse-battery,failure-data,2_takeovers,count,,0
+insert-mouse-battery,failure-data,2_takeovers,with_1s_policy_before,,0
+insert-mouse-battery,success-and-hil-data,2_takeovers,mode_change,inference > teleop,173
+insert-mouse-battery,success-and-hil-data,2_takeovers,mode_change,teleop > inference,165
+insert-mouse-battery,failure-data,2_takeovers,mode_change,inference > restore,104
+insert-mouse-battery,failure-data,2_takeovers,mode_change,inference > align,16
+insert-mouse-battery,failure-data,2_takeovers,mode_change,align > pre_teleop,1
+insert-mouse-battery,failure-data,2_takeovers,mode_change,pre_teleop > teleop,1
+insert-mouse-battery,failure-data,2_takeovers,mode_change,teleop > restore,1
+insert-mouse-battery,failure-data,2_takeovers,mode_change,align > restore,5
+insert-mouse-battery,failure-data,3_failures,count,,125
+insert-mouse-battery,failure-data,3_failures,under_5s,,1
+insert-mouse-battery,failure-data,3_failures,at_least_5s,,124
+insert-mouse-battery,failure-data,3_failures,at_least_5s_ending_in_inference,,4
+insert-mouse-battery,failure-data,3_failures,last_under_human_control,,1
+insert-mouse-battery,failure-data,3_failures,length_s,min,0.2833333333333333
+insert-mouse-battery,failure-data,3_failures,length_s,q1,21.0
+insert-mouse-battery,failure-data,3_failures,length_s,median,31.5
+insert-mouse-battery,failure-data,3_failures,length_s,q3,56.916666666666664
+insert-mouse-battery,failure-data,3_failures,length_s,max,149.15
+insert-mouse-battery,failure-data,3_failures,last_mode,restore,110
+insert-mouse-battery,failure-data,3_failures,last_mode,align,11
+insert-mouse-battery,failure-data,3_failures,last_mode,inference,4
+insert-mouse-battery,failure-data,4_moment,episodes_where_reward_changes,,125
+insert-mouse-battery,failure-data,4_moment,reward_value_frames,-1.0,314774
+insert-mouse-battery,failure-data,4_moment,reward_value_frames,-2000.0,125
+insert-mouse-battery,failure-data,4_moment,marked_failures,,0
+insert-mouse-battery,success-and-hil-data,5_subtasks,episodes_with_label,TODO,164
+insert-mouse-battery,success-and-hil-data,5_subtasks,share_of_frames,TODO,1.0
+insert-mouse-battery,failure-data,5_subtasks,episodes_with_label,TODO,125
+insert-mouse-battery,failure-data,5_subtasks,share_of_frames,TODO,1.0
+insert-mouse-battery,,5_subtasks,labels_only_in_failures,,0
+insert-mouse-battery,,5_subtasks,labels_only_in_successes,,0
+insert-mouse-battery,success-and-hil-data,6_policy,days,,3
+insert-mouse-battery,success-and-hil-data,6_policy,version_like_parts,,0
+insert-mouse-battery,failure-data,6_policy,days,,4
+insert-mouse-battery,failure-data,6_policy,version_like_parts,,0
+insert-mouse-battery,,6_policy,days_in_both,,0
+insert-mouse-battery,,6_policy,values_in_successes,path level 1,1
+insert-mouse-battery,,6_policy,values_in_failures,path level 1,1
+insert-mouse-battery,,6_policy,values_in_both,path level 1,0
+insert-mouse-battery,,6_policy,values_in_successes,path level 2,1
+insert-mouse-battery,,6_policy,values_in_failures,path level 2,1
+insert-mouse-battery,,6_policy,values_in_both,path level 2,0
+insert-mouse-battery,,6_policy,values_in_successes,path level 3,1
+insert-mouse-battery,,6_policy,values_in_failures,path level 3,1
+insert-mouse-battery,,6_policy,values_in_both,path level 3,0
+insert-mouse-battery,,6_policy,values_in_successes,path level 4,1
+insert-mouse-battery,,6_policy,values_in_failures,path level 4,125
+insert-mouse-battery,,6_policy,values_in_both,path level 4,0
+insert-mouse-battery,,6_policy,values_in_successes,path level 5,165
+insert-mouse-battery,,6_policy,values_in_failures,path level 5,125
+insert-mouse-battery,,6_policy,values_in_both,path level 5,0
+insert-mouse-battery,,6_policy,values_in_successes,path level 6,165
+insert-mouse-battery,,6_policy,values_in_failures,path level 6,0
+insert-mouse-battery,,6_policy,values_in_both,path level 6,0
+insert-mouse-battery,success-and-hil-data,7_lengths,first_subtask,TODO,164
+insert-mouse-battery,success-and-hil-data,7_lengths,last_subtask,TODO,164
+insert-mouse-battery,success-and-hil-data,7_lengths,first_mode,inference,164
+insert-mouse-battery,success-and-hil-data,7_lengths,last_mode,inference,156
+insert-mouse-battery,success-and-hil-data,7_lengths,last_mode,teleop,8
+insert-mouse-battery,success-and-hil-data,7_lengths,multiples_of_1000,,151
+insert-mouse-battery,success-and-hil-data,7_lengths,timestamps_computed,,164
+insert-mouse-battery,success-and-hil-data,7_lengths,episodes_with_timestamp_jump,,0
+insert-mouse-battery,success-and-hil-data,7_lengths,frame_numbers_unbroken,,164
+insert-mouse-battery,failure-data,7_lengths,first_subtask,TODO,125
+insert-mouse-battery,failure-data,7_lengths,last_subtask,TODO,125
+insert-mouse-battery,failure-data,7_lengths,first_mode,inference,124
+insert-mouse-battery,failure-data,7_lengths,first_mode,align,1
+insert-mouse-battery,failure-data,7_lengths,last_mode,restore,110
+insert-mouse-battery,failure-data,7_lengths,last_mode,align,11
+insert-mouse-battery,failure-data,7_lengths,last_mode,inference,4
+insert-mouse-battery,failure-data,7_lengths,multiples_of_1000,,2
+insert-mouse-battery,failure-data,7_lengths,timestamps_computed,,125
+insert-mouse-battery,failure-data,7_lengths,episodes_with_timestamp_jump,,0
+insert-mouse-battery,failure-data,7_lengths,frame_numbers_unbroken,,125
+insert-mouse-battery,success-and-hil-data,8_recordings,recordings,,165
+insert-mouse-battery,success-and-hil-data,8_recordings,different_file_names,,165
+insert-mouse-battery,success-and-hil-data,8_recordings,episodes_sharing_a_recording,,0
+insert-mouse-battery,success-and-hil-data,8_recordings,episodes_with_several_recordings,,1
+insert-mouse-battery,failure-data,8_recordings,recordings,,125
+insert-mouse-battery,failure-data,8_recordings,different_file_names,,125
+insert-mouse-battery,failure-data,8_recordings,episodes_sharing_a_recording,,0
+insert-mouse-battery,failure-data,8_recordings,episodes_with_several_recordings,,0
+insert-mouse-battery,,8_recordings,in_both_folders,,0
+insert-mouse-battery,success-and-hil-data,8_recordings,episodes_with_such_a_takeover,,128
+insert-mouse-battery,success-and-hil-data,8_recordings,recordings_with_such_a_takeover,,129
+insert-mouse-battery,failure-data,8_recordings,recordings_with_failure_of_5s,,124
+insert-mouse-battery,success-and-hil-data,9_control,episodes_starting_in_teleop,,0
+insert-mouse-battery,success-and-hil-data,9_control,episodes_not_starting_in_inference,,0
+insert-mouse-battery,success-and-hil-data,9_control,minutes,inference,117.18472222222222
+insert-mouse-battery,success-and-hil-data,9_control,minutes,restore,0.0
+insert-mouse-battery,success-and-hil-data,9_control,minutes,teleop,75.05638888888889
+insert-mouse-battery,failure-data,9_control,minutes,align,0.35444444444444445
+insert-mouse-battery,failure-data,9_control,minutes,inference,83.75333333333333
+insert-mouse-battery,failure-data,9_control,minutes,pre_teleop,0.0038888888888888888
+insert-mouse-battery,failure-data,9_control,minutes,restore,3.295
+insert-mouse-battery,failure-data,9_control,minutes,teleop,0.06527777777777778
+insert-mouse-battery,,verdict,at least 40 takeovers with 1.0 s of policy control before,,1
+insert-mouse-battery,,verdict,at least 40 failures of 5 s or longer,,1
+insert-mouse-battery,,verdict,same subtask labels,,1
+insert-mouse-battery,,verdict,moment of failure marked,,0
+insert-mouse-battery,,verdict,policy_version,,unclear
+insert-mouse-battery,,verdict,result,,NOT USABLE
+seal-water-bottle-cap,success-and-hil-data,1_episodes,episodes,,112
+seal-water-bottle-cap,success-and-hil-data,1_episodes,with_takeover,,50
+seal-water-bottle-cap,success-and-hil-data,1_episodes,without_takeover,,62
+seal-water-bottle-cap,success-and-hil-data,1_episodes,never_teleop,,56
+seal-water-bottle-cap,success-and-hil-data,1_episodes,teleop_but_no_takeover,,6
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,count,,67
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,with_1s_policy_before,,67
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,since_episode_s,min,6.5
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,since_episode_s,q1,25.625
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,since_episode_s,median,38.53333333333333
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,since_episode_s,q3,63.44166666666666
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,since_episode_s,max,153.2
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,since_subtask_s,min,6.5
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,since_subtask_s,q1,25.625
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,since_subtask_s,median,38.53333333333333
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,since_subtask_s,q3,63.44166666666666
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,since_subtask_s,max,153.2
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,policy_before_s,min,3.216666666666667
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,policy_before_s,q1,18.125
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,policy_before_s,median,27.616666666666667
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,policy_before_s,q3,41.775
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,policy_before_s,max,153.2
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,with_pre_teleop,,67
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,pre_teleop_s,min,0.3
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,pre_teleop_s,q1,0.45
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,pre_teleop_s,median,0.55
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,pre_teleop_s,q3,0.5916666666666667
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,pre_teleop_s,max,0.7166666666666667
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,by_subtask,TODO,67
+seal-water-bottle-cap,failure-data,2_takeovers,count,,53
+seal-water-bottle-cap,failure-data,2_takeovers,with_1s_policy_before,,38
+seal-water-bottle-cap,failure-data,2_takeovers,since_episode_s,min,0.016666666666666666
+seal-water-bottle-cap,failure-data,2_takeovers,since_episode_s,q1,0.23333333333333334
+seal-water-bottle-cap,failure-data,2_takeovers,since_episode_s,median,30.683333333333334
+seal-water-bottle-cap,failure-data,2_takeovers,since_episode_s,q3,47.916666666666664
+seal-water-bottle-cap,failure-data,2_takeovers,since_episode_s,max,202.31666666666666
+seal-water-bottle-cap,failure-data,2_takeovers,since_subtask_s,min,0.016666666666666666
+seal-water-bottle-cap,failure-data,2_takeovers,since_subtask_s,q1,0.23333333333333334
+seal-water-bottle-cap,failure-data,2_takeovers,since_subtask_s,median,30.683333333333334
+seal-water-bottle-cap,failure-data,2_takeovers,since_subtask_s,q3,47.916666666666664
+seal-water-bottle-cap,failure-data,2_takeovers,since_subtask_s,max,202.31666666666666
+seal-water-bottle-cap,failure-data,2_takeovers,policy_before_s,min,0.016666666666666666
+seal-water-bottle-cap,failure-data,2_takeovers,policy_before_s,q1,0.23333333333333334
+seal-water-bottle-cap,failure-data,2_takeovers,policy_before_s,median,17.1
+seal-water-bottle-cap,failure-data,2_takeovers,policy_before_s,q3,29.966666666666665
+seal-water-bottle-cap,failure-data,2_takeovers,policy_before_s,max,116.73333333333333
+seal-water-bottle-cap,failure-data,2_takeovers,with_pre_teleop,,53
+seal-water-bottle-cap,failure-data,2_takeovers,pre_teleop_s,min,0.2
+seal-water-bottle-cap,failure-data,2_takeovers,pre_teleop_s,q1,0.36666666666666664
+seal-water-bottle-cap,failure-data,2_takeovers,pre_teleop_s,median,0.5333333333333333
+seal-water-bottle-cap,failure-data,2_takeovers,pre_teleop_s,q3,0.6
+seal-water-bottle-cap,failure-data,2_takeovers,pre_teleop_s,max,0.7
+seal-water-bottle-cap,failure-data,2_takeovers,by_subtask,TODO,53
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,mode_change,inference > pre_teleop,67
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,mode_change,pre_teleop > teleop,79
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,mode_change,teleop > inference,79
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,mode_change,inference > restore,83
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,mode_change,inference > align,12
+seal-water-bottle-cap,success-and-hil-data,2_takeovers,mode_change,align > pre_teleop,12
+seal-water-bottle-cap,failure-data,2_takeovers,mode_change,inference > pre_teleop,53
+seal-water-bottle-cap,failure-data,2_takeovers,mode_change,pre_teleop > teleop,62
+seal-water-bottle-cap,failure-data,2_takeovers,mode_change,teleop > restore,25
+seal-water-bottle-cap,failure-data,2_takeovers,mode_change,inference > align,29
+seal-water-bottle-cap,failure-data,2_takeovers,mode_change,align > pre_teleop,9
+seal-water-bottle-cap,failure-data,2_takeovers,mode_change,teleop > inference,35
+seal-water-bottle-cap,failure-data,2_takeovers,mode_change,inference > restore,33
+seal-water-bottle-cap,failure-data,2_takeovers,mode_change,align > restore,2
+seal-water-bottle-cap,failure-data,3_failures,count,,91
+seal-water-bottle-cap,failure-data,3_failures,under_5s,,3
+seal-water-bottle-cap,failure-data,3_failures,at_least_5s,,88
+seal-water-bottle-cap,failure-data,3_failures,at_least_5s_ending_in_inference,,4
+seal-water-bottle-cap,failure-data,3_failures,last_under_human_control,,27
+seal-water-bottle-cap,failure-data,3_failures,length_s,min,0.016666666666666666
+seal-water-bottle-cap,failure-data,3_failures,length_s,q1,19.241666666666667
+seal-water-bottle-cap,failure-data,3_failures,length_s,median,46.016666666666666
+seal-water-bottle-cap,failure-data,3_failures,length_s,q3,77.75
+seal-water-bottle-cap,failure-data,3_failures,length_s,max,224.88333333333333
+seal-water-bottle-cap,failure-data,3_failures,last_mode,restore,61
+seal-water-bottle-cap,failure-data,3_failures,last_mode,inference,6
+seal-water-bottle-cap,failure-data,3_failures,last_mode,align,21
+seal-water-bottle-cap,failure-data,3_failures,last_mode,teleop,2
+seal-water-bottle-cap,failure-data,3_failures,last_mode,record,1
+seal-water-bottle-cap,failure-data,4_moment,marked_failures,,0
+seal-water-bottle-cap,success-and-hil-data,5_subtasks,episodes_with_label,TODO,112
+seal-water-bottle-cap,success-and-hil-data,5_subtasks,share_of_frames,TODO,1.0
+seal-water-bottle-cap,failure-data,5_subtasks,episodes_with_label,TODO,91
+seal-water-bottle-cap,failure-data,5_subtasks,share_of_frames,TODO,1.0
+seal-water-bottle-cap,,5_subtasks,labels_only_in_failures,,0
+seal-water-bottle-cap,,5_subtasks,labels_only_in_successes,,0
+seal-water-bottle-cap,success-and-hil-data,6_policy,days,,3
+seal-water-bottle-cap,success-and-hil-data,6_policy,version_like_parts,,0
+seal-water-bottle-cap,failure-data,6_policy,days,,4
+seal-water-bottle-cap,failure-data,6_policy,version_like_parts,,0
+seal-water-bottle-cap,,6_policy,days_in_both,,1
+seal-water-bottle-cap,,6_policy,values_in_successes,path level 1,1
+seal-water-bottle-cap,,6_policy,values_in_failures,path level 1,1
+seal-water-bottle-cap,,6_policy,values_in_both,path level 1,0
+seal-water-bottle-cap,,6_policy,values_in_successes,path level 2,1
+seal-water-bottle-cap,,6_policy,values_in_failures,path level 2,1
+seal-water-bottle-cap,,6_policy,values_in_both,path level 2,0
+seal-water-bottle-cap,,6_policy,values_in_successes,path level 3,1
+seal-water-bottle-cap,,6_policy,values_in_failures,path level 3,1
+seal-water-bottle-cap,,6_policy,values_in_both,path level 3,0
+seal-water-bottle-cap,,6_policy,values_in_successes,path level 4,1
+seal-water-bottle-cap,,6_policy,values_in_failures,path level 4,91
+seal-water-bottle-cap,,6_policy,values_in_both,path level 4,0
+seal-water-bottle-cap,,6_policy,values_in_successes,path level 5,112
+seal-water-bottle-cap,,6_policy,values_in_failures,path level 5,91
+seal-water-bottle-cap,,6_policy,values_in_both,path level 5,0
+seal-water-bottle-cap,,6_policy,values_in_successes,path level 6,112
+seal-water-bottle-cap,,6_policy,values_in_failures,path level 6,0
+seal-water-bottle-cap,,6_policy,values_in_both,path level 6,0
+seal-water-bottle-cap,success-and-hil-data,7_lengths,first_subtask,TODO,112
+seal-water-bottle-cap,success-and-hil-data,7_lengths,last_subtask,TODO,112
+seal-water-bottle-cap,success-and-hil-data,7_lengths,first_mode,inference,112
+seal-water-bottle-cap,success-and-hil-data,7_lengths,last_mode,inference,29
+seal-water-bottle-cap,success-and-hil-data,7_lengths,last_mode,restore,83
+seal-water-bottle-cap,success-and-hil-data,7_lengths,multiples_of_1000,,0
+seal-water-bottle-cap,success-and-hil-data,7_lengths,timestamps_computed,,112
+seal-water-bottle-cap,success-and-hil-data,7_lengths,episodes_with_timestamp_jump,,0
+seal-water-bottle-cap,success-and-hil-data,7_lengths,frame_numbers_unbroken,,112
+seal-water-bottle-cap,failure-data,7_lengths,first_subtask,TODO,91
+seal-water-bottle-cap,failure-data,7_lengths,last_subtask,TODO,91
+seal-water-bottle-cap,failure-data,7_lengths,first_mode,inference,86
+seal-water-bottle-cap,failure-data,7_lengths,first_mode,align,3
+seal-water-bottle-cap,failure-data,7_lengths,first_mode,restore,1
+seal-water-bottle-cap,failure-data,7_lengths,first_mode,record,1
+seal-water-bottle-cap,failure-data,7_lengths,last_mode,restore,61
+seal-water-bottle-cap,failure-data,7_lengths,last_mode,inference,6
+seal-water-bottle-cap,failure-data,7_lengths,last_mode,align,21
+seal-water-bottle-cap,failure-data,7_lengths,last_mode,teleop,2
+seal-water-bottle-cap,failure-data,7_lengths,last_mode,record,1
+seal-water-bottle-cap,failure-data,7_lengths,multiples_of_1000,,0
+seal-water-bottle-cap,failure-data,7_lengths,timestamps_computed,,91
+seal-water-bottle-cap,failure-data,7_lengths,episodes_with_timestamp_jump,,0
+seal-water-bottle-cap,failure-data,7_lengths,frame_numbers_unbroken,,91
+seal-water-bottle-cap,success-and-hil-data,8_recordings,recordings,,112
+seal-water-bottle-cap,success-and-hil-data,8_recordings,different_file_names,,112
+seal-water-bottle-cap,success-and-hil-data,8_recordings,episodes_sharing_a_recording,,0
+seal-water-bottle-cap,success-and-hil-data,8_recordings,episodes_with_several_recordings,,0
+seal-water-bottle-cap,failure-data,8_recordings,recordings,,91
+seal-water-bottle-cap,failure-data,8_recordings,different_file_names,,91
+seal-water-bottle-cap,failure-data,8_recordings,episodes_sharing_a_recording,,0
+seal-water-bottle-cap,failure-data,8_recordings,episodes_with_several_recordings,,0
+seal-water-bottle-cap,,8_recordings,in_both_folders,,0
+seal-water-bottle-cap,success-and-hil-data,8_recordings,episodes_with_such_a_takeover,,50
+seal-water-bottle-cap,success-and-hil-data,8_recordings,recordings_with_such_a_takeover,,50
+seal-water-bottle-cap,failure-data,8_recordings,recordings_with_failure_of_5s,,88
+seal-water-bottle-cap,success-and-hil-data,9_control,episodes_starting_in_teleop,,0
+seal-water-bottle-cap,success-and-hil-data,9_control,episodes_not_starting_in_inference,,0
+seal-water-bottle-cap,success-and-hil-data,9_control,minutes,align,0.0033333333333333335
+seal-water-bottle-cap,success-and-hil-data,9_control,minutes,inference,176.70444444444445
+seal-water-bottle-cap,success-and-hil-data,9_control,minutes,pre_teleop,0.6819444444444444
+seal-water-bottle-cap,success-and-hil-data,9_control,minutes,restore,0.5869444444444445
+seal-water-bottle-cap,success-and-hil-data,9_control,minutes,teleop,30.361944444444443
+seal-water-bottle-cap,failure-data,9_control,minutes,align,0.6708333333333333
+seal-water-bottle-cap,failure-data,9_control,minutes,inference,61.774166666666666
+seal-water-bottle-cap,failure-data,9_control,minutes,pre_teleop,0.5133333333333333
+seal-water-bottle-cap,failure-data,9_control,minutes,record,0.3252777777777778
+seal-water-bottle-cap,failure-data,9_control,minutes,restore,1.7322222222222223
+seal-water-bottle-cap,failure-data,9_control,minutes,teleop,21.395555555555557
+seal-water-bottle-cap,,verdict,at least 40 takeovers with 1.0 s of policy control before,,1
+seal-water-bottle-cap,,verdict,at least 40 failures of 5 s or longer,,1
+seal-water-bottle-cap,,verdict,same subtask labels,,1
+seal-water-bottle-cap,,verdict,moment of failure marked,,0
+seal-water-bottle-cap,,verdict,policy_version,,unclear
+seal-water-bottle-cap,,verdict,result,,NOT USABLE
+tower-of-hanoi-game,success-and-hil-data,1_episodes,episodes,,207
+tower-of-hanoi-game,success-and-hil-data,1_episodes,with_takeover,,113
+tower-of-hanoi-game,success-and-hil-data,1_episodes,without_takeover,,94
+tower-of-hanoi-game,success-and-hil-data,1_episodes,never_teleop,,90
+tower-of-hanoi-game,success-and-hil-data,1_episodes,teleop_but_no_takeover,,4
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,count,,161
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,with_1s_policy_before,,160
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,since_episode_s,min,8.55
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,since_episode_s,q1,14.3
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,since_episode_s,median,22.566666666666666
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,since_episode_s,q3,35.31666666666667
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,since_episode_s,max,102.08333333333333
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,since_subtask_s,min,8.55
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,since_subtask_s,q1,14.3
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,since_subtask_s,median,22.566666666666666
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,since_subtask_s,q3,35.31666666666667
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,since_subtask_s,max,102.08333333333333
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,policy_before_s,min,0.6833333333333333
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,policy_before_s,q1,11.9
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,policy_before_s,median,14.266666666666667
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,policy_before_s,q3,19.95
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,policy_before_s,max,35.18333333333333
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,with_pre_teleop,,161
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,pre_teleop_s,min,0.15
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,pre_teleop_s,q1,0.4166666666666667
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,pre_teleop_s,median,0.5
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,pre_teleop_s,q3,0.6
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,pre_teleop_s,max,0.7166666666666667
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,by_subtask,TODO,161
+tower-of-hanoi-game,failure-data,2_takeovers,count,,1
+tower-of-hanoi-game,failure-data,2_takeovers,with_1s_policy_before,,1
+tower-of-hanoi-game,failure-data,2_takeovers,since_episode_s,min,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,since_episode_s,q1,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,since_episode_s,median,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,since_episode_s,q3,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,since_episode_s,max,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,since_subtask_s,min,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,since_subtask_s,q1,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,since_subtask_s,median,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,since_subtask_s,q3,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,since_subtask_s,max,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,policy_before_s,min,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,policy_before_s,q1,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,policy_before_s,median,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,policy_before_s,q3,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,policy_before_s,max,44.95
+tower-of-hanoi-game,failure-data,2_takeovers,with_pre_teleop,,1
+tower-of-hanoi-game,failure-data,2_takeovers,pre_teleop_s,min,0.26666666666666666
+tower-of-hanoi-game,failure-data,2_takeovers,pre_teleop_s,q1,0.26666666666666666
+tower-of-hanoi-game,failure-data,2_takeovers,pre_teleop_s,median,0.26666666666666666
+tower-of-hanoi-game,failure-data,2_takeovers,pre_teleop_s,q3,0.26666666666666666
+tower-of-hanoi-game,failure-data,2_takeovers,pre_teleop_s,max,0.26666666666666666
+tower-of-hanoi-game,failure-data,2_takeovers,by_subtask,TODO,1
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,mode_change,inference > pre_teleop,161
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,mode_change,pre_teleop > teleop,176
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,mode_change,teleop > inference,173
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,mode_change,inference > restore,132
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,mode_change,inference > align,15
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,mode_change,align > pre_teleop,15
+tower-of-hanoi-game,success-and-hil-data,2_takeovers,mode_change,teleop > restore,3
+tower-of-hanoi-game,failure-data,2_takeovers,mode_change,inference > align,109
+tower-of-hanoi-game,failure-data,2_takeovers,mode_change,inference > restore,177
+tower-of-hanoi-game,failure-data,2_takeovers,mode_change,align > restore,22
+tower-of-hanoi-game,failure-data,2_takeovers,mode_change,inference > pre_teleop,1
+tower-of-hanoi-game,failure-data,2_takeovers,mode_change,pre_teleop > teleop,1
+tower-of-hanoi-game,failure-data,2_takeovers,mode_change,teleop > inference,1
+tower-of-hanoi-game,failure-data,3_failures,count,,296
+tower-of-hanoi-game,failure-data,3_failures,under_5s,,0
+tower-of-hanoi-game,failure-data,3_failures,at_least_5s,,296
+tower-of-hanoi-game,failure-data,3_failures,at_least_5s_ending_in_inference,,10
+tower-of-hanoi-game,failure-data,3_failures,last_under_human_control,,0
+tower-of-hanoi-game,failure-data,3_failures,length_s,min,8.433333333333334
+tower-of-hanoi-game,failure-data,3_failures,length_s,q1,19.85
+tower-of-hanoi-game,failure-data,3_failures,length_s,median,28.383333333333333
+tower-of-hanoi-game,failure-data,3_failures,length_s,q3,42.15
+tower-of-hanoi-game,failure-data,3_failures,length_s,max,86.03333333333333
+tower-of-hanoi-game,failure-data,3_failures,last_mode,align,87
+tower-of-hanoi-game,failure-data,3_failures,last_mode,restore,199
+tower-of-hanoi-game,failure-data,3_failures,last_mode,inference,10
+tower-of-hanoi-game,failure-data,4_moment,marked_failures,,0
+tower-of-hanoi-game,success-and-hil-data,5_subtasks,episodes_with_label,TODO,207
+tower-of-hanoi-game,success-and-hil-data,5_subtasks,share_of_frames,TODO,1.0
+tower-of-hanoi-game,failure-data,5_subtasks,episodes_with_label,TODO,296
+tower-of-hanoi-game,failure-data,5_subtasks,share_of_frames,TODO,1.0
+tower-of-hanoi-game,,5_subtasks,labels_only_in_failures,,0
+tower-of-hanoi-game,,5_subtasks,labels_only_in_successes,,0
+tower-of-hanoi-game,success-and-hil-data,6_policy,days,,2
+tower-of-hanoi-game,success-and-hil-data,6_policy,version_like_parts,,0
+tower-of-hanoi-game,failure-data,6_policy,days,,2
+tower-of-hanoi-game,failure-data,6_policy,version_like_parts,,0
+tower-of-hanoi-game,,6_policy,days_in_both,,0
+tower-of-hanoi-game,,6_policy,values_in_successes,path level 1,1
+tower-of-hanoi-game,,6_policy,values_in_failures,path level 1,1
+tower-of-hanoi-game,,6_policy,values_in_both,path level 1,0
+tower-of-hanoi-game,,6_policy,values_in_successes,path level 2,1
+tower-of-hanoi-game,,6_policy,values_in_failures,path level 2,1
+tower-of-hanoi-game,,6_policy,values_in_both,path level 2,0
+tower-of-hanoi-game,,6_policy,values_in_successes,path level 3,1
+tower-of-hanoi-game,,6_policy,values_in_failures,path level 3,1
+tower-of-hanoi-game,,6_policy,values_in_both,path level 3,0
+tower-of-hanoi-game,,6_policy,values_in_successes,path level 4,1
+tower-of-hanoi-game,,6_policy,values_in_failures,path level 4,296
+tower-of-hanoi-game,,6_policy,values_in_both,path level 4,0
+tower-of-hanoi-game,,6_policy,values_in_successes,path level 5,207
+tower-of-hanoi-game,,6_policy,values_in_failures,path level 5,296
+tower-of-hanoi-game,,6_policy,values_in_both,path level 5,0
+tower-of-hanoi-game,,6_policy,values_in_successes,path level 6,207
+tower-of-hanoi-game,,6_policy,values_in_failures,path level 6,0
+tower-of-hanoi-game,,6_policy,values_in_both,path level 6,0
+tower-of-hanoi-game,success-and-hil-data,7_lengths,first_subtask,TODO,207
+tower-of-hanoi-game,success-and-hil-data,7_lengths,last_subtask,TODO,207
+tower-of-hanoi-game,success-and-hil-data,7_lengths,first_mode,inference,207
+tower-of-hanoi-game,success-and-hil-data,7_lengths,last_mode,restore,135
+tower-of-hanoi-game,success-and-hil-data,7_lengths,last_mode,inference,72
+tower-of-hanoi-game,success-and-hil-data,7_lengths,multiples_of_1000,,0
+tower-of-hanoi-game,success-and-hil-data,7_lengths,timestamps_computed,,207
+tower-of-hanoi-game,success-and-hil-data,7_lengths,episodes_with_timestamp_jump,,0
+tower-of-hanoi-game,success-and-hil-data,7_lengths,frame_numbers_unbroken,,207
+tower-of-hanoi-game,failure-data,7_lengths,first_subtask,TODO,296
+tower-of-hanoi-game,failure-data,7_lengths,last_subtask,TODO,296
+tower-of-hanoi-game,failure-data,7_lengths,first_mode,inference,296
+tower-of-hanoi-game,failure-data,7_lengths,last_mode,align,87
+tower-of-hanoi-game,failure-data,7_lengths,last_mode,restore,199
+tower-of-hanoi-game,failure-data,7_lengths,last_mode,inference,10
+tower-of-hanoi-game,failure-data,7_lengths,multiples_of_1000,,0
+tower-of-hanoi-game,failure-data,7_lengths,timestamps_computed,,296
+tower-of-hanoi-game,failure-data,7_lengths,episodes_with_timestamp_jump,,0
+tower-of-hanoi-game,failure-data,7_lengths,frame_numbers_unbroken,,296
+tower-of-hanoi-game,success-and-hil-data,8_recordings,recordings,,207
+tower-of-hanoi-game,success-and-hil-data,8_recordings,different_file_names,,207
+tower-of-hanoi-game,success-and-hil-data,8_recordings,episodes_sharing_a_recording,,0
+tower-of-hanoi-game,success-and-hil-data,8_recordings,episodes_with_several_recordings,,0
+tower-of-hanoi-game,failure-data,8_recordings,recordings,,296
+tower-of-hanoi-game,failure-data,8_recordings,different_file_names,,296
+tower-of-hanoi-game,failure-data,8_recordings,episodes_sharing_a_recording,,0
+tower-of-hanoi-game,failure-data,8_recordings,episodes_with_several_recordings,,0
+tower-of-hanoi-game,,8_recordings,in_both_folders,,0
+tower-of-hanoi-game,success-and-hil-data,8_recordings,episodes_with_such_a_takeover,,112
+tower-of-hanoi-game,success-and-hil-data,8_recordings,recordings_with_such_a_takeover,,112
+tower-of-hanoi-game,failure-data,8_recordings,recordings_with_failure_of_5s,,296
+tower-of-hanoi-game,success-and-hil-data,9_control,episodes_starting_in_teleop,,0
+tower-of-hanoi-game,success-and-hil-data,9_control,episodes_not_starting_in_inference,,0
+tower-of-hanoi-game,success-and-hil-data,9_control,minutes,align,0.0044444444444444444
+tower-of-hanoi-game,success-and-hil-data,9_control,minutes,inference,108.41499999999999
+tower-of-hanoi-game,success-and-hil-data,9_control,minutes,pre_teleop,1.4733333333333334
+tower-of-hanoi-game,success-and-hil-data,9_control,minutes,restore,1.778888888888889
+tower-of-hanoi-game,success-and-hil-data,9_control,minutes,teleop,47.388333333333335
+tower-of-hanoi-game,failure-data,9_control,minutes,align,2.6425
+tower-of-hanoi-game,failure-data,9_control,minutes,inference,151.45055555555555
+tower-of-hanoi-game,failure-data,9_control,minutes,pre_teleop,0.0044444444444444444
+tower-of-hanoi-game,failure-data,9_control,minutes,restore,6.093055555555555
+tower-of-hanoi-game,failure-data,9_control,minutes,teleop,0.03833333333333333
+tower-of-hanoi-game,,verdict,at least 40 takeovers with 1.0 s of policy control before,,1
+tower-of-hanoi-game,,verdict,at least 40 failures of 5 s or longer,,1
+tower-of-hanoi-game,,verdict,same subtask labels,,1
+tower-of-hanoi-game,,verdict,moment of failure marked,,0
+tower-of-hanoi-game,,verdict,policy_version,,unclear
+tower-of-hanoi-game,,verdict,result,,NOT USABLE

@@ -103,8 +103,9 @@ in steps 8, 9 and 11, and three in step 13, each reported against a
 Bonferroni level for the tests run up to that point. The level for the 8
 tests in this table was applied after they were run; six tests (steps 8, 9,
 11 and the three in step 13) declared theirs (0.05/9, 0.05/10, 0.05/11 and
-0.05/14) before running. Step 14 is descriptive, and step 15 stopped before
-its two declared tests, so neither adds a test.
+0.05/14) before running. Step 14 is descriptive, step 15 stopped before
+its two declared tests, and step 16 only checked labels and timing, so none
+of them adds a test.
 
 ## Movement before placing takeovers (step 13)
 
@@ -212,6 +213,39 @@ minute of policy control while the left gripper first holds the part.
 The 1.0 s cut was fixed before the run, but for a different purpose (the
 window of a progress measure). Timing alone does not show the cause.
 
+## A second dataset (step 16): not usable for this question
+
+From `analysis/18_rss_data_check.py`, `results/rss_data_check.csv`. Does a
+robot slow down before a real failure, or only before a person takes over?
+To ask this we need recordings of real failures, so we checked the public
+Phase 1 dataset of the RSS 2026 post-training challenge (three tasks). This
+was a check of labels and timing: no movement data was read and no test was
+run. The rules for a usable task were committed before the run.
+
+| Task | Takeovers with 1.0 s of policy control before | Failures of 5 s or longer | Moment of failure marked |
+|---|---:|---:|---|
+| insert-mouse-battery | 173 | 124 | no |
+| seal-water-bottle-cap | 67 | 88 | no |
+| tower-of-hanoi-game | 160 | 296 | no |
+
+There are enough takeovers and failures (we asked for 40 of each), but the
+question cannot be answered here:
+
+- Nothing marks when a failure happens. The last frame, or the frame where
+  the policy was stopped, would only be a guess.
+- The subtask label is "TODO" on every frame. Our "same subtask labels" rule
+  therefore passed only on paper.
+- Successes and failures were recorded on almost completely different days
+  (one shared day, in one task), and the policy version is not given. A
+  difference between them could come from the policy or the day.
+
+In the bottle-cap task, 27 of 91 failures were last under human control
+before the end or reset, although the dataset card says failures have no such
+switches.
+
+The dataset was made for a different purpose, post-training robot policies,
+and this check says nothing about its value for that.
+
 ## What else we checked
 
 - Handover: in the rollouts the right-close to left-open gap is 1.10 s (median, 237 rollouts), matching the demos' 1.06 s (198 demos); takeovers come after the handover, not during it (`analysis/06_handover.py`, `results/handover.csv`).
@@ -249,6 +283,7 @@ uv run python analysis/13_tray_takeovers.py     # writes results/tray_takeovers.
 uv run python analysis/15_before_takeover.py    # writes results/before_takeover.csv
 uv run python analysis/16_timeline.py           # writes results/timeline.csv, results/timeline_summary.csv
 uv run python analysis/17_carry_takeovers.py    # writes results/carry_takeovers.csv
+uv run python analysis/18_rss_data_check.py     # writes results/rss_data_check.csv (downloads about 356 MB of tables)
 uv run pytest
 ```
 
@@ -270,6 +305,10 @@ sizes: `analysis/09_datasets.py`).
 | [DreamMachines/actuator_unboxing_4h_diverse](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_4h_diverse) | `1bb32669dac556b3aa5597b18dcf4edc37eef1d0` | blog row "4h five scenes" (also the 4 h quantity run) |
 | [DreamMachines/actuator_unboxing_4h_lightbox](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_4h_lightbox) | `52a3377392edb5b8d210bd1e539e29e82f232c7a` | blog row "4h lightbox" |
 | [DreamMachines/actuator_unboxing_1h_HQ_dagger_intv](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ_dagger_intv) | `dd5e2f7aa60e3df8a5449ccf4bb60298e2216ae8` | blog row "1h HQ + interventions" |
+
+Step 16 only (labels and timing, `src/robot_data_quality/rss.py`):
+[Cocoyawn32/Challenge-phase1-dataset](https://huggingface.co/datasets/Cocoyawn32/Challenge-phase1-dataset)
+at commit `556506262139557297a0ba6af8a745816ad5502b`, CC BY-NC 4.0.
 
 Robot model: `urdf/follower/TRLC-DK1-Follower.urdf` from
 [robot-learning-co/trlc-dk1](https://github.com/robot-learning-co/trlc-dk1)
@@ -331,7 +370,25 @@ public dataset and robot URDF.
 Robot URDF: TRLC-DK1 follower, robot-learning-co/trlc-dk1 (Apache-2.0),
 downloaded at run time and not included in this repository.
 
-The data belongs to Dream Machines; this repository contains only code,
-derived numbers and figures.
+The unboxing data belongs to Dream Machines; this repository contains only
+code, derived numbers and figures.
+
+Step 16 uses the
+[RSS 2026 challenge Phase 1 dataset](https://huggingface.co/datasets/Cocoyawn32/Challenge-phase1-dataset)
+under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). We
+publish only counts and times from it, not its data. Citation, as given on
+the dataset card:
+
+```bibtex
+@misc{posttraining_robotics_2026,
+  title        = {Post-Training for Robotics Foundation Models Dataset and Challenge},
+  author       = {Zhang, Shiduo and Wang, Yue and Chang, Haonan and Zhao, Hang and
+                  Liu, Yicheng and Guizilini, Vitor and Bobu, Andreea and Wagenmaker, Andrew and
+                  Dixit, Anushri and Yu, Chao and Shah, Dhruv and Simchowitz, Max},
+  year         = {2026},
+  howpublished = {RSS 2026 Workshop \& Challenge},
+  url          = {https://posttraining-for-robotics.github.io}
+}
+```
 
 Code licensed under Apache-2.0 (see [LICENSE](LICENSE)).

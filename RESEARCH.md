@@ -28,6 +28,12 @@ frame of each rollout, and step 12 looks at 10 top and right-wrist frames
 and 15 use the TRLC-DK1 follower URDF (robot-learning-co/trlc-dk1, Apache-2.0,
 commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
 
+Step 16 only: Cocoyawn32/Challenge-phase1-dataset
+(https://huggingface.co/datasets/Cocoyawn32/Challenge-phase1-dataset), commit
+`556506262139557297a0ba6af8a745816ad5502b`, CC BY-NC 4.0, 60 Hz; labels and
+timing only. Citation in the README. We publish only counts and times from
+it, not its data.
+
 ## Done
 
 **1. Takeovers** (`analysis/01_explore_takeovers.py`)
@@ -309,6 +315,35 @@ commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
   [0.55, 1.49] in the rest (16 takeovers, 16.00 min). The 1.0 s cut was
   fixed before the run, for a different purpose (the progress window).
 - Timing alone does not show the cause.
+
+**14. RSS 2026 challenge data: not usable for this question**
+(`analysis/18_rss_data_check.py`, `results/rss_data_check.csv`)
+- Question: does a robot slow down before a real failure, or only before a
+  person takes over?
+- A check of labels and timing. No movement data was read and no test was
+  run; the project stays at 14. The rules for a usable task were committed
+  before the run.
+- Counts are sufficient (40 of each needed). Takeovers with 1.0 s of policy
+  control before: 173 battery, 67 bottle cap, 160 Hanoi. Failures of 5 s or
+  longer: 124, 88, 296. No recording is behind two episodes.
+- Nothing marks when a failure happens, so all three tasks fail that rule.
+  The battery failures have a reward, but it changes only on the last frame
+  (-1, then -2000). The last frame, or the frame where the policy was
+  stopped, would only be a guess; a person may have decided to stop it.
+- The subtask label is "TODO" on every frame, so the "same subtask labels"
+  rule passed only on paper.
+- Successes and failures were recorded on almost completely different days
+  (days in both: 0 battery, 1 bottle cap, 0 Hanoi), and the policy version
+  is not given: unclear for all three tasks.
+- In the bottle-cap task, 27 of 91 failures were last under human control
+  before the end or reset (1 of 125 battery, 0 of 296 Hanoi), although the
+  dataset card says failures have no such switches. Counted after the first
+  run; no rule changed.
+- 151 of 164 battery successes have lengths that are multiples of 1000
+  frames. Timestamps equal frame number / 60 in every episode, so they
+  cannot show whether a recording was cut.
+- The dataset was made for a different purpose, post-training robot
+  policies, and this check says nothing about its value for that.
 
 ## Next steps
 
