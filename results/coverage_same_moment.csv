@@ -358,3 +358,4 @@ f_reading,"placing, after 1.0 s",thinness,the demos themselves are spread out th
 f_reading,"placing, whole",lowest_support,"placing, whole"
 f_reading,"placing, whole",highest_distance,left_holding
 f_reading,"placing, whole",placing_least_covered,0
+setup,,radius,0.45

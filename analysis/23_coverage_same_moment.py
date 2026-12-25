@@ -371,6 +371,7 @@ def main() -> None:
     print(f"   whole placing against the other unsplit phases: lowest median support: {', '.join(lowest)}; "
           f"highest median distance: {', '.join(furthest)}")
 
+    add("setup", "", dict(radius=RADIUS))  # what counts as nearby; read by the paper figure
     pd.DataFrame(rows).to_csv(RESULTS / "coverage_same_moment.csv", index=False)
     print(f"\nwrote {RESULTS / 'coverage_same_moment.csv'}")
 
