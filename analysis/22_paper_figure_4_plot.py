@@ -57,7 +57,7 @@ ROWS = [  # group in the CSVs, label
     ("1 ordinary, as published", "Same stage, only frames\nfar from a takeover"),
     ("3 all policy frames, without own attempt", "Same stage, all frames"),
     ("4 as 3, every attempt weighted equally", "Same stage, every attempt\ncounted equally"),
-    (SAME_MOMENT, "Same moment\n(as in figure 3)"),
+    (SAME_MOMENT, "Same moment,\nas in figure 3"),
 ]
 
 
