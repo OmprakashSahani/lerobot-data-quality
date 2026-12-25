@@ -18,3 +18,5 @@ rollouts,part_put_down_by,person,194.0
 rollouts,part_put_down_by,robot,46.0
 rollouts,without_takeover,,28.0
 placing,person_in_control_until_down,,194.0
+export,rating_lowest_kept,,3.0
+export,rating_highest_kept,,5.0

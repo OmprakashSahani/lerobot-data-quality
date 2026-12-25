@@ -20,7 +20,8 @@ in control in them.
 
 Timing only: no joint positions and no images are written.
 Writes results/timeline.csv (one row per takeover) and
-results/timeline_summary.csv.
+results/timeline_summary.csv, with the ratings that the public export kept
+(from the dataset's meta/info.json) as its last two rows.
 """
 
 import sys
@@ -29,7 +30,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from robot_data_quality.data import load
+from robot_data_quality.data import load, rollout_sessions
 from robot_data_quality.datasets import DEMOS, ROLLOUTS
 from robot_data_quality.handover import PHASES, boundaries, gripper_phases
 from robot_data_quality.takeovers import intervals
@@ -89,6 +90,12 @@ def main() -> None:
     out += [("rollouts", "part_put_down_by", who, down.count(who)) for who in ("person", "robot")]
     out += [("rollouts", "without_takeover", "", len(edges) - t["episode_index"].nunique()),
             ("placing", "person_in_control_until_down", "", int(placing["until_down"].sum()))]
+    _, options = rollout_sessions(ROLLOUTS.repo_id, ROLLOUTS.revision)  # which ratings the public export kept
+    if options["include_unrated"]:
+        print("STOP: the export also kept unrated rollouts")
+        sys.exit(1)
+    ratings = sorted(int(q) for q in options["include_qualities"].split(","))
+    out += [("export", "rating_lowest_kept", "", ratings[0]), ("export", "rating_highest_kept", "", ratings[-1])]
     s = pd.DataFrame(out, columns=["section", "metric", "group", "value"])
     s["value"] = s["value"].astype(float).round(4)
     s.to_csv(RESULTS / "timeline_summary.csv", index=False)

@@ -441,6 +441,7 @@ uv run python analysis/21_paper_figure_4.py     # writes results/paper_figure_4.
 uv run python analysis/22_paper_figure_4_plot.py  # writes results/paper_figure_4.pdf and .png
 uv run python analysis/23_coverage_same_moment.py  # writes results/coverage_same_moment.csv
 uv run python analysis/24_paper_figure_1.py     # writes results/paper_figure_1.pdf and .png
+uv run python analysis/25_paper_figure_2.py     # writes results/paper_figure_2.pdf and .png
 uv run pytest
 ```
 
