@@ -115,7 +115,11 @@ the claim that coverage makes little difference at the same point of the
 task came out "weakened": the support interval's upper end is 0.582, against
 the 0.58 limit. Coverage does differ between the parts of the task (step 18).
 
-The 0.05/8 = 0.006 Bonferroni level applies to the 8 tests in this table.
+The 0.05/8 = 0.00625 Bonferroni level applies to the 8 tests in this table.
+It was set after the tests were run. Two of them passed it, but they point in
+opposite directions: in A, pre-takeover states are closer to the
+demonstrations (distance, p = 0.0061); in C, fewer demonstrations are nearby
+(support, p = 0.0047). So we do not see a stable pattern.
 Read the intervals, not individual p-values.
 The project has run 14 tests in total so far: the 8 in this table, one each
 in steps 8, 9 and 11, and three in step 13, each reported against a
