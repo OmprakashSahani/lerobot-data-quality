@@ -28,9 +28,14 @@ frame of each rollout, and step 12 looks at 10 top and right-wrist frames
 15 and 17 use the TRLC-DK1 follower URDF (robot-learning-co/trlc-dk1, Apache-2.0,
 commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
 
-Steps 16 and 17: Cocoyawn32/Challenge-phase1-dataset
+Steps 16 and 17: the official RSS 2026 challenge dataset,
+Posttraining-RFM-RSS2026/Challenge-phase1-dataset
+(https://huggingface.co/datasets/Posttraining-RFM-RSS2026/Challenge-phase1-dataset),
+commit `71c595336c336b50afb08ebb17c206d8625b5606`, CC BY-NC 4.0, 60 Hz. We
+used a copy of it, Cocoyawn32/Challenge-phase1-dataset
 (https://huggingface.co/datasets/Cocoyawn32/Challenge-phase1-dataset), commit
-`556506262139557297a0ba6af8a745816ad5502b`, CC BY-NC 4.0, 60 Hz. Step 16
+`556506262139557297a0ba6af8a745816ad5502b`. The 1,013 files we used have the
+same checksums in both (checked on 2026-12-25). Step 16
 read labels and timing only; step 17 also read joint and gripper states of
 the success folder. Citation in the README. We publish only derived numbers
 (counts, times and summary values), not its data.
@@ -75,9 +80,14 @@ the success folder. Citation in the README. We publish only derived numbers
   p = 0.22; support 0.460 [0.431, 0.487], p = 0.0047.
 - Reading: all shifts from 0.5 are small, and A and C move support in
   opposite directions. Eight tests were run, so single p-values near 0.01
-  are weak evidence. No robust sign that pre-takeover states are less
-  covered than ordinary driving at the same point of the task. Between the
-  parts of the task coverage does differ: see result 16 (step 18).
+  are weak evidence. The Bonferroni level for them, 0.05/8 = 0.00625, was set
+  after the tests were run. Two of them passed it, but they point in opposite
+  directions: in A, pre-takeover states are closer to the demonstrations
+  (distance, p = 0.0061); in C, fewer demonstrations are nearby (support,
+  p = 0.0047). So we do not see a stable pattern. No robust sign that
+  pre-takeover states are less covered than ordinary driving at the same
+  point of the task. Between the parts of the task coverage does differ: see
+  result 16 (step 18).
 
 **5. Handover** (`analysis/06_handover.py`, `results/handover.csv`)
 - Gripper state: 0 = open; holding level in the demos 0.896 (left) and
