@@ -76,6 +76,22 @@ f. IS PLACING THE THINLY COVERED PART OF THE TASK? Phases from the grippers
       that thin coverage causes takeovers, because placing is also the most
       precise part.
 
+   ADDED AFTER f WAS SEEN: the same row for placing as a whole, compared with
+   the other unsplit phases, reported whatever it shows. The 1.0 s split was
+   chosen after check e had shown that coverage thins during placing. If whole
+   placing is not the least covered part on both measures, README's Claim must
+   say that the result is about placing after its first second.
+   Two corrections to how f may be read:
+   - Point 2: policy frames stop at the takeover, usually about 2.3 s into
+     placing, while the demos continue to the slot. The two cover different
+     parts of placing, so their medians cannot be compared as "the demos are
+     more spread out than the policy". What stays: the demos also have few
+     other demos nearby there, so the thinness is not simply the policy
+     leaving the demos.
+   - Point 3: that placing is the most precise part was not measured. Placing
+     differs from the other parts in other ways too, such as the precision it
+     probably needs.
+
 LIMITS: only 194 of the 285 takeovers; joint and gripper positions only, not
 images; the robot is also slower and further from its slot, so a difference
 could come from being at another point of the path, not from poor demos;
@@ -106,7 +122,7 @@ MIN_HOLD_S, WINDOW_S, AHEAD_S = 0.2, 0.5, 0.5  # as in analysis/15
 MIN_GROUP, MIN_GROUP_ROUND, EMPTIED = 10, 5, 1
 BIN_S, END_S = 0.25, 5.0
 FIRST_S = 1.0  # check f: placing is split here
-PLACING_FIRST, PLACING_REST = "placing, first 1.0 s", "placing, after 1.0 s"
+PLACING_FIRST, PLACING_REST, PLACING_WHOLE = "placing, first 1.0 s", "placing, after 1.0 s", "placing, whole"
 CHUNK = 5000  # frames per support query, keeps memory small
 rows: list[dict] = []
 
@@ -311,16 +327,23 @@ def main() -> None:
                            rtol=1e-4, atol=1e-5):
             raise SystemExit(f"STOP: step 12's rate for {name} is not reproduced")
     rates.update({name: rate((name,)) for name in (PLACING_FIRST, PLACING_REST)})
-    under_policy = per_phase(phase[pool_rows], episode[pool_rows], {m: cover[m][pool_rows] for m in MEASURES})
+    rates[PLACING_WHOLE] = rates["right_alone"]
+    whole = lambda names: np.where(np.isin(names, (PLACING_FIRST, PLACING_REST)), PLACING_WHOLE, names)
+    policy_values = {m: cover[m][pool_rows] for m in MEASURES}
+    under_policy = per_phase(phase[pool_rows], episode[pool_rows], policy_values)
     demo_episode = demos["episode_index"].to_numpy()
     others = np.concatenate([index.support(part, RADIUS) for part in np.array_split(demo_state[at10], 8)]) - 1
-    in_demos = per_phase(split_phases(demo_state, demo_episode, left_t, right_t, fps)[at10], demo_episode[at10],
-                         dict(distance=index.leave_one_episode_out(), support=others))
+    demo_phase = split_phases(demo_state, demo_episode, left_t, right_t, fps)[at10]
+    demo_values = dict(distance=index.leave_one_episode_out(), support=others)
+    in_demos = per_phase(demo_phase, demo_episode[at10], demo_values)
+    unsplit = per_phase(whole(phase[pool_rows]), episode[pool_rows], policy_values)
+    shown = {**under_policy, PLACING_WHOLE: unsplit[PLACING_WHOLE]}
+    shown_demos = {**in_demos, PLACING_WHOLE: per_phase(whole(demo_phase), demo_episode[at10], demo_values)[PLACING_WHOLE]}
     print("\nf. (added later) per phase, policy-controlled frames, 10 Hz: median [quartiles] over attempts; step 12's "
           "rates reproduced\n   phase                 attempts support           distance              takeovers, "
           "minutes, per minute     | demos: n  support           distance")
-    for name in ("before_pick", "left_holding", "both_holding", PLACING_FIRST, PLACING_REST, "after_release"):
-        p, d, r = under_policy[name], in_demos[name], rates[name]
+    for name in ("before_pick", "left_holding", "both_holding", PLACING_FIRST, PLACING_REST, "after_release", PLACING_WHOLE):
+        p, d, r = shown[name], shown_demos[name], rates[name]
         add("f_phase_policy", name, dict(**p, **r))
         add("f_phase_demos", name, d)
         cells = [f"{x['support_median']:5.1f} [{x['support_q1']:.1f}, {x['support_q3']:.1f}]".ljust(18)
@@ -341,6 +364,12 @@ def main() -> None:
         add("f_reading", name, dict(thinness=why))
         print(f"   2. {name}: median support {under_policy[name]['support_median']:.2f} under the policy, "
               f"{in_demos[name]['support_median']:.2f} in the demos -> {why}")
+    lowest, furthest = least_covered({k: v["support_median"] for k, v in unsplit.items()},
+                                     {k: v["distance_median"] for k, v in unsplit.items()})
+    add("f_reading", PLACING_WHOLE, dict(lowest_support=" / ".join(lowest), highest_distance=" / ".join(furthest),
+                                         placing_least_covered=int(lowest == furthest == [PLACING_WHOLE])))
+    print(f"   whole placing against the other unsplit phases: lowest median support: {', '.join(lowest)}; "
+          f"highest median distance: {', '.join(furthest)}")
 
     pd.DataFrame(rows).to_csv(RESULTS / "coverage_same_moment.csv", index=False)
     print(f"\nwrote {RESULTS / 'coverage_same_moment.csv'}")

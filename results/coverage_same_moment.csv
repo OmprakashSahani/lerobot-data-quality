@@ -218,3 +218,143 @@ e_time_bin,4.75,distance_q3,0.4551343520803248
 e_time_bin,4.75,support_q1,0.16666666666666666
 e_time_bin,4.75,support_median,1.0
 e_time_bin,4.75,support_q3,1.0
+f_phase_policy,before_pick,episodes,240
+f_phase_policy,before_pick,distance_q1,0.2807987008596443
+f_phase_policy,before_pick,distance_median,0.30206263630420016
+f_phase_policy,before_pick,distance_q3,0.3245671394273486
+f_phase_policy,before_pick,support_q1,28.964285714285715
+f_phase_policy,before_pick,support_median,32.49363425925926
+f_phase_policy,before_pick,support_q3,35.72222222222222
+f_phase_policy,before_pick,takeovers,20
+f_phase_policy,before_pick,policy_minutes,11.093333333333334
+f_phase_policy,before_pick,rate,1.8028846153846154
+f_phase_policy,before_pick,rate_low,1.0786395711560008
+f_phase_policy,before_pick,rate_high,2.5617761706170556
+f_phase_demos,before_pick,episodes,198
+f_phase_demos,before_pick,distance_q1,0.3675112955738405
+f_phase_demos,before_pick,distance_median,0.3981471117036718
+f_phase_demos,before_pick,distance_q3,0.43842336735256143
+f_phase_demos,before_pick,support_q1,19.34042033235582
+f_phase_demos,before_pick,support_median,25.6875
+f_phase_demos,before_pick,support_q3,29.944444444444443
+f_phase_policy,left_holding,episodes,240
+f_phase_policy,left_holding,distance_q1,0.3371724169014142
+f_phase_policy,left_holding,distance_median,0.36521281391297794
+f_phase_policy,left_holding,distance_q3,0.39371742834792084
+f_phase_policy,left_holding,support_q1,3.2799030172413794
+f_phase_policy,left_holding,support_median,4.611455108359133
+f_phase_policy,left_holding,support_q3,5.491809475806451
+f_phase_policy,left_holding,takeovers,59
+f_phase_policy,left_holding,policy_minutes,20.615000000000002
+f_phase_policy,left_holding,rate,2.8619936939121997
+f_phase_policy,left_holding,rate_low,2.171535998142444
+f_phase_policy,left_holding,rate_high,3.5863938401581015
+f_phase_demos,left_holding,episodes,198
+f_phase_demos,left_holding,distance_q1,0.42201100576432266
+f_phase_demos,left_holding,distance_median,0.4673966038134679
+f_phase_demos,left_holding,distance_q3,0.5244338999291068
+f_phase_demos,left_holding,support_q1,0.4757238700564972
+f_phase_demos,left_holding,support_median,1.1933333333333334
+f_phase_demos,left_holding,support_q3,2.215523156089194
+f_phase_policy,both_holding,episodes,240
+f_phase_policy,both_holding,distance_q1,0.2600284114766841
+f_phase_policy,both_holding,distance_median,0.2923429964469797
+f_phase_policy,both_holding,distance_q3,0.32281294022329116
+f_phase_policy,both_holding,support_q1,6.225378787878787
+f_phase_policy,both_holding,support_median,9.348484848484848
+f_phase_policy,both_holding,support_q3,11.850000000000001
+f_phase_policy,both_holding,takeovers,3
+f_phase_policy,both_holding,policy_minutes,4.443333333333333
+f_phase_policy,both_holding,rate,0.6751687921980495
+f_phase_policy,both_holding,rate_low,0.0
+f_phase_policy,both_holding,rate_high,1.5843078083741986
+f_phase_demos,both_holding,episodes,198
+f_phase_demos,both_holding,distance_q1,0.3023592904453808
+f_phase_demos,both_holding,distance_median,0.36109536159514927
+f_phase_demos,both_holding,distance_q3,0.422782899175341
+f_phase_demos,both_holding,support_q1,0.9041666666666667
+f_phase_demos,both_holding,support_median,2.5
+f_phase_demos,both_holding,support_q3,5.216666666666667
+f_phase_policy,"placing, first 1.0 s",episodes,240
+f_phase_policy,"placing, first 1.0 s",distance_q1,0.32013032543383885
+f_phase_policy,"placing, first 1.0 s",distance_median,0.3363517100766752
+f_phase_policy,"placing, first 1.0 s",distance_q3,0.35360203099508924
+f_phase_policy,"placing, first 1.0 s",support_q1,3.7
+f_phase_policy,"placing, first 1.0 s",support_median,5.0
+f_phase_policy,"placing, first 1.0 s",support_q3,6.425000000000001
+f_phase_policy,"placing, first 1.0 s",takeovers,6
+f_phase_policy,"placing, first 1.0 s",policy_minutes,3.9766666666666666
+f_phase_policy,"placing, first 1.0 s",rate,1.5088013411567478
+f_phase_policy,"placing, first 1.0 s",rate_low,0.5008347245409015
+f_phase_policy,"placing, first 1.0 s",rate_high,2.782462057335582
+f_phase_demos,"placing, first 1.0 s",episodes,198
+f_phase_demos,"placing, first 1.0 s",distance_q1,0.36909505620241323
+f_phase_demos,"placing, first 1.0 s",distance_median,0.40491770402783767
+f_phase_demos,"placing, first 1.0 s",distance_q3,0.45201106683355974
+f_phase_demos,"placing, first 1.0 s",support_q1,0.7
+f_phase_demos,"placing, first 1.0 s",support_median,1.7
+f_phase_demos,"placing, first 1.0 s",support_q3,3.0
+f_phase_policy,"placing, after 1.0 s",episodes,234
+f_phase_policy,"placing, after 1.0 s",distance_q1,0.34298380996197797
+f_phase_policy,"placing, after 1.0 s",distance_median,0.3759223583687409
+f_phase_policy,"placing, after 1.0 s",distance_q3,0.4200191309125444
+f_phase_policy,"placing, after 1.0 s",support_q1,1.1271337126600285
+f_phase_policy,"placing, after 1.0 s",support_median,1.7613636363636362
+f_phase_policy,"placing, after 1.0 s",support_q3,2.7425
+f_phase_policy,"placing, after 1.0 s",takeovers,188
+f_phase_policy,"placing, after 1.0 s",policy_minutes,7.233333333333333
+f_phase_policy,"placing, after 1.0 s",rate,25.99078341013825
+f_phase_policy,"placing, after 1.0 s",rate_low,22.588166968228464
+f_phase_policy,"placing, after 1.0 s",rate_high,29.82375693331781
+f_phase_demos,"placing, after 1.0 s",episodes,198
+f_phase_demos,"placing, after 1.0 s",distance_q1,0.4294648220799602
+f_phase_demos,"placing, after 1.0 s",distance_median,0.4810266926780785
+f_phase_demos,"placing, after 1.0 s",distance_q3,0.5605586042522437
+f_phase_demos,"placing, after 1.0 s",support_q1,0.08423913043478261
+f_phase_demos,"placing, after 1.0 s",support_median,0.34629360465116277
+f_phase_demos,"placing, after 1.0 s",support_q3,0.9265625
+f_phase_policy,after_release,episodes,240
+f_phase_policy,after_release,distance_q1,0.30685622602777896
+f_phase_policy,after_release,distance_median,0.3449698638390506
+f_phase_policy,after_release,distance_q3,0.3889963011098341
+f_phase_policy,after_release,support_q1,20.853466386554622
+f_phase_policy,after_release,support_median,25.86764705882353
+f_phase_policy,after_release,support_q3,32.06944444444444
+f_phase_policy,after_release,takeovers,9
+f_phase_policy,after_release,policy_minutes,11.901666666666667
+f_phase_policy,after_release,rate,0.7561966111188909
+f_phase_policy,after_release,rate_low,0.3295288804673169
+f_phase_policy,after_release,rate_high,1.271204405438292
+f_phase_demos,after_release,episodes,198
+f_phase_demos,after_release,distance_q1,0.38153490909892845
+f_phase_demos,after_release,distance_median,0.4208360564115996
+f_phase_demos,after_release,distance_q3,0.47968199385957855
+f_phase_demos,after_release,support_q1,10.41046511627907
+f_phase_demos,after_release,support_median,18.671171171171174
+f_phase_demos,after_release,support_q3,22.848026315789475
+f_phase_policy,"placing, whole",episodes,240
+f_phase_policy,"placing, whole",distance_q1,0.33905581373695853
+f_phase_policy,"placing, whole",distance_median,0.35949681946180867
+f_phase_policy,"placing, whole",distance_q3,0.38406123736930775
+f_phase_policy,"placing, whole",support_q1,2.284527972027972
+f_phase_policy,"placing, whole",support_median,3.170289855072464
+f_phase_policy,"placing, whole",support_q3,3.9779411764705883
+f_phase_policy,"placing, whole",takeovers,194
+f_phase_policy,"placing, whole",policy_minutes,11.21
+f_phase_policy,"placing, whole",rate,17.305976806422837
+f_phase_policy,"placing, whole",rate_low,15.432326847599851
+f_phase_policy,"placing, whole",rate_high,19.234887793371517
+f_phase_demos,"placing, whole",episodes,198
+f_phase_demos,"placing, whole",distance_q1,0.42216265536387765
+f_phase_demos,"placing, whole",distance_median,0.46303707941586164
+f_phase_demos,"placing, whole",distance_q3,0.5329884343754647
+f_phase_demos,"placing, whole",support_q1,0.45728840125391845
+f_phase_demos,"placing, whole",support_median,0.778888888888889
+f_phase_demos,"placing, whole",support_q3,1.2112854251012144
+f_reading,,lowest_support,"placing, after 1.0 s"
+f_reading,,highest_distance,"placing, after 1.0 s"
+f_reading,,placing_least_covered,1
+f_reading,"placing, after 1.0 s",thinness,the demos themselves are spread out there
+f_reading,"placing, whole",lowest_support,"placing, whole"
+f_reading,"placing, whole",highest_distance,left_holding
+f_reading,"placing, whole",placing_least_covered,0
