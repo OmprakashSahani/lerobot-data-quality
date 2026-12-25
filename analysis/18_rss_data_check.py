@@ -57,6 +57,14 @@ A task is USABLE only if all are true (fixed before running):
 - the moment of failure can be placed without looking at movement (in 4: at
   least 40 failures of 5 s or longer carry a mark)
 
+Outcome: no task is usable, so the data cannot answer this question. Nothing
+marks when a failure happens, and the policy version is not given. The
+subtask rule passed only on paper: every frame is labelled "TODO".
+
+Added after the first run, for information, no rule changed: how many
+failures were last under human control, i.e. teleop is the last mode once
+restore, align and record are left out.
+
 Writes results/rss_data_check.csv: counts and times only, no paths or names.
 """
 
@@ -103,7 +111,8 @@ def summarise_episode(path: Path) -> dict:
                       policy_before=(o.onset - o.policy_start) / FPS, pre_teleop=(o.teleop - o.onset) / FPS,
                       subtask=subtask[o.onset - 1]) for o in commander_takeovers(mode)]
     runs = label_runs(mode)
-    out = dict(episode=int(e["episode_index"][0]), n=n, seconds=n / FPS, takeovers=takeovers,
+    control = [r.label for r in runs if r.label not in ("restore", "align", "record")]
+    out = dict(last_control=control[-1] if control else "", episode=int(e["episode_index"][0]), n=n, seconds=n / FPS, takeovers=takeovers,
                modes=Counter(mode.tolist()), first_mode=runs[0].label, last_mode=runs[-1].label,
                transitions=Counter(f"{a.label} > {b.label}" for a, b in zip(runs, runs[1:])),
                subtasks=Counter(subtask.tolist()), first_subtask=subtask[0], last_subtask=subtask[-1],
@@ -181,6 +190,9 @@ def check_task(root: Path, task: str) -> None:
     add(task, FAILURE, "3_failures", "at_least_5s", len(long_f))
     add(task, FAILURE, "3_failures", "at_least_5s_ending_in_inference",
         sum(e["last_mode"] == "inference" for e in long_f))
+    human_last = sum(e["last_control"] == "teleop" for e in f)
+    print(f"     last under human control before the end or reset: {human_last} of {len(f)} (added after the first run)")
+    add(task, FAILURE, "3_failures", "last_under_human_control", human_last)
     add_quartiles(task, FAILURE, "3_failures", "length_s", sec)
     for k, v in ends.items():
         add(task, FAILURE, "3_failures", "last_mode", v, k)
@@ -201,7 +213,7 @@ def check_task(root: Path, task: str) -> None:
     else:
         print("     no reward column")
     if len(marked) < NEEDED:
-        print("     the only candidate is the last frame, and that is a GUESS")
+        print("     the last frame, or the frame where the policy was stopped, would only be a GUESS")
     add(task, FAILURE, "4_moment", "marked_failures", len(marked))
 
     # ---- 5. Subtask labels.
@@ -310,7 +322,7 @@ def check_task(root: Path, task: str) -> None:
         total = sum(c.values())
         print(f"     {folder}: " + ", ".join(f"{k} {v / FPS / 60:.1f} min ({v / total:.1%})" for k, v in c.most_common())
               + ("" if "restore" in c else "; restore 0"))
-        for k in set(c) | {"restore"}:
+        for k in sorted(set(c) | {"restore"}):
             add(task, folder, "9_control", "minutes", c[k] / FPS / 60, k)
     if human_start:
         weaker.append(f"{human_start} of {len(s)} success episodes start under human control")
