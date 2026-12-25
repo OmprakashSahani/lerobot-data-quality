@@ -72,7 +72,7 @@ Limits: the split in B compares different attempts too, because those still
 placing after 2.28 s are the ones without an early takeover. B describes time
 since placing began, while step 7 matched frames by task stage.
 
-PART B, THE FIGURE: only after Part A was reviewed (not coded yet).
+THE FIGURE is drawn from the CSV by analysis/22_paper_figure_4_plot.py.
 
 Writes results/paper_figure_4.csv (section, group, metric, value).
 """
@@ -263,7 +263,7 @@ def main() -> None:
     print(f"D. paired difference, pool 4 minus pool 3: {diff.mean():+.3f} [{low:+.3f}, {high:+.3f}], n = {len(diff)}")
     print(f"   reading of pool 4: {reading4}")
     save()
-    print("PART A done; the figure waits for review")
+    print("figure: analysis/22_paper_figure_4_plot.py")
 
 
 if __name__ == "__main__":

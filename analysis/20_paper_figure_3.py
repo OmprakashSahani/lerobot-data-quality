@@ -42,10 +42,11 @@ import numpy as np
 import pandas as pd
 from matplotlib.transforms import blended_transform_factory
 
+from robot_data_quality.figures import check_text
+
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 FPS = 50  # recording rate of the rollouts; turns the CSV's frame counts into seconds
 X_RANGE = (0.1, 0.9)
-MIN_FONT = 7  # pt
 MEASURES = {  # CSV name: (panel name, below 0.5, above 0.5), as in the CSV's "direction" rows
     "speed": ("Speed", "slower", "faster"),
     "horizontal_distance": ("Distance to slot", "nearer", "further"),
@@ -135,22 +136,6 @@ def draw(values: dict[str, dict]) -> plt.Figure:
     middle = (axes[0].get_position().x0 + axes[2].get_position().x1) / 2
     fig.text(middle, 0.02, "Mean percentile among other attempts at the same moment", ha="center", va="bottom")
     return fig
-
-
-def check_text(fig: plt.Figure) -> None:
-    """Stops if any text is too small, cut off, or overlaps other text or a neighbouring panel."""
-    renderer = fig.canvas.get_renderer()
-    fig.canvas.draw()
-    texts = [t for t in fig.findobj(plt.Text) if t.get_visible() and t.get_text().strip()]
-    boxes = [(t, t.get_window_extent(renderer)) for t in texts]
-    problems = [f"below {MIN_FONT} pt: {t.get_text()!r}" for t in texts if t.get_fontsize() < MIN_FONT]
-    problems += [f"cut off: {t.get_text()!r}" for t, b in boxes
-                 if b.x0 < 0 or b.y0 < 0 or b.x1 > fig.bbox.x1 or b.y1 > fig.bbox.y1]
-    problems += [f"overlap: {t.get_text()!r} and {u.get_text()!r}" for i, (t, b) in enumerate(boxes)
-                 for u, c in boxes[i + 1:] if b.overlaps(c)]
-    problems += [f"text inside a panel: {t.get_text()!r}" for t, b in boxes for ax in fig.axes if b.overlaps(ax.bbox)]
-    if problems:
-        raise SystemExit("STOP: " + "; ".join(problems))
 
 
 def caption(values: dict[str, dict]) -> str:

@@ -363,6 +363,7 @@ uv run python analysis/18_rss_data_check.py     # writes results/rss_data_check.
 uv run python analysis/19_rss_before_takeover.py  # writes results/rss_before_takeover.csv
 uv run python analysis/20_paper_figure_3.py     # writes results/paper_figure_3.pdf and .png
 uv run python analysis/21_paper_figure_4.py     # writes results/paper_figure_4.csv
+uv run python analysis/22_paper_figure_4_plot.py  # writes results/paper_figure_4.pdf and .png
 uv run pytest
 ```
 
