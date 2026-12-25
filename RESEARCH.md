@@ -150,6 +150,19 @@ the success folder. Citation in the README. We publish only derived numbers
   lightbox to 0.868 in 10h VR), so each dataset uses its own thresholds.
 - Conclusion: none of hours, coverage or handover timing orders the eight
   success rates. With 8 confounded points this is descriptive only.
+- Left out: the blog also reports a ninth data result, the 21h policy
+  trained for 5k more steps on 1h HQ, 36/40 (90%, section 2.8). It has two
+  training stages on two datasets, so it is not one training set that can be
+  compared with the other eight. The 87.5% (35/40) of 1h HQ + interventions
+  is for the standard box position; with diverse box positions the blog
+  reports 19/40 (48%), against 21/200 (11%) for 1h HQ alone (section 2.9).
+  These are the blog's numbers, not ours
+  (https://dream-machines.eu/blog/pi05-fine-tuning).
+- The blog does not say clearly whether the 1h HQ + interventions policy
+  continued from the 1h HQ policy; we kept it because all its training data
+  is one published set. The dataset page describes the run as "Fine-tuning
+  π0.5 on this set", which suggests it started from π0.5
+  (https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ_dagger_intv).
 
 **9. Tray fill and placing-stage takeovers** (`analysis/12_tray_fill.py`,
 `analysis/13_tray_takeovers.py`, `results/tray_fill.csv`, `results/tray_takeovers.csv`)
@@ -167,9 +180,9 @@ the success folder. Citation in the README. We publish only derived numbers
 - Exploratory, seen after the fact across 6 groups: placing-stage takeover
   share by tray row 81.1% (row 1), 78.9% (row 2), 93.3% (row 3); by tray
   round from 65.0% (round 5) to 97.5% (rounds 2 and 4). Possible reasons for
-  the round differences, none chosen: box placement, session or day, and
-  the operator's threshold for stepping in, since a takeover is a human
-  judgement.
+  the round differences, none chosen: box placement (partly answered under
+  "Open questions", six tray rounds), session or day, and the operator's
+  threshold for stepping in, since a takeover is a human judgement.
 
 **10. The main claim without the nearest-demo stage** (`analysis/14_stage_check.py`,
 `results/stage_check.csv`, figure by `analysis/05_figure.py`)
@@ -424,6 +437,16 @@ the success folder. Citation in the README. We publish only derived numbers
 - What differed between the six tray rounds of the rollouts? The
   placing-stage takeover share ranges from 65.0% to 97.5% between rounds
   (`results/tray_takeovers.csv`). A question for Dream Machines.
+  Partial answer, box position: their dataset page says the first tray was
+  at the evaluation position and the other five had varied box positions and
+  orientations
+  (https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ_dagger_intv).
+  Placing takeovers in the first right-alone phase were 31 of 40 in the
+  first round, and 24, 39, 34, 40 and 26 of 40 in the others
+  (`results/before_takeover.csv`). The first round is inside the range of
+  the others, so box position alone does not clearly explain the
+  differences. This assumes the rollouts are stored in recording order.
+  Session or day and the operator's threshold for stepping in stay open.
 
 ## Related work
 

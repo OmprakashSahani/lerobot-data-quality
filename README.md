@@ -303,7 +303,7 @@ have been seen.
 - Handover: in the rollouts the right-close to left-open gap is 1.10 s (median, 237 rollouts), matching the demos' 1.06 s (198 demos); takeovers come after the handover, not during it (`analysis/06_handover.py`, `results/handover.csv`).
 - Release: 2.5% of 285 takeovers follow a right-gripper release in the 2 s before, against 2.6% expected at the same stage in ordinary driving (difference -0.2%, 95% CI -1.2% to +0.8%; Wilcoxon p = 0.43, declared main test) (`analysis/08_release.py`, `results/release.csv`).
 - Exploratory pattern, not a tested claim: the right arm moves faster than ordinary driving at the same stage from 2 s to 0.5 s before a takeover (speed percentile 0.589) and slower in the last 0.5 s (0.460) (`analysis/07_hesitation.py`, `analysis/08_release.py`, `results/release.csv`). This should not be read as "the arm speeds up before a takeover". Step 13 finds it slower, and the difference comes from the comparison group, not the speed measure: with the same step 7 speed 0.5-1.0 s before the onset, the takeover's percentile is 0.584 [0.554, 0.613] against stage-matched ordinary frames but 0.377 [0.334, 0.418] against rollouts at the same moment of the same phase (`results/before_takeover.csv`). "Ordinary" leaves out the 3 s before every onset, which removes most of the early, fast part of the placing phase; step 13's same-moment comparison is the fairer one.
-- Across the eight training sets behind the blog's success rates (descriptive, no test): none of hours, coverage of the policy's states or handover timing orders the eight success rates; e.g. 1h HQ + interventions (1.69 h) reaches 87.5% and 10h Gello (9.53 h) 30.0%. With 8 confounded points this is descriptive only (`analysis/10_dataset_measures.py`, `results/datasets.csv`).
+- Across the eight training sets behind the blog's success rates (descriptive, no test): none of hours, coverage of the policy's states or handover timing orders the eight success rates; e.g. 1h HQ + interventions (1.69 h) reaches 87.5% and 10h Gello (9.53 h) 30.0%. With 8 confounded points this is descriptive only (`analysis/10_dataset_measures.py`, `results/datasets.csv`). The blog also reports a ninth data result, which we left out: the 21h policy trained for 5k more steps on 1h HQ, 36/40 (90%, [section 2.8](https://dream-machines.eu/blog/pi05-fine-tuning)). It has two training stages on two datasets, so it is not one training set that can be compared with the other eight. The 87.5% (35/40) of 1h HQ + interventions is for the standard box position; with diverse box positions the blog reports 19/40 (48%), against 21/200 (11%) for 1h HQ alone ([section 2.9](https://dream-machines.eu/blog/pi05-fine-tuning#dagger)). These are the blog's numbers, not ours.
 - Tray fill (step 11, declared main test): the number of parts already in the destination tray, counted on the first top-camera frame, shows no clear link to a placing-stage takeover (AUC 0.550 [0.462, 0.636], Mann-Whitney p = 0.32, level 0.0045; only 40 rollouts without one, so power is low). The camera tray count is wrong for some rollouts (e.g. 13 for episodes 13-15, found in step 13), but position in the tray round gives the same conclusion (AUC 0.561 [0.475, 0.645] against 0.550 [0.462, 0.636]). Exploratory, seen after the fact: the placing-stage takeover share ranges from 65.0% to 97.5% between the six tray rounds (`analysis/13_tray_takeovers.py`, `results/tray_takeovers.csv`).
 - Open questions are in [RESEARCH.md](RESEARCH.md).
 
@@ -372,6 +372,9 @@ at commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`
 ## Limits
 
 - One task, one policy: the result may not carry over to other tasks or policies.
+- With eight partly nested training sets and 40 to 120 evaluation rollouts
+  each (the blog's numbers), the comparison of training sets cannot show
+  what predicts success.
 - Joint states for coverage: coverage is measured on the 14 standardised
   joint positions, which weights every joint equally; no gripper-position
   (URDF) view of coverage yet (step 13 uses the URDF only for its movement
@@ -389,6 +392,12 @@ at commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`
   recording sessions (placing-stage takeover share 65.0% to 97.5%,
   `results/tray_takeovers.csv`), so takeovers are a noisy measure of policy
   quality.
+- Box position was not the same in all rollouts: the first tray was at the
+  evaluation position, the other five had varied box positions and
+  orientations ([dataset page](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ_dagger_intv)).
+  Step 13's same-round check covers differences between rounds: speed 0.234
+  [0.192, 0.279], distance 0.590 [0.536, 0.640]
+  (`results/before_takeover.csv`).
 - Takeovers mark predicted failures: in HG-DAgger a person intervenes when
   the policy is about to fail, so a takeover is a judgement, not an observed failure.
   Dream Machines say they "intervened whenever the policy was about to make
