@@ -1,7 +1,7 @@
 import numpy as np
 
 from robot_data_quality.placing import midrank_percentile
-from robot_data_quality.reference import (StagePool, equal_weight_reading, flip_reading,
+from robot_data_quality.reference import (StagePool, coverage_reading, equal_weight_reading, flip_reading,
                                           weighted_midrank_percentile)
 
 
@@ -45,3 +45,14 @@ def test_equal_weight_reading():
     assert equal_weight_reading(0.30, 0.49).startswith("counting frames")
     assert equal_weight_reading(0.45, 0.55).startswith("no clear difference")
     assert equal_weight_reading(0.51, 0.60).startswith("matching by stage")
+
+
+def test_coverage_reading_in_its_fixed_order():
+    assert coverage_reading((0.51, 0.57), (0.43, 0.49)) == "no difference that matters"  # band comes first
+    assert coverage_reading((0.60, 0.70), (0.55, 0.65)) == "mixed"  # further, but more demos nearby
+    assert coverage_reading((0.30, 0.40), (0.35, 0.45)) == "mixed"  # closer, but fewer demos nearby
+    assert coverage_reading((0.60, 0.70), (0.45, 0.55)) == "less covered"
+    assert coverage_reading((0.45, 0.55), (0.30, 0.40)) == "less covered"
+    assert coverage_reading((0.30, 0.40), (0.45, 0.55)) == "better covered"
+    assert coverage_reading((0.45, 0.55), (0.60, 0.70)) == "better covered"
+    assert coverage_reading((0.45, 0.60), (0.45, 0.55)) == "inconclusive"
