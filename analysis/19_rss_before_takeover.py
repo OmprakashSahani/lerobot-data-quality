@@ -1,6 +1,10 @@
 """Step 17: does the robot also move more slowly just before a takeover on
 another robot and three other tasks?
 
+Outcome: not testable with this data and method. After Part A no task was
+left: battery (30) and bottle cap (27) have fewer than 40 takeovers, and
+Hanoi failed the blank check (0.463 [0.443, 0.485]). Part B was never run.
+
 Data: Cocoyawn32/Challenge-phase1-dataset (CC BY-NC 4.0), same pinned commit
 as step 16 (robot_data_quality.rss), success-and-hil-data only. 60 Hz.
 
@@ -67,7 +71,7 @@ A task goes on only if it passes 1 and 4 and has at least 40 takeovers left.
 If 3 fails, everything stops: the method cannot find a result we know.
 Nothing is tuned to make a check pass.
 
-PART B: ONLY AFTER PART A WAS REVIEWED (not coded yet).
+PART B: DECLARED, NEVER RUN (no task was left after Part A).
 One test per task that passed. Mid-rank speed percentile per takeover, mean,
 95% bootstrap interval, two-sided Wilcoxon against 0.5. These are tests 15
 to 17 at most; level 0.05 / 17 = 0.0029 for all, even if fewer tasks are
@@ -86,6 +90,39 @@ Checks, intervals only, no tests; they do not change the verdicts:
   control at t, not at t + 0.5 s. If the result changes a lot, part of it
   comes from our own rule, and we say so.
 
+ADDED AFTER PART A WAS SEEN. Intervals only, no new tests; no task can come
+back. Hanoi's blank check came out slightly slow, and step 13 used a similar
+rule (comparisons still running at t + 0.5 s). How much does the rule add?
+A. Dream Machines, the published step 13 result, with step 13's own
+   definitions (analysis/15): all 194 placing takeovers, its phase clock and
+   its three measures. First reproduce speed 0.336, distance 0.715 and height
+   0.486; stop if they differ. Then the same with these comparison groups:
+   1. as published: phase still running AND policy in control at t + 0.5 s
+   2. phase running at t only; policy in control at t + 0.5 s
+   3. phase running at t + 0.5 s; policy in control at t only
+   4. both at t only
+   Reported: mean, 95% interval, median group size, and how many comparison
+   rollouts each part of the rule removes per takeover (median), counted
+   from group 4.
+   Reading, fixed before running, with group 4, for speed and distance
+   separately:
+   - the interval excludes 0.5 on the same side as before and the mean is at
+     least 0.08 from 0.5: the step 13 finding stands
+   - the interval excludes 0.5 but the mean is closer than 0.08: it stands,
+     but weaker, and README must say so
+   - the interval contains 0.5: the finding depends on our rule, and README
+     must be corrected (also if it changes side)
+   In every case the published number stays, as the one declared in advance,
+   with the group 4 number next to it.
+   Noted before running: with policy control needed only at t, the group also
+   holds rollouts whose own takeover is less than 0.5 s away. If slowing
+   before takeovers is real, they pull groups 3 and 4 towards 0.5.
+B. Hanoi's blank check, with no new gripper event needed only up to t and
+   policy control needed only at t. Same moments as in Part A, so only the
+   rule changes. Without the rule this check gives about 0.5 almost
+   automatically, so it shows how much our rule adds, not that the method is
+   then correct.
+
 LIMITS: joint speed is not gripper speed in mm/s; the success folder is a
 filtered set; people decide when to take over, so this does not show it was
 needed; with about 40 takeovers only a large effect can be seen, so a small
@@ -102,14 +139,17 @@ import numpy as np
 import pandas as pd
 
 from robot_data_quality.data import load
-from robot_data_quality.datasets import ROLLOUTS
-from robot_data_quality.handover import LEFT_GRIP, RIGHT_GRIP
+from robot_data_quality.datasets import DEMOS, ROLLOUTS
+from robot_data_quality.handover import (LEFT_GRIP, PHASES, RIGHT_GRIP, FirstPhase, first_phase, gripper_phases,
+                                         thresholds)
+from robot_data_quality.kinematics import Chain, urdf_path
 from robot_data_quality.moments import (Matcher, Moment, Speeds, find_moment, gripper_threshold, gripper_track,
                                         speed_percentile, start_pose_share)
-from robot_data_quality.placing import backward_speed
+from robot_data_quality.placing import (backward_speed, comparison_group, leave_one_out_slots, midrank_percentile,
+                                        slot_row_column, window_measures)
 from robot_data_quality.rss import (FPS, MODE, REPO_ID, REVISION, STATE, SUCCESS, TASKS, commander_takeovers, download,
                                     label_runs, read_motion)
-from robot_data_quality.stats import bootstrap_ci
+from robot_data_quality.stats import bootstrap_ci, finding_after_change
 from robot_data_quality.takeovers import episode_bounds
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
@@ -119,6 +159,9 @@ LEAD_S = {"insert-mouse-battery": 0.75}  # the window ends this long before t; 0
 MIN_GROUP, NEEDED = 10, 40
 POSE_LIMIT, POSE_SHARE = 0.2, 0.9
 BLANK_MOMENTS, BLANK_EPISODES, SEED = 10, 20, 0
+STEP13 = dict(speed=(0.336, "below"), horizontal_distance=(0.715, "above"), height=(0.486, None))  # published
+MEASURES = ("horizontal_distance", "height", "speed")  # order of window_measures
+EMPTIED = 1  # tray rounds as in analysis/13 and 15
 rows: list[dict] = []
 
 
@@ -289,7 +332,7 @@ def blank_check(task: str, eps: list[dict], prep: dict) -> bool:
     speeds = Speeds([None if e["teleop"] else backward_speed(e["state"][:, JOINTS], clock.lag, FPS) for e in eps], blocked)
     matcher = Matcher(tracks, pool)
     rng = np.random.default_rng(SEED)
-    means, moments, before_event = [], 0, 0
+    means, means_at_t, moments, before_event = [], [], 0, 0
     for i in pool:
         usable = []
         for t in range(1, tracks[i].policy + 1):
@@ -303,9 +346,13 @@ def blank_check(task: str, eps: list[dict], prep: dict) -> bool:
         picks = rng.choice(len(usable), size=min(BLANK_MOMENTS, len(usable)), replace=False)
         chosen = [usable[p] for p in picks]
         means.append(np.mean([speed_percentile(speeds, m, t, g, clock.reach, clock.window) for m, t, g in chosen]))
+        # Added after Part A: the same moments, comparisons needed at t only.
+        at_t = [(m, t, matcher.group(m, 0, clock.reach, clock.lag)) for m, t, _ in chosen]
+        means_at_t.append(np.mean([speed_percentile(speeds, m, t, g, clock.reach, clock.window) for m, t, g in at_t]))
         moments += len(chosen)
         before_event += sum(any(t - clock.hold < e.frame <= t + clock.ahead for e in tracks[i].events)
                             for _, t, _ in chosen)
+    prep["blank"] = np.array(means), np.array(means_at_t)
     add("4_blank", task, "episodes_without_teleop", len(pool))
     add("4_blank", task, "moments", moments)
     add("4_blank", task, "moments_near_own_next_event", before_event)
@@ -321,6 +368,101 @@ def blank_check(task: str, eps: list[dict], prep: dict) -> bool:
           f"at least {BLANK_EPISODES} episodes -> {'pass' if ok else 'FAIL'}")
     add("4_blank", task, "passed", int(ok))
     return ok
+
+
+def step13_rule() -> None:
+    """Added after Part A, check A: step 13's result with four comparison groups."""
+    info, frames, _ = load(ROLLOUTS.repo_id, extra_columns=("intervention",), revision=ROLLOUTS.revision)
+    _, demos, _ = load(DEMOS.repo_id, revision=DEMOS.revision)
+    fps, clock = info["fps"], Clock(info["fps"])
+    left_t, right_t = thresholds(np.stack(demos["observation.state"].to_numpy()))
+    state = np.stack(frames["observation.state"].to_numpy())
+    human = frames["intervention"].to_numpy(dtype=bool)
+    episode = frames["episode_index"].to_numpy()
+    xyz = Chain.from_file(urdf_path()).positions(state[:, 7:13])  # right tool0
+    speed = np.full(len(episode), np.nan)
+    phases, first_row, release = [], [], []
+    for a, b in episode_bounds(episode):
+        phase, _ = gripper_phases(state[a:b, LEFT_GRIP], state[a:b, RIGHT_GRIP], left_t, right_t, clock.hold)
+        p = first_phase(phase, human[a:b], "right_alone")
+        speed[a:b] = backward_speed(xyz[a:b], clock.lag, fps)
+        end = p.start + p.length if p else 0
+        released = p is not None and end < b - a and phase[end] == PHASES.index("after_release")
+        release.append(xyz[a + end - 1] if released else np.full(3, np.nan))
+        phases.append(p or FirstPhase(0, 0, 0.0, np.nan, False))
+        first_row.append(a + phases[-1].start)
+    counts = pd.read_csv(RESULTS / "tray_counts.csv", index_col="episode_index")["parts"]
+    tray_round = ((counts <= EMPTIED) & (counts.shift(1, fill_value=EMPTIED + 1) > EMPTIED)).cumsum()
+    tray_round = tray_round.reindex(np.unique(episode))
+    row, column = slot_row_column(tray_round.groupby(tray_round).cumcount())
+    slots = leave_one_out_slots(np.array(release), row, column, tray_round)
+    length, policy = (np.array([getattr(p, k) for p in phases], dtype=float) for k in ("length", "policy"))
+    takeovers = [(i, int(p.onset)) for i, p in enumerate(phases) if p.onset >= clock.window]
+
+    def measures(j: int, k: int) -> np.ndarray:
+        return window_measures(xyz, speed, slots[j], first_row[j] + k, clock.window)
+
+    print(f"\nADDED AFTER PART A WAS SEEN (intervals only, no new tests)\nA. step 13's result, {len(takeovers)} placing "
+          "takeovers: mean percentile [95% interval]")
+    names = {"1 as published": (clock.ahead, clock.ahead), "2 phase at t only": (0, clock.ahead),
+             "3 policy at t only": (clock.ahead, 0), "4 both at t only": (0, 0)}
+    sizes, result = {}, {}
+    for name, (phase_ahead, policy_ahead) in names.items():
+        groups = [comparison_group(i, k, length, policy, phase_ahead, policy_ahead) for i, k in takeovers]
+        sizes[name] = np.array([len(g) for g in groups])
+        pct = []
+        for (i, k), g in zip(takeovers, groups):
+            if len(g) >= MIN_GROUP:
+                own, ref = measures(i, k), np.array([measures(j, k) for j in g])
+                pct.append([midrank_percentile(own[c], ref[:, c]) for c in range(3)])
+        pct = np.array(pct)
+        for c, m in enumerate(MEASURES):
+            result[name, m] = (pct[:, c].mean(), *bootstrap_ci(pct[:, c], seed=SEED))
+            for k, v in zip(("mean", "low", "high"), result[name, m]):
+                add("A_step13_rule", "", f"{m}_{k}", v, name)
+        add("A_step13_rule", "", "n", len(pct), name)
+        add("A_step13_rule", "", "group_size_median", float(np.median(sizes[name])), name)
+        print(f"   {name:19s} n = {len(pct)}, group median {np.median(sizes[name]):5.1f}  " + "  ".join(
+            "{} {:.3f} [{:.3f}, {:.3f}]".format(m, *result[name, m]) for m in STEP13))
+        if name.startswith("1"):
+            saved = pd.read_csv(RESULTS / "before_takeover.csv").query("section == 'main' and metric == 'mean'")
+            saved = saved.set_index("group")["value"].astype(float)
+            same = len(pct) == 194 and all(round(result[name, m][0], 3) == v and np.isclose(result[name, m][0], saved[m])
+                                           for m, (v, _) in STEP13.items())
+            if not same:
+                print("STOP: step 13 is not reproduced")
+                add("A_step13_rule", "", "reproduced", 0)
+                save()
+                sys.exit(1)
+            print("   reproduced: same as published and as results/before_takeover.csv")
+            add("A_step13_rule", "", "reproduced", 1)
+    both = sizes["4 both at t only"]
+    for part, name in (("phase at t + 0.5 s", "3 policy at t only"), ("policy at t + 0.5 s", "2 phase at t only"),
+                       ("both together", "1 as published")):
+        removed = both - sizes[name]
+        print(f"   needing {part}: removes a median of {np.median(removed):.1f} comparison rollouts per takeover "
+              f"(range {removed.min()}-{removed.max()})")
+        add("A_step13_rule", "", "removed_median", float(np.median(removed)), part)
+    for m, (_, side) in STEP13.items():
+        if side:
+            reading = finding_after_change(*result["4 both at t only", m], side)
+            print(f"   reading for {m} (group 4): {reading}")
+            add("A_step13_rule", "", "reading", reading, m)
+
+
+def hanoi_blank_rule(prep: dict) -> None:
+    """Added after Part A, check B: the blank check without the t + 0.5 s rule, same moments."""
+    task = TASKS[2]
+    with_rule, at_t = prep["blank"]
+    print(f"B. {task} blank check, {len(at_t)} episodes, same moments:")
+    for name, x in (("rule at t + 0.5 s (Part A)", with_rule), ("rule at t only", at_t),
+                    ("difference (Part A minus t only)", with_rule - at_t)):
+        low, high = bootstrap_ci(x, seed=SEED)
+        print(f"   {name:33s} {x.mean():+.3f} [{low:+.3f}, {high:+.3f}]")
+        for k, v in (("mean", x.mean()), ("low", low), ("high", high)):
+            add("B_blank_rule", task, k, v, name)
+    print("   without the rule this check gives about 0.5 almost automatically: it shows how much the rule adds, "
+          "not that the method is then correct")
 
 
 def main() -> None:
@@ -343,8 +485,10 @@ def main() -> None:
                            f"{'pass' if blank_ok else 'FAIL'}; takeovers left {p['left']} (needs {NEEDED}) -> "
                            f"{'GOES ON' if go else 'DROPS OUT'}")
     print("\nPART A RESULT\n" + "\n".join(print_lines))
+    print("   closed: Part B was declared but never run")
+    step13_rule()
+    hanoi_blank_rule(prep[TASKS[2]])
     save()
-    print("PART A done; Part B waits for review")
 
 
 if __name__ == "__main__":

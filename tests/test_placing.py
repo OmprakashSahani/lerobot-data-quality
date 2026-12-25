@@ -120,3 +120,15 @@ def test_progress_ignores_frames_at_and_after_the_onset():
     changed[60:] = 99.0
     target = np.array([0.1, 0.2, 0.3])
     assert progress(xyz, target, 60, 50) == progress(changed, target, 60, 50)
+
+
+def test_comparison_group_with_separate_policy_time():
+    from robot_data_quality.placing import comparison_group
+
+    phase = [100, 60, 100, 60, 45]
+    policy = [100, np.inf, 60, 60, np.inf]
+    group = lambda ahead, policy_ahead=None: comparison_group(0, 50, phase, policy, ahead, policy_ahead).tolist()
+    assert group(25) == group(25, 25) == []
+    assert group(0, 25) == [1]  # phase needed at t only
+    assert group(25, 0) == [2]  # policy control needed at t only
+    assert group(0) == group(0, 0) == [1, 2, 3]  # rollout 4's phase is already over at t
