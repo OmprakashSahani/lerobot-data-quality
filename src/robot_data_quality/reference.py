@@ -92,3 +92,19 @@ def coverage_reading(distance: tuple[float, float], support: tuple[float, float]
     if -1 in sides:
         return "better covered"
     return "inconclusive"
+
+
+def least_covered(support: dict[str, float], distance: dict[str, float]) -> tuple[list[str], list[str]]:
+    """(phases with the lowest median support, phases with the highest median
+    distance); more than one name means a tie."""
+    low, high = min(support.values()), max(distance.values())
+    return [k for k, v in support.items() if v == low], [k for k, v in distance.items() if v == high]
+
+
+def thinness_reading(policy_support: float, demo_support: float) -> str:
+    """Why few demos are near the policy in a phase (step 18 f, fixed before
+    running). demo_support = the same median for the demos themselves, each
+    compared with the other demos."""
+    if demo_support > policy_support and demo_support >= 2 * policy_support:
+        return "the policy goes where the demos do not"
+    return "the demos themselves are spread out there"

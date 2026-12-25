@@ -49,6 +49,33 @@ d. Same task stage: every window frame ranked among all policy-controlled
 e. Coverage of all attempts over time since placing began: per 0.25 s from 0
    to 5 s, policy-controlled frames, median and quartiles over attempts.
 
+ADDED AFTER THE MAIN RESULT AND a-e WERE SEEN. Descriptive, no test. Outcome
+so far: reading 1, "no difference that matters"; c and d lean slightly
+towards less covered in support; e shows that coverage gets thinner during
+placing for all attempts, which the same-moment comparison cannot see.
+f. IS PLACING THE THINLY COVERED PART OF THE TASK? Phases from the grippers
+   alone, as in step 12 (analysis/14), 10 Hz. Placing (right_alone) is split
+   into the first 1.0 s after each such stretch began and the rest. Per
+   phase, policy-controlled frames only:
+   - distance and support: one mean per attempt, then median and quartiles
+     over attempts, and the number of attempts
+   - takeovers per policy minute, with step 12's method and intervals
+     (its published rates and intervals are reproduced first)
+   - the same two measures for the demos, each demo compared only with the
+     OTHER demos (distance: leave one demo out; support: minus the demo
+     itself, which is always within the radius)
+   READING, fixed before running f:
+   1. "Placing is the least covered part" only if, after its first 1.0 s,
+      placing has both the lowest median support and the highest median
+      distance of all phases under policy control. Otherwise say which phase is.
+   2. If the demos also have few other demos nearby in that phase, the
+      thinness comes from the demos being spread out there. If the demos have
+      clearly more (at least twice the median support), the policy goes where
+      the demos do not.
+   3. Whatever it shows, it is a pattern over a few phases. It cannot show
+      that thin coverage causes takeovers, because placing is also the most
+      precise part.
+
 LIMITS: only 194 of the 285 takeovers; joint and gripper positions only, not
 images; the robot is also slower and further from its slot, so a difference
 could come from being at another point of the path, not from poor demos;
@@ -66,11 +93,11 @@ import pandas as pd
 from robot_data_quality.coverage import DemoIndex
 from robot_data_quality.data import load
 from robot_data_quality.datasets import DEMOS, ROLLOUTS
-from robot_data_quality.handover import LEFT_GRIP, RIGHT_GRIP, first_phase, gripper_phases, thresholds
+from robot_data_quality.handover import LEFT_GRIP, PHASES, RIGHT_GRIP, first_phase, gripper_phases, thresholds
 from robot_data_quality.placing import comparison_group, midrank_percentile
-from robot_data_quality.reference import StagePool, coverage_reading
+from robot_data_quality.reference import StagePool, coverage_reading, least_covered, thinness_reading
 from robot_data_quality.stats import bootstrap_ci
-from robot_data_quality.takeovers import episode_bounds, label_frames, stage_matched_percentile
+from robot_data_quality.takeovers import episode_bounds, label_frames, stage_matched_percentile, takeover_onsets
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 MEASURES = ("distance", "support")
@@ -78,6 +105,8 @@ STEP, RADIUS, N_BINS, MIN_POOL = 5, 0.45, 20, 50  # as in analysis/03 and 21
 MIN_HOLD_S, WINDOW_S, AHEAD_S = 0.2, 0.5, 0.5  # as in analysis/15
 MIN_GROUP, MIN_GROUP_ROUND, EMPTIED = 10, 5, 1
 BIN_S, END_S = 0.25, 5.0
+FIRST_S = 1.0  # check f: placing is split here
+PLACING_FIRST, PLACING_REST = "placing, first 1.0 s", "placing, after 1.0 s"
 CHUNK = 5000  # frames per support query, keeps memory small
 rows: list[dict] = []
 
@@ -89,6 +118,33 @@ def add(section: str, group: str, values: dict) -> None:
 def summary(percentiles: np.ndarray) -> dict:
     low, high = bootstrap_ci(percentiles, seed=0)
     return dict(mean=percentiles.mean(), low=low, high=high, n=len(percentiles))
+
+
+def split_phases(state, episode, left_t: float, right_t: float, fps: float) -> np.ndarray:
+    """Phase name of every frame (step 12), with placing (right_alone) split
+    at FIRST_S after each right_alone stretch began."""
+    names = np.empty(len(state), dtype=object)
+    for a, b in episode_bounds(episode):
+        phase, _ = gripper_phases(state[a:b, LEFT_GRIP], state[a:b, RIGHT_GRIP], left_t, right_t,
+                                  int(round(MIN_HOLD_S * fps)))
+        change = np.r_[0, np.flatnonzero(np.diff(phase)) + 1]
+        since = np.arange(b - a) - np.repeat(change, np.diff(np.r_[change, b - a]))
+        name = np.array(PHASES, dtype=object)[phase]
+        placing = name == "right_alone"
+        name[placing] = np.where(since[placing] < FIRST_S * fps, PLACING_FIRST, PLACING_REST)
+        names[a:b] = name
+    return names
+
+
+def per_phase(phase, episode, values: dict) -> dict[str, dict]:
+    """Per phase: number of episodes, and quartiles over episodes of each episode's mean."""
+    frames = pd.DataFrame(dict(phase=phase, episode=episode, **values))
+    out = {}
+    for name, f in frames.groupby("phase"):
+        q = f.groupby("episode")[list(values)].mean().quantile([0.25, 0.5, 0.75])
+        out[name] = dict(episodes=f["episode"].nunique(), **{
+            f"{m}_{s}": q.loc[level, m] for m in values for s, level in (("q1", 0.25), ("median", 0.5), ("q3", 0.75))})
+    return out
 
 
 def main() -> None:
@@ -226,6 +282,65 @@ def main() -> None:
         d, s = q["distance"].to_numpy(), q["support"].to_numpy()
         print(f"   {b * BIN_S:.2f}-{(b + 1) * BIN_S:.2f}  {f['episode'].nunique():6d}    {d[1]:.3f} [{d[0]:.3f}, {d[2]:.3f}]  "
               f"{s[1]:5.1f} [{s[0]:.1f}, {s[2]:.1f}]")
+
+    # ---- f. Added after a-e were seen: coverage and takeover rate per phase.
+    phase = split_phases(state, episode, left_t, right_t, fps)
+    onsets = takeover_onsets(rollouts)
+    n_ep = episode.max() + 1
+    rng = np.random.default_rng(0)  # one generator, phases in step 12's order, so its intervals come out the same
+
+    def rate(names: tuple[str, ...]) -> dict | None:
+        """Takeovers per policy minute as in analysis/14, None without policy time."""
+        minutes = np.bincount(episode[pool_rows][np.isin(phase[pool_rows], names)], minlength=n_ep) / (fps / STEP * 60)
+        count = np.bincount(episode[onsets][np.isin(phase[onsets], names)], minlength=n_ep)
+        if not minutes.sum():
+            return None
+        boot = []
+        for _ in range(2000):
+            i = rng.integers(0, n_ep, n_ep)
+            boot.append(count[i].sum() / minutes[i].sum() if minutes[i].sum() else np.nan)
+        low, high = np.nanpercentile(boot, [2.5, 97.5])
+        return dict(takeovers=int(count.sum()), policy_minutes=minutes.sum(), rate=count.sum() / minutes.sum(),
+                    rate_low=low, rate_high=high)
+
+    rates = {name: rate((PLACING_FIRST, PLACING_REST) if name == "right_alone" else (name,)) for name in PHASES}
+    step12 = pd.read_csv(RESULTS / "stage_check.csv").query("section == 'phase_rate_ci'").set_index("group")
+    for name, line in step12.iterrows():
+        r = rates[name]
+        if not np.allclose([r["rate"], r["rate_low"], r["rate_high"]], line[["value", "ci_low", "ci_high"]].astype(float),
+                           rtol=1e-4, atol=1e-5):
+            raise SystemExit(f"STOP: step 12's rate for {name} is not reproduced")
+    rates.update({name: rate((name,)) for name in (PLACING_FIRST, PLACING_REST)})
+    under_policy = per_phase(phase[pool_rows], episode[pool_rows], {m: cover[m][pool_rows] for m in MEASURES})
+    demo_episode = demos["episode_index"].to_numpy()
+    others = np.concatenate([index.support(part, RADIUS) for part in np.array_split(demo_state[at10], 8)]) - 1
+    in_demos = per_phase(split_phases(demo_state, demo_episode, left_t, right_t, fps)[at10], demo_episode[at10],
+                         dict(distance=index.leave_one_episode_out(), support=others))
+    print("\nf. (added later) per phase, policy-controlled frames, 10 Hz: median [quartiles] over attempts; step 12's "
+          "rates reproduced\n   phase                 attempts support           distance              takeovers, "
+          "minutes, per minute     | demos: n  support           distance")
+    for name in ("before_pick", "left_holding", "both_holding", PLACING_FIRST, PLACING_REST, "after_release"):
+        p, d, r = under_policy[name], in_demos[name], rates[name]
+        add("f_phase_policy", name, dict(**p, **r))
+        add("f_phase_demos", name, d)
+        cells = [f"{x['support_median']:5.1f} [{x['support_q1']:.1f}, {x['support_q3']:.1f}]".ljust(18)
+                 + f"{x['distance_median']:.3f} [{x['distance_q1']:.3f}, {x['distance_q3']:.3f}]" for x in (p, d)]
+        print(f"   {name:21s} {p['episodes']:5d}  {cells[0]}  {r['takeovers']:3d}, {r['policy_minutes']:5.2f}, {r['rate']:5.1f} "
+              f"[{r['rate_low']:.1f}, {r['rate_high']:.1f}]".ljust(105) + f"| {d['episodes']:3d}  {cells[1]}")
+    left_out = sorted((set(under_policy) | set(in_demos)) - {PLACING_FIRST, PLACING_REST, *PHASES[:3], "after_release"})
+    print(f"   phases not shown: {left_out or 'none'}")
+    lowest, furthest = least_covered({k: v["support_median"] for k, v in under_policy.items()},
+                                     {k: v["distance_median"] for k, v in under_policy.items()})
+    is_placing = lowest == furthest == [PLACING_REST]
+    print(f"   1. lowest median support: {', '.join(lowest)}; highest median distance: {', '.join(furthest)} -> placing after "
+          f"its first 1.0 s is {'' if is_placing else 'NOT '}the least covered part")
+    add("f_reading", "", dict(lowest_support=" / ".join(lowest), highest_distance=" / ".join(furthest),
+                              placing_least_covered=int(is_placing)))
+    for name in dict.fromkeys(lowest + furthest):
+        why = thinness_reading(under_policy[name]["support_median"], in_demos[name]["support_median"])
+        add("f_reading", name, dict(thinness=why))
+        print(f"   2. {name}: median support {under_policy[name]['support_median']:.2f} under the policy, "
+              f"{in_demos[name]['support_median']:.2f} in the demos -> {why}")
 
     pd.DataFrame(rows).to_csv(RESULTS / "coverage_same_moment.csv", index=False)
     print(f"\nwrote {RESULTS / 'coverage_same_moment.csv'}")
