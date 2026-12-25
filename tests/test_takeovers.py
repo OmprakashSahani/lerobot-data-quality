@@ -147,3 +147,21 @@ def test_intervals():
 
 def test_episode_bounds():
     assert episode_bounds(np.array([0, 0, 0, 1, 2, 2])) == [(0, 3), (3, 4), (4, 6)]
+
+
+def test_ordinary_exclusions_explain_exactly_the_policy_frames_that_are_not_ordinary():
+    from robot_data_quality.takeovers import label_frames, ordinary_exclusions
+
+    rng = np.random.default_rng(0)
+    human = [np.repeat(rng.integers(0, 2, 8), rng.integers(5, 80, 8)).astype(bool) for _ in range(20)]
+    human.append(np.zeros(60, dtype=bool))
+    frames = pd.DataFrame({"episode_index": np.repeat(np.arange(21), [len(h) for h in human]),
+                           "frame_index": np.concatenate([np.arange(len(h)) for h in human]),
+                           "intervention": np.concatenate(human)})
+    why = ordinary_exclusions(frames, fps=10)
+    policy = ~frames["intervention"].to_numpy()
+    ordinary = (label_frames(frames, fps=10, pre_takeover_s=2.0) == "ordinary").to_numpy()
+    assert ordinary.any()
+    assert (ordinary[policy] == ~why.any(axis=1).to_numpy()[policy]).all()
+    assert why["no_takeover"].to_numpy()[-60:].all()
+    assert (why["before_takeover"] & why["after_return"]).any()  # reasons can overlap
