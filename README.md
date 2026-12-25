@@ -337,6 +337,7 @@ uv run python analysis/16_timeline.py           # writes results/timeline.csv, r
 uv run python analysis/17_carry_takeovers.py    # writes results/carry_takeovers.csv
 uv run python analysis/18_rss_data_check.py     # writes results/rss_data_check.csv (downloads about 356 MB of tables)
 uv run python analysis/19_rss_before_takeover.py  # writes results/rss_before_takeover.csv
+uv run python analysis/20_paper_figure_3.py     # writes results/paper_figure_3.pdf and .png
 uv run pytest
 ```
 

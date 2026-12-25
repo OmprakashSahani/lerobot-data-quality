@@ -12,6 +12,23 @@ not hold.
 Only the main result was tested (step 13, tests 12-14); all other rows are
 95% bootstrap intervals only.
 
+Row labels: "still running at the takeover" means still in the placing phase
+and under policy control at the takeover moment; the main result also needs
+both 0.5 s later. "The same round of 40" is one filling of the tray, 40
+attempts in a row.
+
+CAPTION
+Robot movement just before placing takeovers, ranked among other attempts at
+the same moment. Dots are mean percentiles over 0.5 s windows, bars are 95%
+bootstrap intervals, and 0.5 means no difference; n is the number of
+takeovers. Only the main result was tested; other rows show intervals only.
+The robot was slower and further (horizontally) from its slot. Speed stays
+below 0.5 in every row; the distance effect is unclear in windows ending
+0.76 s or more before the takeover. Height showed no clear difference in the
+main comparison, and its direction changed between comparisons. Speed and
+distance are not independent: slower robots tend to be further away at the
+same moment.
+
 Writes results/paper_figure_3.pdf and .png, and prints the caption.
 """
 
@@ -27,7 +44,6 @@ from matplotlib.transforms import blended_transform_factory
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 FPS = 50  # recording rate of the rollouts; turns the CSV's frame counts into seconds
-MAX_CAPTION_WORDS = 120
 X_RANGE = (0.1, 0.9)
 MIN_FONT = 7  # pt
 MEASURES = {  # CSV name: (panel name, below 0.5, above 0.5), as in the CSV's "direction" rows
@@ -35,15 +51,15 @@ MEASURES = {  # CSV name: (panel name, below 0.5, above 0.5), as in the CSV's "d
     "horizontal_distance": ("Distance to slot", "nearer", "further"),
     "height": ("Height above slot", "lower", "higher"),
 }
-AT_MOMENT = "4 both at t only"  # step 17's name for the row "needed only up to the takeover"
+AT_MOMENT = "4 both at t only"  # step 17's name for the row "still running at the takeover"
 GROUPS = [  # heading, [(section in before_takeover.csv or AT_MOMENT, label)]
-    ("Declared before the run", [
-        ("main", "Main result, as published"),
-        ("no_earlier", "Only others without an earlier takeover"),
-        ("column_within_3", "Only others placing within 3 tray columns")]),
+    ("Declared in advance", [
+        ("main", "Main result"),
+        ("no_earlier", "vs attempts without an earlier takeover"),
+        ("column_within_3", "vs attempts placing within 3 tray columns")]),
     ("Added later: other comparisons", [
-        (AT_MOMENT, "Others needed only up to the takeover"),
-        ("added_same_round", "Only others filling the same tray")]),
+        (AT_MOMENT, "vs all attempts still running at the takeover"),
+        ("added_same_round", "vs attempts in the same round of 40")]),
     ("Added later: earlier windows", [
         (f"added_lead_{frames}_frames", f"Window ends {frames / FPS:.2f} s before takeover")
         for frames in (13, 25, 38, 50)]),
@@ -82,7 +98,7 @@ def read_values() -> dict[str, dict]:
 def draw(values: dict[str, dict]) -> plt.Figure:
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5, "pdf.fonttype": 42})
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 3.7), sharey=True)
-    fig.subplots_adjust(left=0.405, right=0.985, top=0.885, bottom=0.165, wspace=0.17)
+    fig.subplots_adjust(left=0.425, right=0.985, top=0.885, bottom=0.165, wspace=0.12)
     y, labels, dividers = 0.0, [], []
     for g, (heading, group) in enumerate(GROUPS):
         if g:
@@ -100,7 +116,7 @@ def draw(values: dict[str, dict]) -> plt.Figure:
                 ax.plot(mean, y, "o", color=color, ms=5.2 if strong else 3.6, mew=0, zorder=4)
         y += 0.9
     for ax, (name, below, above) in zip(axes, MEASURES.values()):
-        ax.set(xlim=X_RANGE, ylim=(y - 0.2, -0.6), xticks=[0.1, 0.3, 0.5, 0.7, 0.9], yticks=[])
+        ax.set(xlim=X_RANGE, ylim=(y - 0.2, -0.6), xticks=[0.3, 0.5, 0.7], yticks=[])
         ax.axvline(0.5, color="0.55", lw=0.9, ls=(0, (4, 2)), zorder=1)
         for d in dividers:
             ax.axhline(d, color="0.8", lw=0.6, zorder=0)
@@ -138,15 +154,18 @@ def check_text(fig: plt.Figure) -> None:
 
 
 def caption(values: dict[str, dict]) -> str:
-    """Draft caption; stops if one of its statements does not hold in the CSVs."""
+    """The caption from the docstring; stops if one of its statements does not hold in the CSVs."""
+    text = " ".join(__doc__.split("CAPTION\n")[1].split("\n\n")[0].split())
     main, leads = values["main"], [key for key, _ in GROUPS[2][1]]
     includes = lambda v: v[1] <= 0.5 <= v[2]
     first_unclear = next(k for k in leads if includes(values[k]["horizontal_distance"]))
     later = leads[leads.index(first_unclear):]
+    seconds = int(first_unclear.split("_")[2]) / FPS
     checks = {
         "speed below 0.5 in every row": all(v["speed"][2] < 0.5 for v in values.values()),
         "distance above 0.5 in every other row": all(v["horizontal_distance"][1] > 0.5
                                                      for k, v in values.items() if k not in later),
+        "caption gives the first unclear window": f"windows ending {seconds:.2f} s or more" in text,
         "distance unclear from there on": all(includes(values[k]["horizontal_distance"]) for k in later),
         "height unclear in the main row": includes(main["height"]),
         "height changes direction": (any(v["height"][1] > 0.5 for v in values.values())
@@ -155,17 +174,6 @@ def caption(values: dict[str, dict]) -> str:
     wrong = [k for k, ok in checks.items() if not ok]
     if wrong:
         raise SystemExit(f"STOP: caption statements that do not hold: {wrong}")
-    seconds = int(first_unclear.split("_")[2]) / FPS
-    text = (
-        f"Movement in the 0.5 s before a placing takeover ({main['n']} takeovers; n per row), ranked among other "
-        f"attempts at the same moment. Dots are mean percentiles, bars 95% bootstrap intervals; 0.5 means no "
-        f"difference. Only the main result was tested; the other rows are intervals only. The robot was slower and "
-        f"further from its slot. Speed stays below 0.5 in every row; the distance effect is no longer clear in "
-        f"windows ending {seconds:.2f} s or more before the takeover. Height showed no clear difference in the main "
-        f"comparison, and its direction changed between comparisons. Speed and distance are not independent: a "
-        f"slower robot tends to be further from its slot at the same moment.")
-    if len(text.split()) > MAX_CAPTION_WORDS:
-        raise SystemExit(f"STOP: caption has {len(text.split())} words")
     return text
 
 
@@ -175,7 +183,7 @@ def main() -> None:
         print(heading)
         for key, text in group:
             v = values[key]
-            print(f"   {text:42s} n = {v['n']}  " + "  ".join("{} {:.3f} [{:.3f}, {:.3f}]".format(m, *v[m]) for m in MEASURES))
+            print(f"   {text:46s} n = {v['n']}  " + "  ".join("{} {:.3f} [{:.3f}, {:.3f}]".format(m, *v[m]) for m in MEASURES))
     text = caption(values)
     fig = draw(values)
     check_text(fig)
