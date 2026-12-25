@@ -65,6 +65,8 @@ D. Pool 4: as pool 3, but every other attempt gets the same total weight in a
      two causes cannot be fully separated
    - entirely above 0.5: matching by stage is the main cause
    This is the last check for this question, whatever it shows.
+   Outcome: 0.491 [0.461, 0.522], contains 0.5. No single cause explains the
+   gap; README and RESEARCH.md were corrected.
 
 Limits: the split in B compares different attempts too, because those still
 placing after 2.28 s are the ones without an early takeover. B describes time

@@ -116,9 +116,12 @@ the success folder. Citation in the README. We publish only derived numbers
   With the same speed 0.5-1.0 s before the onset, the takeover's percentile
   is 0.584 [0.554, 0.613] against stage-matched ordinary frames but 0.377
   [0.334, 0.418] against rollouts at the same moment of the same phase
-  (`results/before_takeover.csv`). "Ordinary" leaves out the 3 s before
-  every onset, which removes most of the early, fast part of the placing
-  phase.
+  (`results/before_takeover.csv`). Between these two lie 0.534
+  [0.505, 0.564] against all policy frames at the same stage and 0.491
+  [0.461, 0.522] with every attempt weighted equally
+  (`results/paper_figure_4.csv`). The earlier reason given here, that
+  "ordinary" leaves out the early, fast part of placing, was wrong and was
+  corrected after this check; see result 11.
 - Duration-based hover (longest stretch below the demo median speed) failed
   its episode 8 check (1.0 s, pass at 1.5 s), so it was not compared.
 
@@ -265,10 +268,22 @@ the success folder. Citation in the README. We publish only derived numbers
   against the step 13 comparison group (188 takeovers) but 0.584
   [0.554, 0.613] against the step 7 stage-matched ordinary frames (194).
 - Why result 7 and this result point opposite ways: the comparison group,
-  not the speed measure. "Ordinary" in steps 7/8 leaves out the 3 s before
-  every onset, which removes most of the early, fast part of the placing
-  phase. Comparing rollouts at the same moment of the same phase is the
-  fairer comparison.
+  not the speed measure, and no single cause
+  (`analysis/21_paper_figure_4.py`, `results/paper_figure_4.csv`; intervals
+  only). Same speed, 0.5-1.0 s before the onset: 0.584 [0.554, 0.613]
+  against "ordinary" frames at the same stage; 0.534 [0.505, 0.564] against
+  all policy frames at that stage; 0.491 [0.461, 0.522] with every other
+  attempt weighted equally (paired difference -0.043 [-0.045, -0.040]);
+  0.377 [0.334, 0.418] against attempts at the same moment.
+- Reading fixed before the last check: at the same stage there is no clear
+  difference, and matching by stage and counting single frames cannot be
+  fully separated. The last step also changes how attempts are ranked (one
+  mean speed each).
+- Corrected: the earlier reason, that "ordinary" leaves out most of the
+  early, fast part of placing, was wrong. It passed its own rule ("ordinary"
+  keeps 11.8% of the frames before 2.28 s and 17.4% after, and the arm is
+  faster before), but leaving frames out explains only part of the
+  difference.
 - Reading: just before a placing takeover the policy moves more slowly than
   other rollouts at the same moment of the same phase, and its gripper is
   slightly further from the slot. Speed and distance are not independent
