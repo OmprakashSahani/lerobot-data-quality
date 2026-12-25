@@ -467,9 +467,13 @@ sizes: `analysis/09_datasets.py`).
 | [DreamMachines/actuator_unboxing_1h_HQ_dagger_intv](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ_dagger_intv) | `dd5e2f7aa60e3df8a5449ccf4bb60298e2216ae8` | blog row "1h HQ + interventions" |
 
 Step 16 (labels and timing) and step 17 (also joint and gripper states;
-`src/robot_data_quality/rss.py`):
+`src/robot_data_quality/rss.py`). Source: the official dataset,
+[Posttraining-RFM-RSS2026/Challenge-phase1-dataset](https://huggingface.co/datasets/Posttraining-RFM-RSS2026/Challenge-phase1-dataset)
+(commit `71c595336c336b50afb08ebb17c206d8625b5606`), CC BY-NC 4.0. We used a
+copy of it,
 [Cocoyawn32/Challenge-phase1-dataset](https://huggingface.co/datasets/Cocoyawn32/Challenge-phase1-dataset)
-at commit `556506262139557297a0ba6af8a745816ad5502b`, CC BY-NC 4.0.
+at commit `556506262139557297a0ba6af8a745816ad5502b`. The 1,013 files we used
+have the same checksums in both (checked on 2026-12-25).
 
 Robot model: `urdf/follower/TRLC-DK1-Follower.urdf` from
 [robot-learning-co/trlc-dk1](https://github.com/robot-learning-co/trlc-dk1)
@@ -544,8 +548,9 @@ The unboxing data belongs to Dream Machines; this repository contains only
 code, derived numbers and figures.
 
 Steps 16 and 17 use the
-[RSS 2026 challenge Phase 1 dataset](https://huggingface.co/datasets/Cocoyawn32/Challenge-phase1-dataset)
-under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). We
+[RSS 2026 challenge Phase 1 dataset](https://huggingface.co/datasets/Posttraining-RFM-RSS2026/Challenge-phase1-dataset)
+under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), read
+from a copy (see [Data](#data-pinned-revisions)). We
 publish only derived numbers from it (counts, times and summary values), not
 its data. Citation, as given on
 the dataset card:

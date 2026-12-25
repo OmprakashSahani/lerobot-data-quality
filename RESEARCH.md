@@ -28,9 +28,14 @@ frame of each rollout, and step 12 looks at 10 top and right-wrist frames
 15 and 17 use the TRLC-DK1 follower URDF (robot-learning-co/trlc-dk1, Apache-2.0,
 commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
 
-Steps 16 and 17: Cocoyawn32/Challenge-phase1-dataset
+Steps 16 and 17: the official RSS 2026 challenge dataset,
+Posttraining-RFM-RSS2026/Challenge-phase1-dataset
+(https://huggingface.co/datasets/Posttraining-RFM-RSS2026/Challenge-phase1-dataset),
+commit `71c595336c336b50afb08ebb17c206d8625b5606`, CC BY-NC 4.0, 60 Hz. We
+used a copy of it, Cocoyawn32/Challenge-phase1-dataset
 (https://huggingface.co/datasets/Cocoyawn32/Challenge-phase1-dataset), commit
-`556506262139557297a0ba6af8a745816ad5502b`, CC BY-NC 4.0, 60 Hz. Step 16
+`556506262139557297a0ba6af8a745816ad5502b`. The 1,013 files we used have the
+same checksums in both (checked on 2026-12-25). Step 16
 read labels and timing only; step 17 also read joint and gripper states of
 the success folder. Citation in the README. We publish only derived numbers
 (counts, times and summary values), not its data.
