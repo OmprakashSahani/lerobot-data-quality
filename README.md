@@ -25,12 +25,13 @@ rollouts at the same moment of the same phase, and its gripper is slightly
 further from the slot. Over the last 0.5 s before the onset, the takeover's
 percentile among rollouts still under policy control is 0.336 for speed
 (95% interval 0.295 to 0.378) and 0.715 for horizontal distance to the slot
-(0.677 to 0.751), 194 takeovers. This holds against attempts at the same
-moment: in the window 0.5-1.0 s before the takeover, against all frames at
-the same task stage with every attempt weighted equally, there is no clear
-difference in speed (0.491, 0.461 to 0.522). Within the same tray round, speed stays low
-(0.234, 0.192 to 0.279) but the distance effect shrinks a lot (0.590, 0.536
-to 0.640), so part of it reflects differences between rounds. Speed and
+(0.677 to 0.751), 194 takeovers. This is measured against attempts at
+the same moment. Against all frames at the same task stage, with every
+attempt weighted equally, there is no clear difference in speed 0.5-1.0 s
+before the takeover (0.491, 0.461 to 0.522). Within the same tray round,
+speed stays low (0.234, 0.192 to 0.279) but the distance effect shrinks a
+lot (0.590, 0.536 to 0.640), so part of it reflects differences between
+rounds. Speed and
 distance are not independent evidence: an arm that moves more slowly is, at
 the same moment, further from its slot. The differences are small in real
 units (median 81.1 against 87.5 mm/s, 22.5 against 14.2 mm), so this is not
