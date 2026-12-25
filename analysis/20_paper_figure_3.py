@@ -22,17 +22,15 @@ Robot movement just before placing takeovers, ranked among other attempts at
 the same moment. Dots are mean percentiles over 0.5 s windows, bars are 95%
 bootstrap intervals, and 0.5 means no difference; n is the number of
 takeovers. Only the main result was tested; other rows show intervals only.
-The robot was slower and further (horizontally) from its slot. Speed stays
-below 0.5 in every row; the distance effect is unclear in windows ending
-0.76 s or more before the takeover. Height showed no clear difference in the
-main comparison, and its direction changed between comparisons. Speed and
-distance are not independent: slower robots tend to be further away at the
-same moment.
+The robot was slower (a) and further (horizontally) from its slot (b). Speed
+stays below 0.5 in every row; the distance effect is unclear in windows
+ending 0.76 s or more before the takeover. Height (c) showed no clear
+difference in the main comparison, and its direction changed between
+comparisons. Speed and distance are not independent: slower robots tend to be
+further away at the same moment.
 
 Writes results/paper_figure_3.pdf and .png, and prints the caption.
 """
-
-from pathlib import Path
 
 import matplotlib
 
@@ -42,9 +40,10 @@ import numpy as np
 import pandas as pd
 from matplotlib.transforms import blended_transform_factory
 
-from robot_data_quality.figures import check_text
+from robot_data_quality.figures import (DASHES, LEFT_ARROW, REFERENCE, RESULTS, RIGHT_ARROW, WIDE, above, below,
+                                        check_numbers, check_rows, clean_axes, dot_and_interval, panel_name, save,
+                                        use_style)
 
-RESULTS = Path(__file__).resolve().parents[1] / "results"
 FPS = 50  # recording rate of the rollouts; turns the CSV's frame counts into seconds
 X_RANGE = (0.1, 0.9)
 MEASURES = {  # CSV name: (panel name, below 0.5, above 0.5), as in the CSV's "direction" rows
@@ -97,9 +96,9 @@ def read_values() -> dict[str, dict]:
 
 
 def draw(values: dict[str, dict]) -> plt.Figure:
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5, "pdf.fonttype": 42})
-    fig, axes = plt.subplots(1, 3, figsize=(7.2, 3.7), sharey=True)
-    fig.subplots_adjust(left=0.425, right=0.985, top=0.885, bottom=0.165, wspace=0.12)
+    use_style()
+    fig, axes = plt.subplots(1, 3, figsize=(WIDE, 4.0), sharey=True)
+    fig.subplots_adjust(left=0.372, right=0.985, top=0.885, bottom=0.155, wspace=0.12)
     y, labels, dividers = 0.0, [], []
     for g, (heading, group) in enumerate(GROUPS):
         if g:
@@ -111,30 +110,28 @@ def draw(values: dict[str, dict]) -> plt.Figure:
             strong = key == "main"
             labels.append((y, f"{text} (n = {values[key]['n']})", "strong" if strong else "row"))
             for ax, m in zip(axes, MEASURES):
-                mean, low, high = values[key][m]
-                color = "black" if strong else "0.35"
-                ax.plot([low, high], [y, y], color=color, lw=2.2 if strong else 1.3, solid_capstyle="butt", zorder=3)
-                ax.plot(mean, y, "o", color=color, ms=5.2 if strong else 3.6, mew=0, zorder=4)
+                dot_and_interval(ax, y, *values[key][m], strong)
         y += 0.9
-    for ax, (name, below, above) in zip(axes, MEASURES.values()):
+    for ax, letter, (name, lower, higher) in zip(axes, "abc", MEASURES.values()):
+        clean_axes(ax)
         ax.set(xlim=X_RANGE, ylim=(y - 0.2, -0.6), xticks=[0.3, 0.5, 0.7], yticks=[])
-        ax.axvline(0.5, color="0.55", lw=0.9, ls=(0, (4, 2)), zorder=1)
+        ax.axvline(0.5, color=REFERENCE, lw=0.9, ls=DASHES, zorder=1)
         for d in dividers:
             ax.axhline(d, color="0.8", lw=0.6, zorder=0)
-        ax.set_title(name, fontsize=8, fontweight="bold", pad=13)
-        up = ax.get_xaxis_transform()
-        ax.text(0.5, 1.015, "no difference", transform=up, ha="center", va="bottom", fontsize=7, color="0.3")
-        ax.text(0.3, -0.085, f"\N{LEFTWARDS ARROW} {below}", transform=up, ha="center", va="top")
-        ax.text(0.7, -0.085, f"{above} \N{RIGHTWARDS ARROW}", transform=up, ha="center", va="top")
-        ax.tick_params(axis="x", labelsize=7, length=2.5, width=0.6)
-        ax.spines[["top", "left", "right"]].set_visible(False)
-        ax.spines["bottom"].set_linewidth(0.6)
+        panel_name(ax, letter, name, points=17)
+        above(ax, 0.5, "no difference")
+        below(ax, 0.25, f"{LEFT_ARROW} {lower}", points=23)
+        below(ax, 0.75, f"{higher} {RIGHT_ARROW}", points=23)
     rows_at = blended_transform_factory(fig.transFigure, axes[0].transData)
     for y_label, text, kind in labels:
         axes[0].text(0.005 if kind == "heading" else 0.018, y_label, text, transform=rows_at, ha="left", va="center",
                      fontweight="normal" if kind == "row" else "bold")
-    middle = (axes[0].get_position().x0 + axes[2].get_position().x1) / 2
-    fig.text(middle, 0.02, "Mean percentile among other attempts at the same moment", ha="center", va="bottom")
+    below(axes[1], 0.5, "Mean percentile among other attempts at the same moment", points=38)
+
+    order = [key for _, group in GROUPS for key, _ in group]
+    for ax, m in zip(axes, MEASURES):
+        check_rows(ax, [values[key][m] for key in order])
+    check_numbers(fig, [f"n = {values[key]['n']}" for key in order])
     return fig
 
 
@@ -146,7 +143,10 @@ def caption(values: dict[str, dict]) -> str:
     first_unclear = next(k for k in leads if includes(values[k]["horizontal_distance"]))
     later = leads[leads.index(first_unclear):]
     seconds = int(first_unclear.split("_")[2]) / FPS
+    letter = dict(zip(MEASURES, "abc"))  # as drawn
     checks = {
+        "letters match the panels": all(words in text for words in (
+            f"slower ({letter['speed']})", f"from its slot ({letter['horizontal_distance']})", f"Height ({letter['height']})")),
         "speed below 0.5 in every row": all(v["speed"][2] < 0.5 for v in values.values()),
         "distance above 0.5 in every other row": all(v["horizontal_distance"][1] > 0.5
                                                      for k, v in values.items() if k not in later),
@@ -171,9 +171,7 @@ def main() -> None:
             print(f"   {text:46s} n = {v['n']}  " + "  ".join("{} {:.3f} [{:.3f}, {:.3f}]".format(m, *v[m]) for m in MEASURES))
     text = caption(values)
     fig = draw(values)
-    check_text(fig)
-    fig.savefig(RESULTS / "paper_figure_3.pdf", metadata={"CreationDate": None})
-    fig.savefig(RESULTS / "paper_figure_3.png", dpi=300, facecolor="white")
+    save(fig, "paper_figure_3")
     print(f"\nCaption ({len(text.split())} words):\n{text}\n\nwrote {RESULTS / 'paper_figure_3.pdf'} and .png")
 
 

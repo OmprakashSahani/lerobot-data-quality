@@ -413,6 +413,7 @@ tables and, for step 11, the rollouts' top-camera videos are
 downloaded to the Hugging Face cache; nothing from the videos is committed.
 Steps 13, 15 and 17 download the robot URDF at a pinned commit to
 `~/.cache/robot_data_quality/`.
+The paper figures need the free font package `fonts-liberation`.
 
 ```bash
 uv sync
