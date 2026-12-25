@@ -123,6 +123,20 @@ B. Hanoi's blank check, with no new gripper event needed only up to t and
    automatically, so it shows how much our rule adds, not that the method is
    then correct.
 
+Outcome of A and B: the step 13 finding stands for speed and distance. The
+rule explains about a third of Hanoi's shift (0.013 of 0.037). Possible
+causes of the rest, read from the code and NOT tested:
+a. The 10 moments are averaged per episode first, so episodes with few
+   usable moments count more per moment. With equal weights the t-only check
+   would be 0.5 by construction, but only if b were fixed as well.
+b. A blank episode's gripper event counts once it has lasted 0.2 s before
+   the moment; the comparisons' events come from their whole first policy
+   stretch. A new event in the last 0.2 s is therefore missed on one side
+   only.
+Seen after Part A, nothing changed: battery's left gripper starts at one of
+two levels, the lower one just below the threshold, so small movements could
+create false events and split the comparison groups (start values in the CSV).
+
 LIMITS: joint speed is not gripper speed in mm/s; the success folder is a
 filtered set; people decide when to take over, so this does not show it was
 needed; with about 40 takeovers only a large effect can be seen, so a small
@@ -276,6 +290,14 @@ def prepare(task: str, eps: list[dict]) -> dict:
         for k, v in (("median", np.median(n)), ("min", min(n)), ("max", max(n))):
             add("2_matching", task, f"events_per_episode_{name}", float(v), k)
     print(f"   starting levels (left, right above threshold): {dict(Counter(t.first for t in tracks))}")
+    for arm, column in enumerate((LEFT_GRIP, RIGHT_GRIP)):  # added after Part A was seen
+        start = np.array([e["state"][0, column] for e in eps])
+        for above in (False, True):
+            chosen = start[[t.first[arm] == above for t in tracks]]
+            group = f"{('left', 'right')[arm]} {'above' if above else 'below'} threshold"
+            add("2_matching", task, "start_episodes", len(chosen), group)
+            if len(chosen):
+                add("2_matching", task, "start_value_median", float(np.median(chosen)), group)
     takeovers = [i for i, e in enumerate(eps) if e["first"]]
     later = sum(e["any"] and not e["first"] for e in eps)
     print(f"   episodes with a takeover {sum(e['any'] for e in eps)}, of which {later} had lost policy control before it")
