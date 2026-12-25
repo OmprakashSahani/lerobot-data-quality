@@ -443,6 +443,7 @@ uv run python analysis/22_paper_figure_4_plot.py  # writes results/paper_figure_
 uv run python analysis/23_coverage_same_moment.py  # writes results/coverage_same_moment.csv
 uv run python analysis/24_paper_figure_1.py     # writes results/paper_figure_1.pdf and .png
 uv run python analysis/25_paper_figure_2.py     # writes results/paper_figure_2.pdf and .png
+uv run python analysis/26_paper_table_1.py      # writes results/paper_table_1.tex
 uv run pytest
 ```
 
