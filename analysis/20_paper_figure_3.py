@@ -22,12 +22,12 @@ Robot movement just before placing takeovers, ranked among other attempts at
 the same moment. Dots are mean percentiles over 0.5 s windows, bars are 95%
 bootstrap intervals, and 0.5 means no difference; n is the number of
 takeovers. Only the main result was tested; other rows show intervals only.
-The robot was slower and further (horizontally) from its slot. Speed stays
-below 0.5 in every row; the distance effect is unclear in windows ending
-0.76 s or more before the takeover. Height showed no clear difference in the
-main comparison, and its direction changed between comparisons. Speed and
-distance are not independent: slower robots tend to be further away at the
-same moment.
+The robot was slower (a) and further (horizontally) from its slot (b). Speed
+stays below 0.5 in every row; the distance effect is unclear in windows
+ending 0.76 s or more before the takeover. Height (c) showed no clear
+difference in the main comparison, and its direction changed between
+comparisons. Speed and distance are not independent: slower robots tend to be
+further away at the same moment.
 
 Writes results/paper_figure_3.pdf and .png, and prints the caption.
 """
@@ -143,7 +143,10 @@ def caption(values: dict[str, dict]) -> str:
     first_unclear = next(k for k in leads if includes(values[k]["horizontal_distance"]))
     later = leads[leads.index(first_unclear):]
     seconds = int(first_unclear.split("_")[2]) / FPS
+    letter = dict(zip(MEASURES, "abc"))  # as drawn
     checks = {
+        "letters match the panels": all(words in text for words in (
+            f"slower ({letter['speed']})", f"from its slot ({letter['horizontal_distance']})", f"Height ({letter['height']})")),
         "speed below 0.5 in every row": all(v["speed"][2] < 0.5 for v in values.values()),
         "distance above 0.5 in every other row": all(v["horizontal_distance"][1] > 0.5
                                                      for k, v in values.items() if k not in later),
