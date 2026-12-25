@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from robot_data_quality.takeovers import (
+    episode_bounds,
     intervals,
     label_frames,
     stage_matched_percentile,
@@ -142,3 +143,7 @@ def test_intervals():
     assert intervals(np.array([True, True])) == [(0, 2)]
     assert intervals([0, 0]) == []
     assert intervals([]) == []
+
+
+def test_episode_bounds():
+    assert episode_bounds(np.array([0, 0, 0, 1, 2, 2])) == [(0, 3), (3, 4), (4, 6)]

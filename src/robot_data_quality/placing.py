@@ -1,5 +1,5 @@
-"""Placing-stage helpers: tray slot grid, pre-onset movement measures, and the
-comparison group of a placing-stage takeover.
+"""Movement before a takeover: tray slot grid (step 13), leave-one-out target
+point (step 15), pre-onset measures and the comparison group.
 
 Tray grid: 3 rows x 15 columns. The slot of a rollout is its position in
 its tray round (0-39; the tray is filled in a fixed order): row =
@@ -52,6 +52,30 @@ def leave_one_out_slots(points, rows, columns, groups) -> np.ndarray:
     return slots
 
 
+def leave_one_out_median(points) -> np.ndarray:
+    """Target (n, 3) of every item: the median per coordinate of the OTHER
+    items' points. Items with a NaN point are never used but still get a target."""
+    points = np.asarray(points, dtype=float)
+    has_point = ~np.isnan(points).any(axis=1)
+    targets = np.full(points.shape, np.nan)
+    for i in range(len(points)):
+        use = has_point.copy()
+        use[i] = False
+        if use.any():
+            targets[i] = np.median(points[use], axis=0)
+    return targets
+
+
+def progress(xyz, target, end: int, n_frames: int) -> float:
+    """How much closer to `target` the point got before `end`: distance at
+    frame end - n_frames minus distance at frame end - 1. Uses no frame at or
+    after `end`. Positive = got closer."""
+    if end - n_frames < 0:
+        raise ValueError("window starts before the episode")
+    first, last = np.asarray(xyz, dtype=float)[[end - n_frames, end - 1]]
+    return float(np.linalg.norm(first - target) - np.linalg.norm(last - target))
+
+
 def backward_speed(xyz, lag: int, fps: float) -> np.ndarray:
     """Speed (n,) of a point at each frame from frame i - lag to frame i, so
     it uses no later frame. NaN for the first `lag` frames."""
@@ -73,10 +97,11 @@ def window_measures(xyz, speed, slot, end: int, n_frames: int) -> np.ndarray:
 
 
 def comparison_group(i: int, t: int, phase_frames, policy_frames, ahead: int) -> np.ndarray:
-    """Rollouts other than i whose first right_alone phase is still running
-    and still under policy control at frame t + ahead of that phase.
+    """Rollouts other than i whose first phase of the studied kind
+    (right_alone in step 13, left_holding in step 15) is still running and
+    still under policy control at frame t + ahead of that phase.
 
-    phase_frames[j] = length of rollout j's first right_alone phase;
+    phase_frames[j] = length of rollout j's phase;
     policy_frames[j] = frames from that phase's start to the first
     human-controlled frame (inf if none). All counted from the phase start.
     """

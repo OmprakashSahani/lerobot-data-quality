@@ -2,7 +2,8 @@ import numpy as np
 
 import pytest
 
-from robot_data_quality.handover import PHASES, boundaries, debounce, gripper_releases, handover_events
+from robot_data_quality.handover import (PHASES, boundaries, debounce, first_phase, gripper_releases,
+                                         handover_events, policy_handover, thresholds)
 
 
 def _signal(spans: list[tuple[int, float]]) -> np.ndarray:
@@ -118,3 +119,50 @@ def test_boundaries_with_a_failed_pick_and_a_second_release():
 def test_boundaries_raises_if_a_stage_is_missing():
     with pytest.raises(ValueError, match="after_release"):
         boundaries(_phases(("before_pick", 1), ("left_holding", 1), ("both_holding", 1), ("right_alone", 1)))
+
+
+def _human(n: int, *spans: tuple[int, int]) -> np.ndarray:
+    human = np.zeros(n, dtype=bool)
+    for a, b in spans:
+        human[a:b] = True
+    return human
+
+
+def test_thresholds_are_half_the_holding_level():
+    state = np.zeros((10, 14))
+    state[5:, 6], state[5:, 13] = 0.9, 0.8
+    assert thresholds(state) == pytest.approx((0.45, 0.4))
+
+
+CARRY = _phases(("before_pick", 5), ("left_holding", 10), ("both_holding", 4), ("right_alone", 6))
+
+
+def test_first_phase_with_a_takeover_inside():
+    p = first_phase(CARRY, _human(25, (12, 20)), "left_holding")
+    assert (p.start, p.length, p.policy, p.onset, p.earlier) == (5, 10, 7, 7, False)
+
+
+def test_first_phase_human_already_in_control_at_the_start():
+    # Control began before the phase, returned, and a second takeover starts inside it.
+    p = first_phase(CARRY, _human(25, (3, 7), (12, 14)), "left_holding")
+    assert (p.policy, p.onset, p.earlier) == (0, 7, True)
+
+
+def test_first_phase_ignores_later_phases():
+    phase = _phases(("before_pick", 5), ("left_holding", 3), ("open_mid_task", 2), ("left_holding", 5))
+    p = first_phase(phase, _human(15, (12, 15)), "left_holding")
+    assert (p.start, p.length, p.policy) == (5, 3, 7)
+    assert np.isnan(p.onset)  # the takeover is in the second grasp
+    assert first_phase(phase, _human(15), "right_alone") is None
+    assert first_phase(phase, _human(15), "left_holding").policy == np.inf
+
+
+def test_policy_handover():
+    assert policy_handover(CARRY, _human(25)) == 17  # right closes at 15, left opens at 19
+    assert policy_handover(CARRY, _human(25, (0, 5))) == 17  # human only before the phase
+    assert policy_handover(CARRY, _human(25, (20, 25))) == 17  # human only after the handover
+    assert policy_handover(CARRY, _human(25, (19, 25))) is None  # human as the left opens
+    failed = _phases(("left_holding", 3), ("open_mid_task", 2), ("left_holding", 3), ("both_holding", 2),
+                     ("right_alone", 2))
+    assert policy_handover(failed, _human(12)) is None  # first grasp did not lead to the handover
+    assert policy_handover(CARRY[:19], _human(19)) is None  # left never opens

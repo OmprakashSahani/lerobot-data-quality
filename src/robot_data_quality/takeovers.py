@@ -41,6 +41,13 @@ def takeover_onsets(frames: pd.DataFrame) -> np.ndarray:
     return np.flatnonzero((active & ~previous).to_numpy())
 
 
+def episode_bounds(episode) -> list[tuple[int, int]]:
+    """[start, end) row positions of every episode; rows sorted by episode."""
+    episode = np.asarray(episode)
+    starts = np.flatnonzero(np.r_[True, episode[1:] != episode[:-1]])
+    return list(zip(starts, np.r_[starts[1:], len(episode)]))
+
+
 def intervals(flags) -> list[tuple[int, int]]:
     """[start, end) positions of every run of True, e.g. of human control."""
     change = np.diff(np.r_[0, np.asarray(flags, dtype=bool).astype(int), 0])
