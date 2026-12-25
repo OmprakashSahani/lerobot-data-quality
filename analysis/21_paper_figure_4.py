@@ -110,8 +110,9 @@ def main() -> None:
     _, demos, commit_d = load(DEMOS.repo_id, revision=DEMOS.revision)
     fps = info["fps"]
     print(f"demos    {DEMOS.repo_id} @ {commit_d}\nrollouts {ROLLOUTS.repo_id} @ {commit_r}")
-    published = pd.read_csv(RESULTS / "before_takeover.csv").set_index(["section", "metric", "group"])["value"]
-    split_s = float(published["0_reproduce", "t_q2"].iloc[0])
+    step13 = pd.read_csv(RESULTS / "before_takeover.csv", keep_default_na=False)
+    published = {(r.section, r.metric, r.group): r.value for r in step13.itertuples()}
+    split_s = float(published["0_reproduce", "t_q2", ""])
 
     demo_state = np.stack(demos["observation.state"].to_numpy())
     left_t, right_t = thresholds(demo_state)
@@ -215,7 +216,7 @@ def main() -> None:
               f"{d['pool_size_median']:.0f} frames; {d['takeovers_with_some_frames_unranked']} takeovers with some "
               f"frames unranked (pool below {MIN_POOL})")
         if name.startswith("1"):
-            old = [float(published["added_step7_speed_0.5_1.0s", k, "stage_matched"].iloc[0]) for k in ("mean", "low", "high")]
+            old = [float(published["added_step7_speed_0.5_1.0s", k, "stage_matched"]) for k in ("mean", "low", "high")]
             if not np.allclose(old, result["1"]):
                 print(f"STOP: the published {old[0]:.3f} is not reproduced")
                 add("C_pools", "", dict(reproduced=0))
