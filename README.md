@@ -103,7 +103,8 @@ in steps 8, 9 and 11, and three in step 13, each reported against a
 Bonferroni level for the tests run up to that point. The level for the 8
 tests in this table was applied after they were run; six tests (steps 8, 9,
 11 and the three in step 13) declared theirs (0.05/9, 0.05/10, 0.05/11 and
-0.05/14) before running. Step 14 is descriptive and adds no test.
+0.05/14) before running. Step 14 is descriptive, and step 15 stopped before
+its two declared tests, so neither adds a test.
 
 ## Movement before placing takeovers (step 13)
 
@@ -183,6 +184,34 @@ rollouts, and the policy in 46. In all 194 placing takeovers, the person
 kept control until then. In 7 of the 46, a person took over afterwards and
 the right gripper released a second time under human control.
 
+Takeovers by the stage they start in: 20 pick, 59 carry, 3 pass, 194 place,
+9 after the release. "Carry" only means that the left gripper alone was
+closed: most of these 59 start right after the grasp (step 15).
+
+## Carry takeovers (step 15): not testable with this data
+
+From `analysis/17_carry_takeovers.py`, `results/carry_takeovers.csv`. We
+asked whether step 13's result also holds for the left gripper: does it move
+more slowly just before a carry takeover than in other rollouts at the same
+moment? The rules were committed before the run, and they needed at least 40
+takeovers with 1.0 s or more of the phase before them.
+
+All 59 carry takeovers were reproduced, but 43 of them start within 1.0 s of
+the left gripper closing (median 0.60 s). That left 16, so the test was not
+run and no movement before these takeovers was computed. The question is not
+testable with this data.
+
+Exploratory, seen after that count (timing only, no test): takeovers per
+minute of policy control while the left gripper first holds the part.
+
+| Part of the phase | Takeovers | Policy minutes | Per minute | 95% CI |
+|---|---:|---:|---:|---|
+| first 1.0 s | 43 | 3.28 | 13.09 | [9.43, 17.15] |
+| rest of the phase | 16 | 16.00 | 1.00 | [0.55, 1.49] |
+
+The 1.0 s cut was fixed before the run, but for a different purpose (the
+window of a progress measure). Timing alone does not show the cause.
+
 ## What else we checked
 
 - Handover: in the rollouts the right-close to left-open gap is 1.10 s (median, 237 rollouts), matching the demos' 1.06 s (198 demos); takeovers come after the handover, not during it (`analysis/06_handover.py`, `results/handover.csv`).
@@ -197,7 +226,7 @@ the right gripper released a second time under human control.
 Requires [uv](https://docs.astral.sh/uv/). `meta/info.json`, the parquet
 tables and, for step 11, the rollouts' top-camera videos are
 downloaded to the Hugging Face cache; nothing from the videos is committed.
-Step 13 downloads the robot URDF at a pinned commit to
+Steps 13 and 15 download the robot URDF at a pinned commit to
 `~/.cache/robot_data_quality/`.
 
 ```bash
@@ -219,6 +248,7 @@ uv run python analysis/12_tray_fill.py          # writes results/tray_counts.csv
 uv run python analysis/13_tray_takeovers.py     # writes results/tray_takeovers.csv
 uv run python analysis/15_before_takeover.py    # writes results/before_takeover.csv
 uv run python analysis/16_timeline.py           # writes results/timeline.csv, results/timeline_summary.csv
+uv run python analysis/17_carry_takeovers.py    # writes results/carry_takeovers.csv
 uv run pytest
 ```
 
@@ -252,7 +282,7 @@ at commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`
 - Joint states for coverage: coverage is measured on the 14 standardised
   joint positions, which weights every joint equally; no gripper-position
   (URDF) view of coverage yet (step 13 uses the URDF only for its movement
-  measures). Images are used only to count parts in the tray and for
+  measures, step 15 only for its handover point). Images are used only to count parts in the tray and for
   spot checks.
 - Gripper phases cannot tell a drop from a placement: a part dropped while
   carrying counts as "after release", and as "put down" in step 14.
