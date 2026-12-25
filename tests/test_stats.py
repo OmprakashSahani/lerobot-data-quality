@@ -45,3 +45,14 @@ def test_wilson_interval():
     assert np.isclose(low, 0.2366, atol=1e-4) and np.isclose(high, 0.7634, atol=1e-4)
     assert wilson_interval(0, 40)[0] == 0.0
     assert np.isclose(wilson_interval(40, 40)[1], 1.0)
+
+
+def test_rate_ci():
+    from robot_data_quality.stats import rate_ci
+
+    # Every rollout has the same rate: no spread at all.
+    assert rate_ci([1, 2, 3], [2, 4, 6]) == (0.5, 0.5, 0.5)
+    # Pooled rate, not the mean of the per-rollout rates; the interval contains it.
+    rate, low, high = rate_ci([0, 1, 4, 0, 1], [1, 1, 2, 5, 1])
+    assert rate == 0.6
+    assert 0 <= low < rate < high

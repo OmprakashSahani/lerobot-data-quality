@@ -2,6 +2,9 @@
 takeover (onset in the left_holding phase) than in other rollouts at the
 same moment?
 
+Outcome: not testable with this data. Part A left 16 takeovers, 40 were
+needed (rule 4), so Part B was declared but never run.
+
 Already seen before these rules were set:
 - Step 13's result for placing takeovers: the right gripper is slower just
   before them (speed percentile 0.336, analysis/15).
@@ -32,7 +35,10 @@ PART A, timing and gates only (no speed, progress or distance before t):
    run only the speed test.
 4. If fewer than 40 takeovers are left, stop.
 
-PART B, run only after Part A was reviewed. Measures, left tool0:
+PART B: DECLARED, NEVER RUN (too few takeovers after Part A). No speed,
+progress or distance before a takeover was computed. The rules below are
+kept as they were committed before Part A ran.
+Measures, left tool0:
 - Speed: mean over [t - 0.5 s, t), backward difference over 0.1 s.
   Below 0.5 = slower than the comparison group.
 - Progress: distance to the target 1.0 s before t, minus distance at the
@@ -65,6 +71,13 @@ How it is read, fixed now, if speed or progress HOLDS:
 - whole interval above 0.5: "slower and behind the others".
 - otherwise: "slower; waiting cannot be ruled out".
 
+EXPLORATORY, SEEN AFTER PART A (timing only, intervals, no test):
+takeovers per minute of policy control in the first left_holding phase, for
+the first 1.0 s and for the rest of the phase. Exposure and bootstrap as in
+analysis/14: frames under policy control at 10 Hz, rollouts resampled. The
+1.0 s cut was fixed before the run, but for a different purpose (the
+progress window). Timing alone does not show the cause.
+
 Limits: speed and progress are not independent (a slower arm also makes less
 progress); a takeover does not show it was needed; about 59 takeovers, so a
 small effect can be missed; the left arm may stand still near the handover
@@ -86,6 +99,7 @@ from robot_data_quality.handover import (LEFT_GRIP, PHASES, RIGHT_GRIP, first_ph
                                          policy_handover, thresholds)
 from robot_data_quality.kinematics import URDF_COMMIT, Chain, urdf_path
 from robot_data_quality.placing import comparison_group, leave_one_out_median
+from robot_data_quality.stats import rate_ci
 from robot_data_quality.takeovers import episode_bounds, takeover_onsets
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
@@ -95,6 +109,7 @@ AHEAD_S, MIN_T_S = 0.5, 1.0
 MIN_GROUP, MIN_TAKEOVERS = 10, 40
 EXPECTED_CARRY = 59  # analysis/14 and 16
 GATE_SHARE = 0.25
+STEP = 5  # policy time counted on 10 Hz frames, as in analysis/14
 
 
 def main() -> None:
@@ -117,7 +132,8 @@ def main() -> None:
         rows.append(dict(section=section, metric=metric, group=group, value=value))
 
     # ---- Per rollout: first left_holding phase and the policy's own handover.
-    carry_onsets, placing_t, per = 0, [], []
+    carry_onsets, placing_t, per, exposure = 0, [], [], []
+    frame_index = rollouts["frame_index"].to_numpy()
     for a, b in episode_bounds(episode):
         phase, _ = gripper_phases(state[a:b, LEFT_GRIP], state[a:b, RIGHT_GRIP], left_t, right_t, min_frames)
         own_onsets = onsets[(onsets >= a) & (onsets < b)] - a
@@ -129,6 +145,14 @@ def main() -> None:
         if p is None:
             print(f"STOP: rollout {episode[a]} has no left_holding phase")
             sys.exit(1)
+        counted = ~human[a:b] & (frame_index[a:b] % STEP == 0)  # policy control, 10 Hz
+        since = np.arange(b - a) - p.start
+        in_phase = (since >= 0) & (since < p.length)
+        early = since < MIN_T_S * fps
+        per_minute = 60 * fps / STEP
+        exposure.append([(counted & in_phase & early).sum() / per_minute,
+                         (counted & in_phase & ~early).sum() / per_minute,
+                         (counted & (phase == PHASES.index("left_holding"))).sum() / per_minute])
         mid = policy_handover(phase, human[a:b])
         per.append(dict(episode=int(episode[a]), first=a, **p._asdict(), handover=np.nan if mid is None else mid))
     per = pd.DataFrame(per).set_index("episode")
@@ -206,8 +230,25 @@ def main() -> None:
     # ---- 4. Enough takeovers?
     enough = len(kept) >= MIN_TAKEOVERS
     print(f"\n4. {len(kept)} takeovers left, at least {MIN_TAKEOVERS} needed: {'enough' if enough else 'STOP, too few'}")
+    print("Part B was declared but never run: not testable with this data")
+
+    # ---- Exploratory, seen after Part A: takeover rate in the first second and after it.
+    minutes = np.array(exposure)
+    onset = per["onset"].to_numpy()  # nan = no carry takeover; every one of the 59 is in the first phase
+    events = [onset < MIN_T_S * fps, onset >= MIN_T_S * fps, ~np.isnan(onset)]
+    print("\nExploratory, seen after Part A: takeovers per minute of policy control "
+          "[95% bootstrap interval over rollouts]")
+    for name, e, m in zip(("first 1.0 s", "rest of the phase", "all left_holding (check: analysis/14)"),
+                          events, minutes.T):
+        rate, low, high = rate_ci(e, m)
+        print(f"   {name:38s} {rate:6.2f} [{low:.2f}, {high:.2f}]   {int(e.sum())} takeovers, "
+              f"{m.sum():.2f} policy minutes")
+        for metric, value in (("takeovers_per_policy_minute", rate), ("ci_low", low), ("ci_high", high),
+                              ("takeovers", int(e.sum())), ("policy_minutes", m.sum())):
+            add("exploratory_rate", metric, value, name)
+
     pd.DataFrame(rows).to_csv(RESULTS / "carry_takeovers.csv", index=False)
-    print(f"\nPART A done, wrote {RESULTS / 'carry_takeovers.csv'}. Part B waits for review.")
+    print(f"\nwrote {RESULTS / 'carry_takeovers.csv'}")
 
 
 if __name__ == "__main__":
