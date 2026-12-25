@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 
 from robot_data_quality.placing import (backward_speed, comparison_group, fit_grid, grid_position,
-                                        leave_one_out_slots, midrank_percentile, slot_row_column,
-                                        window_measures)
+                                        leave_one_out_median, leave_one_out_slots, midrank_percentile, progress,
+                                        slot_row_column, window_measures)
 
 ORIGIN, U, V = np.array([0.3, -0.2, 0.05]), np.array([0.0, 0.02, 0.0]), np.array([0.03, 0.0, 0.001])
 
@@ -95,3 +95,28 @@ def test_comparison_group():
 def test_midrank_percentile():
     assert midrank_percentile(2.0, [1, 2, 3, 4]) == pytest.approx(0.375)
     assert midrank_percentile(9.0, [1, 2]) == 1.0
+
+
+def test_leave_one_out_median():
+    points = np.array([[0, 0, 0], [1, 10, 0], [2, 20, 0], [100, 30, 0], [np.nan] * 3])
+    targets = leave_one_out_median(points)
+    assert targets[3].tolist() == [1, 10, 0]  # its own outlier is left out
+    assert targets[0].tolist() == [2, 20, 0]
+    assert targets[4].tolist() == [1.5, 15, 0]  # no point of its own: median of all four
+
+
+def test_progress():
+    xyz = np.zeros((10, 3))
+    xyz[:, 0] = np.arange(10)  # moves 1 m per frame along x
+    assert progress(xyz, np.array([20.0, 0, 0]), end=8, n_frames=5) == pytest.approx(4)  # frames 3 and 7
+    assert progress(xyz, np.array([-5.0, 0, 0]), end=8, n_frames=5) == pytest.approx(-4)
+    with pytest.raises(ValueError):
+        progress(xyz, np.zeros(3), end=3, n_frames=5)
+
+
+def test_progress_ignores_frames_at_and_after_the_onset():
+    xyz = np.random.default_rng(2).normal(size=(100, 3))
+    changed = xyz.copy()
+    changed[60:] = 99.0
+    target = np.array([0.1, 0.2, 0.3])
+    assert progress(xyz, target, 60, 50) == progress(changed, target, 60, 50)

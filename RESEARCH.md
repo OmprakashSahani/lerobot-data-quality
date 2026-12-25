@@ -24,8 +24,8 @@ The eight training sets behind the blog's success rates are pinned in
 State and action: 14 joint positions (6 joints and a gripper per arm).
 All analyses read the tables; step 11 also reads the first top-camera
 frame of each rollout, and step 12 looks at 10 top and right-wrist frames
-(videos stay in the Hugging Face cache and are never committed). Step 13
-uses the TRLC-DK1 follower URDF (robot-learning-co/trlc-dk1, Apache-2.0,
+(videos stay in the Hugging Face cache and are never committed). Steps 13
+and 15 use the TRLC-DK1 follower URDF (robot-learning-co/trlc-dk1, Apache-2.0,
 commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
 
 ## Done
@@ -277,11 +277,38 @@ commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
   released a second time under human control, so 46 is not a count of
   placements that were left alone.
 - Takeovers by the stage they start in: 20 pick, 59 carry, 3 pass, 194
-  place, 9 after the release. 28 rollouts have no takeover.
+  place, 9 after the release. 28 rollouts have no takeover. "Carry" only
+  means that the left gripper alone was closed: most of these 59 start right
+  after the grasp (result 13).
 - Median stage durations: pick 2.80 s, carry 6.08 s, pass 1.10 s, place
   6.01 s, after 4.04 s, human-controlled time included.
 - Limits: gripper signals cannot tell a drop from a placement, and the
   rollouts are a filtered set (only those rated 3-5 were exported).
+
+**13. Carry takeovers: not testable with this data**
+(`analysis/17_carry_takeovers.py`, `results/carry_takeovers.csv`)
+- Question: does result 11 also hold for the left gripper, i.e. does it move
+  more slowly just before a carry takeover than in other rollouts at the
+  same moment? Rules committed before the run: only takeovers at least 1.0 s
+  into the first left-holding phase, at least 10 comparison rollouts, and at
+  least 40 takeovers left.
+- All 59 carry takeovers reproduced, each in the first left-holding phase
+  with the policy in control until the onset. Time since the left gripper
+  closed: quartiles 0.34 / 0.60 / 1.02 s, range 0.06-5.02 s.
+- 43 of the 59 start within 1.0 s of the left gripper closing. 16 were left
+  and 40 were needed, so the test was not run and no speed, progress or
+  distance before a takeover was computed. The declared tests 15 and 16 do
+  not count; the project stays at 14.
+- The target gate passed: in 159 of 240 rollouts the policy did the whole
+  handover itself, and the left tool0 at the handover lies a median 10.3 mm
+  from the median of the others (limit 97.0 mm, a quarter of the 388.1 mm
+  from phase start to handover).
+- Exploratory, seen after Part A (timing only, no test): in the first
+  left-holding phase, 13.09 takeovers per minute of policy control
+  [9.43, 17.15] in the first 1.0 s (43 takeovers, 3.28 min) and 1.00
+  [0.55, 1.49] in the rest (16 takeovers, 16.00 min). The 1.0 s cut was
+  fixed before the run, for a different purpose (the progress window).
+- Timing alone does not show the cause.
 
 ## Next steps
 

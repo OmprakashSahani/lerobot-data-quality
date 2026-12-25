@@ -4,7 +4,19 @@ Gripper state: 0 = open, high = closed (holding level ~0.90 left, ~0.82 right
 in the 1h_HQ demos).
 """
 
+from typing import NamedTuple
+
 import numpy as np
+
+from robot_data_quality.takeovers import intervals
+
+LEFT_GRIP, RIGHT_GRIP = 6, 13  # state columns
+
+
+def thresholds(demo_state) -> tuple[float, float]:
+    """(left, right) closed thresholds: half the demo holding level, as in analysis/06 and 14."""
+    left, right = demo_state[:, LEFT_GRIP], demo_state[:, RIGHT_GRIP]
+    return np.median(left[left > 0.7]) / 2, np.median(right[right > 0.7]) / 2
 
 
 def debounce(closed, min_frames: int) -> np.ndarray:
@@ -133,3 +145,57 @@ def boundaries(phase) -> np.ndarray:
     alone = first("right_alone")
     return np.array([0, first("left_holding"), first("both_holding"), alone,
                      first("after_release", after=alone), len(phase)])
+
+
+class FirstPhase(NamedTuple):
+    """The first run of one phase in a rollout. All frames after `start` count from it."""
+
+    start: int  # frame in the rollout
+    length: int
+    policy: float  # frames until the first human-controlled frame at or after the start, inf if none
+    onset: float  # frames until the first takeover that begins inside the phase, nan if none
+    earlier: bool  # a takeover began before the phase
+
+
+def first_phase(phase, human, name: str) -> FirstPhase | None:
+    """First run of phase `name` in one rollout, or None if it never occurs.
+
+    `phase` comes from gripper_phases(); `human` is True where a person is in
+    control. If policy < onset, a person was already in control in the phase
+    before that takeover began.
+    """
+    runs = intervals(np.asarray(phase) == PHASES.index(name))
+    if not runs:
+        return None
+    start, end = runs[0]
+    takeovers = [a for a, _ in intervals(human)]
+    human_frames = np.flatnonzero(np.asarray(human, dtype=bool)[start:])
+    inside = [a - start for a in takeovers if start <= a < end]
+    return FirstPhase(start=start, length=end - start,
+                      policy=float(human_frames[0]) if len(human_frames) else np.inf,
+                      onset=float(inside[0]) if inside else np.nan,
+                      earlier=any(a < start for a in takeovers))
+
+
+def policy_handover(phase, human) -> int | None:
+    """Handover midpoint of a rollout, or None if the policy did not do it in one go.
+
+    Counts only if the first left_holding phase leads straight into
+    both_holding and then right_alone, with no human-controlled frame from
+    the start of left_holding up to and including the frame where the left
+    gripper opens. Midpoint = halfway between the right closing and the left
+    opening.
+    """
+    left, both, alone = (PHASES.index(n) for n in ("left_holding", "both_holding", "right_alone"))
+    phase = np.asarray(phase)
+    runs = intervals(phase == left)
+    if not runs:
+        return None
+    start, right_close = runs[0]
+    passing = [end for a, end in intervals(phase == both) if a == right_close]
+    if not passing:
+        return None
+    left_open = passing[0]
+    if left_open >= len(phase) or phase[left_open] != alone or np.asarray(human)[start:left_open + 1].any():
+        return None
+    return (right_close + left_open) // 2

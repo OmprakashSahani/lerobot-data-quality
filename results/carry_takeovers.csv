@@ -1,0 +1,39 @@
+section,metric,group,value
+A1_takeovers,carry_takeovers,,59.0
+A1_takeovers,dropped_not_first_phase,,0.0
+A1_takeovers,dropped_human_earlier_in_phase,,0.0
+A2_timing,t_q1_s,,0.34
+A2_timing,t_q2_s,,0.6
+A2_timing,t_q3_s,,1.02
+A2_timing,t_min_s,,0.06
+A2_timing,t_max_s,,5.02
+A2_timing,t_at_least_1s,,16.0
+A2_timing,dropped_t_below_1s,,43.0
+A2_timing,dropped_group_below_10,,0.0
+A2_timing,group_size_median_all,,168.0
+A2_timing,group_size_min_all,,120.0
+A2_timing,takeovers_kept,,16.0
+A2_timing,group_size_median_kept,,168.0
+A2_timing,group_size_min_kept,,120.0
+A3_target,policy_handovers,,159.0
+A3_target,miss_median_m,,0.010276313378631568
+A3_target,miss_p90_m,,0.01597748918533583
+A3_target,miss_max_m,,0.023793339696430264
+A3_target,travelled_median_m,,0.38814812960039097
+A3_target,limit_m,,0.09703703240009774
+A3_target,gate_passed,,1.0
+exploratory_rate,takeovers_per_policy_minute,first 1.0 s,13.089802130898022
+exploratory_rate,ci_low,first 1.0 s,9.428382167391002
+exploratory_rate,ci_high,first 1.0 s,17.153647528464194
+exploratory_rate,takeovers,first 1.0 s,43.0
+exploratory_rate,policy_minutes,first 1.0 s,3.2849999999999997
+exploratory_rate,takeovers_per_policy_minute,rest of the phase,1.0
+exploratory_rate,ci_low,rest of the phase,0.5472718077171671
+exploratory_rate,ci_high,rest of the phase,1.4903691287393024
+exploratory_rate,takeovers,rest of the phase,16.0
+exploratory_rate,policy_minutes,rest of the phase,16.0
+exploratory_rate,takeovers_per_policy_minute,all left_holding (check: analysis/14),2.8619936939121997
+exploratory_rate,ci_low,all left_holding (check: analysis/14),2.1887303421163873
+exploratory_rate,ci_high,all left_holding (check: analysis/14),3.5723367229036995
+exploratory_rate,takeovers,all left_holding (check: analysis/14),59.0
+exploratory_rate,policy_minutes,all left_holding (check: analysis/14),20.615000000000002

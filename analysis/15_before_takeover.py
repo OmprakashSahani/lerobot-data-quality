@@ -116,13 +116,13 @@ from scipy.stats import wilcoxon
 from robot_data_quality.coverage import DemoIndex
 from robot_data_quality.data import load
 from robot_data_quality.datasets import DEMOS, ROLLOUTS
-from robot_data_quality.handover import PHASES, gripper_phases, handover_events
+from robot_data_quality.handover import PHASES, gripper_phases, handover_events, thresholds
 from robot_data_quality.kinematics import URDF_COMMIT, Chain, urdf_path
 from robot_data_quality.placing import (backward_speed, comparison_group, fit_grid, leave_one_out_slots,
                                         midrank_percentile, slot_row_column, window_measures)
 from robot_data_quality.stats import bootstrap_ci
 from robot_data_quality.motion import joint_speed
-from robot_data_quality.takeovers import label_frames, takeover_onsets
+from robot_data_quality.takeovers import episode_bounds, label_frames, takeover_onsets
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 LEFT_JOINTS, LEFT_GRIP = slice(0, 6), 6
@@ -146,17 +146,6 @@ DIRECTION = dict(horizontal_distance="above 0.5 = further from the slot than the
 N_TESTS = 14
 ALPHA = 0.05 / N_TESTS  # 0.0036
 VISIBLE_SHIFT, BAND = 0.08, (0.42, 0.58)
-
-
-def episode_bounds(episode) -> list[tuple[int, int]]:
-    starts = np.flatnonzero(np.r_[True, episode[1:] != episode[:-1]])
-    return list(zip(starts, np.r_[starts[1:], len(episode)]))
-
-
-def thresholds(demo_state) -> tuple[float, float]:
-    """Closed thresholds: half the demo holding level, as in analysis/06 and 14."""
-    left, right = demo_state[:, LEFT_GRIP], demo_state[:, RIGHT_GRIP]
-    return np.median(left[left > 0.7]) / 2, np.median(right[right > 0.7]) / 2
 
 
 def main() -> None:

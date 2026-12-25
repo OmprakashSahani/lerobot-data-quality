@@ -15,6 +15,20 @@ def bootstrap_ci(per_rollout, n_boot: int = 2000, seed: int = 0) -> tuple[float,
     return low, high
 
 
+def rate_ci(events, exposure, n_boot: int = 2000, seed: int = 0) -> tuple[float, float, float]:
+    """(rate, low, high): pooled events per unit of exposure and its 95%
+    interval, resampling rollouts (one value of each per rollout), as for the
+    takeover rates in analysis/14."""
+    events, exposure = np.asarray(events, dtype=float), np.asarray(exposure, dtype=float)
+    rng = np.random.default_rng(seed)
+    boot = []
+    for _ in range(n_boot):
+        i = rng.integers(0, len(events), len(events))
+        boot.append(events[i].sum() / exposure[i].sum() if exposure[i].sum() else np.nan)
+    low, high = np.nanpercentile(boot, [2.5, 97.5])
+    return events.sum() / exposure.sum(), low, high
+
+
 def stage_matched_shares(
     flags,
     stage_bins,
