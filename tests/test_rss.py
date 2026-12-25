@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from robot_data_quality.rss import (MODE, NO_LABEL, Run, Takeover, commander_takeovers, label_runs, mask_path,
-                                    path_dates, path_versions, read_episode, run_start, verdict)
+from robot_data_quality.rss import (MODE, NO_LABEL, STATE, Run, Takeover, commander_takeovers, label_runs, mask_path,
+                                    path_dates, path_versions, read_episode, read_motion, run_start, verdict)
 
 
 def _mode(*spans: tuple[str, int]) -> np.ndarray:
@@ -29,6 +29,16 @@ def test_read_episode_sorts_fills_and_never_returns_state_or_action(tmp_path):
 def test_read_episode_refuses_other_columns(tmp_path, column):
     with pytest.raises(ValueError, match="not allowed"):
         read_episode(_write(tmp_path), ["frame_index", column])
+
+
+def test_read_motion_sorts_the_state_and_never_returns_the_action(tmp_path):
+    path = tmp_path / "e.parquet"
+    pd.DataFrame({STATE: [[2.0, 20.0], [0.0, 0.5], [1.0, 10.0]], "action": [[9.0]] * 3, "episode_index": [4] * 3,
+                  "frame_index": [2, 0, 1], MODE: ["teleop", "inference", "inference"]}).to_parquet(path)
+    out = read_motion(path)
+    assert set(out) == {"episode_index", "frame_index", MODE, STATE}
+    assert out[STATE].tolist() == [[0.0, 0.5], [1.0, 10.0], [2.0, 20.0]]
+    assert out[MODE].tolist() == ["inference", "inference", "teleop"]
 
 
 def test_label_runs_and_run_start():

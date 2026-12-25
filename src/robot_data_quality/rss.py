@@ -1,8 +1,9 @@
 """Labels and timing of the RSS 2026 post-training challenge data (phase 1).
 
 Cocoyawn32/Challenge-phase1-dataset, CC BY-NC 4.0, LeRobot v2.1, 60 Hz. The
-tables also hold the robot's state and action. They are never read here:
-read_episode() refuses every column that is not in ALLOWED. The per-episode
+tables also hold the robot's state and action. read_episode() refuses every
+column that is not in ALLOWED, so step 16 never read them. read_motion()
+(step 17) also reads the state, never the action. The per-episode
 statistics file (episodes_stats.jsonl) describes state and action too, so it
 is not even downloaded.
 """
@@ -22,6 +23,7 @@ FPS = 60
 TASKS = ("insert-mouse-battery", "seal-water-bottle-cap", "tower-of-hanoi-game")
 SUCCESS, FAILURE = "success-and-hil-data", "failure-data"
 MODE = "observation.commander_state"
+STATE = "observation.state"
 ALLOWED = ("episode_index", "frame_index", "timestamp", MODE, "subtask", "mcap_path", "reward")
 NO_LABEL = "(none)"
 
@@ -51,6 +53,16 @@ def read_episode(path: str | Path, columns: Sequence[str] = ALLOWED) -> dict[str
     if "frame_index" in out:
         order = np.argsort(out["frame_index"], kind="stable")
         out = {k: v[order] for k, v in out.items()}
+    return out
+
+
+def read_motion(path: str | Path) -> dict[str, np.ndarray]:
+    """episode_index, frame_index, mode and state (frames, 14) of one episode,
+    sorted by frame. State: 6 joints and a gripper, left arm then right."""
+    out = read_episode(path, ("episode_index", "frame_index", MODE))
+    table = pq.read_table(path, columns=["frame_index", STATE])
+    state = table[STATE].combine_chunks().flatten().to_numpy().astype(float).reshape(len(table), -1)
+    out[STATE] = state[np.argsort(table["frame_index"].to_numpy(), kind="stable")]
     return out
 
 

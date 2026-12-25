@@ -104,8 +104,8 @@ Bonferroni level for the tests run up to that point. The level for the 8
 tests in this table was applied after they were run; six tests (steps 8, 9,
 11 and the three in step 13) declared theirs (0.05/9, 0.05/10, 0.05/11 and
 0.05/14) before running. Step 14 is descriptive, step 15 stopped before
-its two declared tests, and step 16 only checked labels and timing, so none
-of them adds a test.
+its two declared tests, step 16 only checked labels and timing, and step 17
+stopped before its declared tests, so none of them adds a test.
 
 ## Movement before placing takeovers (step 13)
 
@@ -129,6 +129,22 @@ level 0.05/14 = 0.0036, declared before running; 194 takeovers.
 By the rule declared before running (p below the level and a mean at least
 0.08 from 0.5), the verdict is "visible in the movement", for speed and
 distance.
+
+Added later, in step 17 (`analysis/19_rss_before_takeover.py`,
+`results/rss_before_takeover.csv`; intervals only): the same 194 takeovers,
+with comparison rollouts that only need to be in the phase and under policy
+control at t, not at t + 0.5 s. The numbers above stay the main ones, as
+declared in advance.
+
+| Measure | As published (median group 96) | Needed at t only (median group 140) |
+|---|---|---|
+| speed | 0.336 [0.295, 0.378] | 0.355 [0.315, 0.395] |
+| horizontal distance to the slot | 0.715 [0.677, 0.751] | 0.676 [0.638, 0.711] |
+| height above the slot | 0.486 [0.449, 0.525] | 0.498 [0.461, 0.536] |
+
+The finding stands, with somewhat smaller values for speed and distance.
+Nearly all of the change comes from adding back rollouts whose own takeover
+was less than 0.5 s away.
 
 Checks, intervals only, no tests:
 - Comparison group without rollouts that had an earlier takeover: speed
@@ -246,6 +262,42 @@ switches.
 The dataset was made for a different purpose, post-training robot policies,
 and this check says nothing about its value for that.
 
+## Speed before takeovers on a second robot (step 17): not testable with this data and method
+
+From `analysis/19_rss_before_takeover.py`, `results/rss_before_takeover.csv`.
+Does the robot also move more slowly just before a takeover on another robot
+and three other tasks? We used the successful episodes of the same RSS 2026
+dataset. The plan was to compare joint speed at the same moment: the same
+history of gripper events, and the same time since the last one. All rules were
+committed before any movement data was read.
+
+First we checked the method (part A). No task passed every check, so the
+comparison itself (part B) was never run. **We do not know whether the robot
+slows down before takeovers in this data.**
+
+| Task | Takeovers left (40 needed) | Blank check: speed percentile, 95% CI | Result |
+|---|---:|---|---|
+| insert-mouse-battery | 30 | 0.485 [0.425, 0.547] | too few takeovers |
+| seal-water-bottle-cap | 27 | 0.481 [0.443, 0.517] | too few takeovers |
+| tower-of-hanoi-game | 63 | 0.463 [0.443, 0.485] | blank check failed |
+
+- Known-answer check, passed: on the Dream Machines rollouts the same code
+  finds the step 13 slowing, 0.329 [0.280, 0.380] (128 first takeovers).
+- Blank check: random moments of episodes without human control should give
+  about 0.5. Hanoi's came out slightly slow. Our rule that comparisons must
+  last until t + 0.5 s explains about a third of that shift (0.013 of
+  0.037). The rest is unexplained; [RESEARCH.md](RESEARCH.md) lists two
+  possible causes, not tested.
+- Seen afterwards: the battery task's left gripper starts at about 0.743 in
+  82 of 164 episodes, just below our threshold of 0.750, and at about 0.998
+  in the others. Small movements could create false gripper events there and
+  split the comparison groups. Nothing was changed.
+
+Limits: joint speed is not gripper speed in mm/s; the success folder is a
+filtered set; people decide when to take over, so this could not show that a
+takeover was needed; and with about 40 takeovers only a large effect could
+have been seen.
+
 ## What else we checked
 
 - Handover: in the rollouts the right-close to left-open gap is 1.10 s (median, 237 rollouts), matching the demos' 1.06 s (198 demos); takeovers come after the handover, not during it (`analysis/06_handover.py`, `results/handover.csv`).
@@ -260,7 +312,7 @@ and this check says nothing about its value for that.
 Requires [uv](https://docs.astral.sh/uv/). `meta/info.json`, the parquet
 tables and, for step 11, the rollouts' top-camera videos are
 downloaded to the Hugging Face cache; nothing from the videos is committed.
-Steps 13 and 15 download the robot URDF at a pinned commit to
+Steps 13, 15 and 17 download the robot URDF at a pinned commit to
 `~/.cache/robot_data_quality/`.
 
 ```bash
@@ -284,6 +336,7 @@ uv run python analysis/15_before_takeover.py    # writes results/before_takeover
 uv run python analysis/16_timeline.py           # writes results/timeline.csv, results/timeline_summary.csv
 uv run python analysis/17_carry_takeovers.py    # writes results/carry_takeovers.csv
 uv run python analysis/18_rss_data_check.py     # writes results/rss_data_check.csv (downloads about 356 MB of tables)
+uv run python analysis/19_rss_before_takeover.py  # writes results/rss_before_takeover.csv
 uv run pytest
 ```
 
@@ -306,7 +359,8 @@ sizes: `analysis/09_datasets.py`).
 | [DreamMachines/actuator_unboxing_4h_lightbox](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_4h_lightbox) | `52a3377392edb5b8d210bd1e539e29e82f232c7a` | blog row "4h lightbox" |
 | [DreamMachines/actuator_unboxing_1h_HQ_dagger_intv](https://huggingface.co/datasets/DreamMachines/actuator_unboxing_1h_HQ_dagger_intv) | `dd5e2f7aa60e3df8a5449ccf4bb60298e2216ae8` | blog row "1h HQ + interventions" |
 
-Step 16 only (labels and timing, `src/robot_data_quality/rss.py`):
+Step 16 (labels and timing) and step 17 (also joint and gripper states;
+`src/robot_data_quality/rss.py`):
 [Cocoyawn32/Challenge-phase1-dataset](https://huggingface.co/datasets/Cocoyawn32/Challenge-phase1-dataset)
 at commit `556506262139557297a0ba6af8a745816ad5502b`, CC BY-NC 4.0.
 
@@ -373,10 +427,11 @@ downloaded at run time and not included in this repository.
 The unboxing data belongs to Dream Machines; this repository contains only
 code, derived numbers and figures.
 
-Step 16 uses the
+Steps 16 and 17 use the
 [RSS 2026 challenge Phase 1 dataset](https://huggingface.co/datasets/Cocoyawn32/Challenge-phase1-dataset)
 under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). We
-publish only counts and times from it, not its data. Citation, as given on
+publish only derived numbers from it (counts, times and summary values), not
+its data. Citation, as given on
 the dataset card:
 
 ```bibtex

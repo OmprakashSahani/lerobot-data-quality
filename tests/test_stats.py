@@ -56,3 +56,15 @@ def test_rate_ci():
     rate, low, high = rate_ci([0, 1, 4, 0, 1], [1, 1, 2, 5, 1])
     assert rate == 0.6
     assert 0 <= low < rate < high
+
+
+def test_finding_after_change():
+    from robot_data_quality.stats import finding_after_change as reading
+
+    assert reading(0.40, 0.35, 0.45, "below") == "stands"
+    assert reading(0.60, 0.55, 0.65, "above") == "stands"
+    assert reading(0.45, 0.41, 0.49, "below") == "weaker"
+    assert reading(0.40, 0.29, 0.51, "below") == "depends on the rule"
+    assert reading(0.60, 0.55, 0.65, "below") == "reversed"
+    with pytest.raises(ValueError):
+        reading(0.4, 0.3, 0.45, "left")

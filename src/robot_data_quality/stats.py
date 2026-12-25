@@ -15,6 +15,20 @@ def bootstrap_ci(per_rollout, n_boot: int = 2000, seed: int = 0) -> tuple[float,
     return low, high
 
 
+def finding_after_change(mean: float, low: float, high: float, side: str, min_shift: float = 0.08) -> str:
+    """How a percentile finding fares when the comparison group is changed
+    (step 17, fixed before running). side = "below" or "above" 0.5, as
+    published. "stands", "weaker" (closer than min_shift to 0.5), "depends on
+    the rule" (the interval contains 0.5) or "reversed"."""
+    if side not in ("below", "above"):
+        raise ValueError(side)
+    if low <= 0.5 <= high:
+        return "depends on the rule"
+    if (side == "below") != (high < 0.5):
+        return "reversed"
+    return "stands" if abs(mean - 0.5) >= min_shift else "weaker"
+
+
 def rate_ci(events, exposure, n_boot: int = 2000, seed: int = 0) -> tuple[float, float, float]:
     """(rate, low, high): pooled events per unit of exposure and its 95%
     interval, resampling rollouts (one value of each per rollout), as for the

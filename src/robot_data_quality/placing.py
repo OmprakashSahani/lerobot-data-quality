@@ -96,7 +96,8 @@ def window_measures(xyz, speed, slot, end: int, n_frames: int) -> np.ndarray:
     return np.array([horizontal.mean(), offset[:, 2].mean(), np.asarray(speed)[window].mean()])
 
 
-def comparison_group(i: int, t: int, phase_frames, policy_frames, ahead: int) -> np.ndarray:
+def comparison_group(i: int, t: int, phase_frames, policy_frames, ahead: int,
+                     policy_ahead: int | None = None) -> np.ndarray:
     """Rollouts other than i whose first phase of the studied kind
     (right_alone in step 13, left_holding in step 15) is still running and
     still under policy control at frame t + ahead of that phase.
@@ -104,11 +105,12 @@ def comparison_group(i: int, t: int, phase_frames, policy_frames, ahead: int) ->
     phase_frames[j] = length of rollout j's phase;
     policy_frames[j] = frames from that phase's start to the first
     human-controlled frame (inf if none). All counted from the phase start.
+    With policy_ahead, policy control is needed at t + policy_ahead instead.
     """
     phase_frames = np.asarray(phase_frames, dtype=float)
     policy_frames = np.asarray(policy_frames, dtype=float)
-    k = t + ahead
-    keep = (phase_frames > k) & (policy_frames > k)
+    policy_ahead = ahead if policy_ahead is None else policy_ahead
+    keep = (phase_frames > t + ahead) & (policy_frames > t + policy_ahead)
     keep[i] = False
     return np.flatnonzero(keep)
 

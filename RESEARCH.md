@@ -24,15 +24,16 @@ The eight training sets behind the blog's success rates are pinned in
 State and action: 14 joint positions (6 joints and a gripper per arm).
 All analyses read the tables; step 11 also reads the first top-camera
 frame of each rollout, and step 12 looks at 10 top and right-wrist frames
-(videos stay in the Hugging Face cache and are never committed). Steps 13
-and 15 use the TRLC-DK1 follower URDF (robot-learning-co/trlc-dk1, Apache-2.0,
+(videos stay in the Hugging Face cache and are never committed). Steps 13,
+15 and 17 use the TRLC-DK1 follower URDF (robot-learning-co/trlc-dk1, Apache-2.0,
 commit `12f5368aefd0381461f2c7ffbb5611b4e8c90de9`) for forward kinematics.
 
-Step 16 only: Cocoyawn32/Challenge-phase1-dataset
+Steps 16 and 17: Cocoyawn32/Challenge-phase1-dataset
 (https://huggingface.co/datasets/Cocoyawn32/Challenge-phase1-dataset), commit
-`556506262139557297a0ba6af8a745816ad5502b`, CC BY-NC 4.0, 60 Hz; labels and
-timing only. Citation in the README. We publish only counts and times from
-it, not its data.
+`556506262139557297a0ba6af8a745816ad5502b`, CC BY-NC 4.0, 60 Hz. Step 16
+read labels and timing only; step 17 also read joint and gripper states of
+the success folder. Citation in the README. We publish only derived numbers
+(counts, times and summary values), not its data.
 
 ## Done
 
@@ -267,6 +268,15 @@ it, not its data.
   handed over, though speed is already lower in a window ending 0.5 s
   earlier; the target height carries about 6 mm of noise (release heights
   vary by 10.7 mm SD).
+- Added later, in step 17 (`analysis/19_rss_before_takeover.py`,
+  `results/rss_before_takeover.csv`), intervals only: comparison rollouts
+  needed in the phase and under policy control at t only, not at t + 0.5 s
+  (median group 140 instead of 96). Speed 0.355 [0.315, 0.395], distance
+  0.676 [0.638, 0.711], height 0.498 [0.461, 0.536]. By the reading fixed
+  before that run, the finding stands for speed and distance, with somewhat
+  smaller values; the published numbers stay the main ones. Nearly all of
+  the change comes from adding back rollouts whose own takeover was less
+  than 0.5 s away (a median of 37 per takeover).
 - Step 11 note: the camera tray count is wrong for some rollouts, but
   position in the tray round gives the same conclusion (AUC 0.561
   [0.475, 0.645] against 0.550 [0.462, 0.636], result 9).
@@ -344,6 +354,46 @@ it, not its data.
   cannot show whether a recording was cut.
 - The dataset was made for a different purpose, post-training robot
   policies, and this check says nothing about its value for that.
+
+**15. Speed before takeovers on RSS 2026 data: not testable with this data and method**
+(`analysis/19_rss_before_takeover.py`, `results/rss_before_takeover.csv`)
+- Question: does the robot also move more slowly just before a takeover on
+  another robot and three other tasks? Part B, which would have answered it,
+  was never run, so we do not know. Its declared tests do not count; the
+  project stays at 14.
+- Method: first takeover of each success episode; same moment = same history
+  of gripper events and same time since the last one; speed of all 12 arm
+  joints together. Rules committed before any RSS movement data was read.
+- Known-answer check passed: with the same code, the Dream Machines rollouts
+  give 0.329 [0.280, 0.380] for 128 first placing takeovers.
+- Start poses passed: 99.4% (battery), 99.1% (bottle cap) and 100% (Hanoi)
+  of episodes start within 0.2 rad of the median pose.
+- Takeovers left, 40 needed: battery 30 of 128, bottle cap 27 of 48, Hanoi
+  63 of 108. Dropped because fewer than 10 comparisons were found (48, 19,
+  24), the window crossed a gripper event (43, 2, 21) or there was no event
+  yet (7, 0, 0).
+- Blank check on episodes without human control: battery 0.485
+  [0.425, 0.547], bottle cap 0.481 [0.443, 0.517], both pass; Hanoi 0.463
+  [0.443, 0.485], fails.
+- Hanoi with comparisons needed at t only, same moments: 0.476
+  [0.456, 0.498]. The t + 0.5 s rule adds -0.013 [-0.016, -0.010], about a
+  third of the shift. Possible causes of the rest, read from the code and
+  NOT tested:
+  - a. The 10 moments are averaged per episode first, so episodes with few
+    usable moments count more per moment. With every usable moment weighted
+    equally, the t-only check would be 0.5 by construction, but only if b
+    were fixed as well.
+  - b. For the blank episode a gripper event counts only once it has lasted
+    0.2 s before the moment; for the comparisons events come from their
+    whole first policy stretch. A new event in the last 0.2 s is therefore
+    missed on one side only.
+- Seen afterwards, nothing changed: battery's left gripper starts at about
+  0.743 in 82 of 164 episodes and at about 0.998 in the other 82, and the
+  threshold is 0.750. Small movements could create false events and split
+  the comparison groups.
+- Limits: joint speed is not gripper speed in mm/s; the success folder is a
+  filtered set; people decide when to take over, so need could not be shown;
+  with about 40 takeovers only a large effect could have been seen.
 
 ## Next steps
 
