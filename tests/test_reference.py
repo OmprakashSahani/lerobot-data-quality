@@ -1,8 +1,8 @@
 import numpy as np
 
 from robot_data_quality.placing import midrank_percentile
-from robot_data_quality.reference import (StagePool, equal_weight_reading, flip_reading,
-                                          weighted_midrank_percentile)
+from robot_data_quality.reference import (StagePool, coverage_reading, equal_weight_reading, flip_reading,
+                                          least_covered, thinness_reading, weighted_midrank_percentile)
 
 
 def test_stage_pool_ranks_within_the_bin_and_can_leave_an_episode_out():
@@ -45,3 +45,22 @@ def test_equal_weight_reading():
     assert equal_weight_reading(0.30, 0.49).startswith("counting frames")
     assert equal_weight_reading(0.45, 0.55).startswith("no clear difference")
     assert equal_weight_reading(0.51, 0.60).startswith("matching by stage")
+
+
+def test_coverage_reading_in_its_fixed_order():
+    assert coverage_reading((0.51, 0.57), (0.43, 0.49)) == "no difference that matters"  # band comes first
+    assert coverage_reading((0.60, 0.70), (0.55, 0.65)) == "mixed"  # further, but more demos nearby
+    assert coverage_reading((0.30, 0.40), (0.35, 0.45)) == "mixed"  # closer, but fewer demos nearby
+    assert coverage_reading((0.60, 0.70), (0.45, 0.55)) == "less covered"
+    assert coverage_reading((0.45, 0.55), (0.30, 0.40)) == "less covered"
+    assert coverage_reading((0.30, 0.40), (0.45, 0.55)) == "better covered"
+    assert coverage_reading((0.45, 0.55), (0.60, 0.70)) == "better covered"
+    assert coverage_reading((0.45, 0.60), (0.45, 0.55)) == "inconclusive"
+
+
+def test_least_covered_and_thinness_reading():
+    assert least_covered({"a": 1, "b": 3}, {"a": 0.4, "b": 0.3}) == (["a"], ["a"])
+    assert least_covered({"a": 1, "b": 1}, {"a": 0.3, "b": 0.4}) == (["a", "b"], ["b"])
+    assert thinness_reading(1.0, 2.0) == "the policy goes where the demos do not"
+    assert thinness_reading(1.0, 1.9) == "the demos themselves are spread out there"
+    assert thinness_reading(0.0, 0.0) == "the demos themselves are spread out there"

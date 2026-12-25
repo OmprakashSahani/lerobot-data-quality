@@ -14,23 +14,36 @@ Human takeovers concentrate in one phase of the task: 194 of 285 start
 while the right gripper alone holds the part, after the handover. That
 phase takes 19% of the policy's driving time and has 17.3 takeovers per
 policy minute, 9.1 times the rate elsewhere (95% interval 7.3 to 11.7).
-We find no sign that takeovers happen where the demonstrations are thin:
-compared with ordinary driving at the same point of the task, the states
-just before a takeover are about as well covered, or slightly better
-covered, in four of five matching variants, and slightly worse covered in
-one. All shifts are small.
+
+Most takeovers happen where the demonstrations are thinnest: in placing,
+after its first second. That part has the fewest demonstrations nearby
+(median 1.8 of 198, against 4.6 to 32.5 in the other parts of the task), the
+largest distance to them, and 26.0 takeovers per policy minute (95% interval
+22.6 to 29.8). The split at one second was chosen after seeing that coverage
+thins during placing. Placing as a whole also has the fewest demonstrations
+nearby (3.2), but not the largest distance. This is a pattern over a few
+phases and cannot show that thin coverage causes takeovers, because placing
+differs from the other parts in other ways too, such as the precision it
+probably needs.
+
+Within placing, we find no difference in coverage that matters between
+attempts about to be taken over and other attempts at the same moment: mean
+percentile 0.489 for distance to the demonstrations (0.446 to 0.531) and
+0.508 for the number nearby (0.466 to 0.550). Matched by point of the task
+instead, over all takeovers, the shifts are small and go both ways.
 
 Just before a placing takeover the policy moves more slowly than other
 rollouts at the same moment of the same phase, and its gripper is slightly
 further from the slot. Over the last 0.5 s before the onset, the takeover's
 percentile among rollouts still under policy control is 0.336 for speed
 (95% interval 0.295 to 0.378) and 0.715 for horizontal distance to the slot
-(0.677 to 0.751), 194 takeovers. This holds against attempts at the same
-moment: in the window 0.5-1.0 s before the takeover, against all frames at
-the same task stage with every attempt weighted equally, there is no clear
-difference in speed (0.491, 0.461 to 0.522). Within the same tray round, speed stays low
-(0.234, 0.192 to 0.279) but the distance effect shrinks a lot (0.590, 0.536
-to 0.640), so part of it reflects differences between rounds. Speed and
+(0.677 to 0.751), 194 takeovers. This is measured against attempts at
+the same moment. Against all frames at the same task stage, with every
+attempt weighted equally, there is no clear difference in speed 0.5-1.0 s
+before the takeover (0.491, 0.461 to 0.522). Within the same tray round,
+speed stays low (0.234, 0.192 to 0.279) but the distance effect shrinks a
+lot (0.590, 0.536 to 0.640), so part of it reflects differences between
+rounds. Speed and
 distance are not independent evidence: an arm that moves more slowly is, at
 the same moment, further from its slot. The differences are small in real
 units (median 81.1 against 87.5 mm/s, 22.5 against 14.2 mm), so this is not
@@ -60,7 +73,9 @@ are closer to the demonstrations than ordinary driving at the same point;
 for support, below 0.5 means fewer demonstrations nearby. Within each
 variant the two measures agree: baseline and B sit near 0.5, A and D are
 slightly better covered, C slightly worse. B removes only 0.1% of frames,
-so it matches the baseline.
+so it matches the baseline. All of these compare states at the same point of
+the task. They do not say which parts of the task are well covered; step 18
+does.
 
 Why the claim changed: an earlier version compared 64.4% of pre-takeover
 frames with 6.6% of ordinary frames 50-75% of the way through the task
@@ -96,8 +111,9 @@ out); intervals only, no test.
 | D. phase + time matched | support | 212 | 0.554 | [0.524, 0.582] | — | — (intervals only, no test) |
 
 By the rule declared before running D (both intervals inside [0.42, 0.58]),
-the coverage claim came out "weakened": the support interval's upper end is
-0.582, against the 0.58 limit.
+the claim that coverage makes little difference at the same point of the
+task came out "weakened": the support interval's upper end is 0.582, against
+the 0.58 limit. Coverage does differ between the parts of the task (step 18).
 
 The 0.05/8 = 0.006 Bonferroni level applies to the 8 tests in this table.
 Read the intervals, not individual p-values.
@@ -108,7 +124,8 @@ tests in this table was applied after they were run; six tests (steps 8, 9,
 11 and the three in step 13) declared theirs (0.05/9, 0.05/10, 0.05/11 and
 0.05/14) before running. Step 14 is descriptive, step 15 stopped before
 its two declared tests, step 16 only checked labels and timing, and step 17
-stopped before its declared tests, so none of them adds a test.
+stopped before its declared tests, so none of them adds a test. Step 18 is
+descriptive too.
 
 ## Movement before placing takeovers (step 13)
 
@@ -212,6 +229,64 @@ the gate were changed after the first version of the grid gate failed, and
 before any of the three measures was computed. The first version took the
 slot from the camera tray count and used the 3D residual: medians 52.6-115.0
 mm against limits of 2.0-4.9 mm in all six rounds.
+
+## Coverage at the same moment (step 18)
+
+From `analysis/23_coverage_same_moment.py`,
+`results/coverage_same_moment.csv`. Intervals only, no test. Step 13's 194
+placing takeovers and comparison groups, with the coverage measures of
+step 3. Less covered means distance above 0.5 or support below 0.5.
+
+| Comparison | n | Distance | Support |
+|---|---:|---|---|
+| **same moment (main)** | 194 | 0.489 [0.446, 0.531] | 0.508 [0.466, 0.550] |
+| a. group needed only at t | 194 | 0.493 [0.450, 0.535] | 0.504 [0.462, 0.545] |
+| b. same tray round | 160 | 0.472 [0.418, 0.522] | 0.525 [0.473, 0.575] |
+| c. window 0.5 s earlier | 188 | 0.537 [0.495, 0.578] | 0.457 [0.418, 0.498] |
+| d. same stage, attempts weighted equally | 194 | 0.511 [0.472, 0.548] | 0.443 [0.411, 0.475] |
+
+By the rule fixed before running (both main intervals inside [0.42, 0.58]),
+there is no difference that matters. In c and d, support leans slightly
+towards less covered, while distance shows no clear difference. Check d
+cannot decide alone, because its stage comes from the same nearest-demo
+lookup as the distance.
+
+This does not show that placing is well covered: both sides of the
+comparison are equally far into placing. Check f, added after these results
+were seen, compares the parts of the task (phases from the grippers alone,
+frames under policy control, median [quartiles] over attempts):
+
+| Part of the task | Support | Distance | Takeovers | Per policy minute [95% CI] | Demos' own support |
+|---|---|---|---:|---|---|
+| before the pick | 32.5 [29.0, 35.7] | 0.302 [0.281, 0.325] | 20 | 1.8 [1.1, 2.6] | 25.7 [19.3, 29.9] |
+| left gripper holding | 4.6 [3.3, 5.5] | 0.365 [0.337, 0.394] | 59 | 2.9 [2.2, 3.6] | 1.2 [0.5, 2.2] |
+| both holding | 9.3 [6.2, 11.9] | 0.292 [0.260, 0.323] | 3 | 0.7 [0.0, 1.6] | 2.5 [0.9, 5.2] |
+| placing, first 1.0 s | 5.0 [3.7, 6.4] | 0.336 [0.320, 0.354] | 6 | 1.5 [0.5, 2.8] | 1.7 [0.7, 3.0] |
+| **placing, after 1.0 s** | 1.8 [1.1, 2.7] | 0.376 [0.343, 0.420] | 188 | 26.0 [22.6, 29.8] | 0.3 [0.1, 0.9] |
+| placing, whole (no split) | 3.2 [2.3, 4.0] | 0.359 [0.339, 0.384] | 194 | 17.3 [15.4, 19.2] | 0.8 [0.5, 1.2] |
+| after the release | 25.9 [20.9, 32.1] | 0.345 [0.307, 0.389] | 9 | 0.8 [0.3, 1.3] | 18.7 [10.4, 22.8] |
+
+After its first second, placing has the lowest support and the highest
+distance of all parts. The 1.0 s split was chosen after seeing that coverage
+thins during placing. Without the split, placing still has the lowest
+support, but the part with only the left gripper holding is slightly further
+from the demonstrations (0.365 against 0.359).
+
+The last column compares each demonstration with the other demonstrations
+only. They also have few others nearby in placing, so the thinness is not
+simply the policy leaving the demonstrations. The two support columns cannot
+be compared directly there: policy frames stop at the takeover, usually
+about 2.3 s into placing, while the demonstrations continue to the slot.
+
+This is a pattern over a few phases. It cannot show that thin coverage
+causes takeovers, because placing differs from the other parts in other ways
+too, such as the precision it probably needs.
+
+Limits: 194 of the 285 takeovers in the same-moment comparison; joint and
+gripper positions only, not images; with one or two demonstrations nearby,
+support has little room to show a difference; the robot is also slower and
+further from its slot, so a difference could come from being at another point
+of the path.
 
 ## Who put the part down (step 14)
 
@@ -364,6 +439,7 @@ uv run python analysis/19_rss_before_takeover.py  # writes results/rss_before_ta
 uv run python analysis/20_paper_figure_3.py     # writes results/paper_figure_3.pdf and .png
 uv run python analysis/21_paper_figure_4.py     # writes results/paper_figure_4.csv
 uv run python analysis/22_paper_figure_4_plot.py  # writes results/paper_figure_4.pdf and .png
+uv run python analysis/23_coverage_same_moment.py  # writes results/coverage_same_moment.csv
 uv run pytest
 ```
 

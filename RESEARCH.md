@@ -59,7 +59,9 @@ the success folder. Citation in the README. We publish only derived numbers
   "ordinary" leaves out the 3 s before each onset, so it under-counts that
   stage; the fair figure is 19.2% of all policy frames.)
 - Matched by stage, the mean percentile among ordinary frames is 0.481
-  for distance (Wilcoxon p = 0.23) and 0.503 for support (p = 0.97).
+  for distance (Wilcoxon p = 0.23) and 0.503 for support (p = 0.97). This
+  compares states at the same point of the task; for coverage between the
+  parts of the task see result 16 (step 18).
 
 **4. Robustness** (`analysis/04_robustness.py`)
 - A. Stage from the 10 closest different demos: stage bins move by more
@@ -74,7 +76,8 @@ the success folder. Citation in the README. We publish only derived numbers
 - Reading: all shifts from 0.5 are small, and A and C move support in
   opposite directions. Eight tests were run, so single p-values near 0.01
   are weak evidence. No robust sign that pre-takeover states are less
-  covered than ordinary driving at the same stage.
+  covered than ordinary driving at the same point of the task. Between the
+  parts of the task coverage does differ: see result 16 (step 18).
 
 **5. Handover** (`analysis/06_handover.py`, `results/handover.csv`)
 - Gripper state: 0 = open; holding level in the demos 0.896 (left) and
@@ -210,9 +213,11 @@ the success folder. Citation in the README. We publish only derived numbers
 - Coverage matched on phase and time since the phase began (0.5 s bins;
   35 of 2,850 pre-takeover frames left out): distance 0.459 [0.431, 0.489],
   support 0.554 [0.524, 0.582]. Both point to slightly better coverage
-  before takeovers. By the declared rule (both intervals inside
-  [0.42, 0.58]) the coverage claim came out "weakened": the support
-  interval's upper end is 0.582, against the 0.58 limit.
+  before takeovers at the same point of the task. By the declared rule (both
+  intervals inside [0.42, 0.58]) the claim that coverage makes little
+  difference there came out "weakened": the support interval's upper end is
+  0.582, against the 0.58 limit. For coverage between the parts of the task
+  see result 16 (step 18).
   In the right-alone phase, most ordinary frames (654 of 889) come after an
   earlier takeover in the same rollout, so coverage there is compared
   mainly with driving that followed a human correction.
@@ -422,6 +427,35 @@ the success folder. Citation in the README. We publish only derived numbers
 - Limits: joint speed is not gripper speed in mm/s; the success folder is a
   filtered set; people decide when to take over, so need could not be shown;
   with about 40 takeovers only a large effect could have been seen.
+
+**16. Coverage at the same moment, and per part of the task**
+(`analysis/23_coverage_same_moment.py`, `results/coverage_same_moment.csv`;
+step 18, intervals only, no test)
+- Same moment, 194 placing takeovers: distance 0.489 [0.446, 0.531], support
+  0.508 [0.466, 0.550]. By the rule fixed before running, no difference that
+  matters. This does not show that placing is well covered.
+- Support leans slightly towards less covered in two checks: window 0.5 s
+  earlier 0.457 [0.418, 0.498], and same stage with attempts weighted equally
+  0.443 [0.411, 0.475]. Distance shows no clear difference in either (0.537
+  [0.495, 0.578] and 0.511 [0.472, 0.548]). The second uses the nearest-demo
+  stage, so it cannot decide alone.
+- Per part of the task (added after the results above were seen): placing
+  after its first 1.0 s is the least covered part, with median support 1.8
+  against 4.6 to 32.5 elsewhere, and distance 0.376 against 0.292 to 0.365.
+  It has 188 of 285 takeovers, 26.0 per policy minute [22.6, 29.8].
+- The 1.0 s split was chosen after seeing that coverage thins during placing.
+  Placing as a whole has the lowest support (3.2) but not the highest
+  distance (0.359, against 0.365 with only the left gripper holding).
+- The demos themselves also have few other demos nearby in placing, so the
+  thinness is not simply the policy leaving the demos. Their numbers cannot
+  be compared directly with the policy's: policy frames stop at the takeover,
+  usually about 2.3 s into placing, while the demos continue to the slot.
+- Limit: a pattern over a few phases. It cannot show that thin coverage
+  causes takeovers, because placing differs from the other parts in other
+  ways too, such as the precision it probably needs.
+- Replaces the earlier claim "no sign that takeovers happen where the
+  demonstrations are thin", which holds only at the same point of the task,
+  not between the parts of the task.
 
 ## Next steps
 
