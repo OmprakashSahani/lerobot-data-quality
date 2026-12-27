@@ -1,7 +1,12 @@
 """Labels and timing of the RSS 2026 post-training challenge data (phase 1).
 
-Cocoyawn32/Challenge-phase1-dataset, CC BY-NC 4.0, LeRobot v2.1, 60 Hz. The
-tables also hold the robot's state and action. read_episode() refuses every
+Source: the official dataset, Posttraining-RFM-RSS2026/Challenge-phase1-dataset
+(https://huggingface.co/datasets/Posttraining-RFM-RSS2026/Challenge-phase1-dataset),
+commit 71c595336c336b50afb08ebb17c206d8625b5606, CC BY-NC 4.0, LeRobot v2.1,
+60 Hz. We used a copy of it, REPO_ID at commit REVISION below. The 1,013 files
+we used have the same checksums in both (checked on 2026-12-25).
+
+The tables also hold the robot's state and action. read_episode() refuses every
 column that is not in ALLOWED, so step 16 never read them. read_motion()
 (step 17) also reads the state, never the action. The per-episode
 statistics file (episodes_stats.jsonl) describes state and action too, so it
