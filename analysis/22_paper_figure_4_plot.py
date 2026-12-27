@@ -53,8 +53,8 @@ MIN_ATTEMPTS = 10  # time bins with fewer attempts are not shown
 X_RANGE = (0.2, 0.8)
 SAME_MOMENT = "time_matched"  # step 13's name for its comparison group
 ROWS = [  # group in the CSVs, label
-    ("1 ordinary, as published", "Same point, only recordings\nfar from a takeover"),
-    ("3 all policy frames, without own attempt", "Same point, all recordings"),
+    ("1 ordinary, as published", "Same point, only frames\nfar from a takeover"),
+    ("3 all policy frames, without own attempt", "Same point, all frames"),
     ("4 as 3, every attempt weighted equally", "Same point, every attempt\ncounted equally"),
     (SAME_MOMENT, "Same moment,\nas in figure 3"),
 ]
